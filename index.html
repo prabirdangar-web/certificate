@@ -3800,6 +3800,12 @@ match /admCounters/{id} {
   <h1>Taldangra Fulmati High School [H.S.]</h1>
   <p class="s" id="jnSub">Class-teacher registration</p>
   <div id="jnBody"><p>Checking your link…</p></div>
+  <div id="jnLogin" style="margin-top:20px;border-top:1px solid #dfe6df;padding-top:14px">
+   <b style="font-size:14px;color:#145828">🔐 Already registered? Sign in</b>
+   <label>E-mail<input id="jnLE" type="email" autocomplete="username"></label>
+   <label>Password<input id="jnLP" type="password" autocomplete="current-password"></label>
+   <div id="jnLErr"></div><button type="button" id="jnLGo">Sign in</button>
+  </div>
  </div>
 </div>
 
@@ -4200,9 +4206,20 @@ const PROMO=(function(){
  let db=null,auth=null,inv=null,gen=false;
  try{const a=firebase.apps.find(x=>x.name==='tfdb');if(a){db=a.firestore();auth=a.auth()}}catch(e){}
  const body=$('jnBody');
- const SELHTML='<label>Class<select id="jnC"><option value="">— select —</option>'+['VI','VII','VIII','IX','X','XI','XII'].map(c=>'<option>'+c+'</option>').join('')+'</select></label>'+
-  '<label>Section<select id="jnS"><option value="?">— select —</option><option>A</option><option>B</option><option>C</option><option value="">None (single section)</option></select></label>'+
-  '<label>Medium<select id="jnMd"><option value="">— select —</option><option>Bengali</option><option>Santali</option><option>English</option><option>Other</option></select></label>';
+
+ /* sign-in for teachers who already registered */
+ (function(){const go=$('jnLGo'),box=$('jnLErr');if(!go)return;
+  const bad=t=>{box.innerHTML='<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>'};
+  const run=async()=>{box.innerHTML='';const e=$('jnLE').value.trim().toLowerCase(),pw=$('jnLP').value;
+   if(!auth)return bad('Could not connect. Check your internet and reload this page.');
+   if(!e||!pw)return bad('Enter your e-mail and password.');
+   go.disabled=true;
+   try{await auth.signInWithEmailAndPassword(e,pw);location.href=location.pathname}
+   catch(x){go.disabled=false;bad(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].indexOf(x.code)>=0?'Wrong e-mail or password.':x.code==='auth/too-many-requests'?'Too many attempts. Wait a few minutes and try again.':(x.code||x.message))}};
+  go.onclick=run;$('jnLP').addEventListener('keydown',ev=>{if(ev.key==='Enter')run()})})();
+ const SELHTML='<label>Class<select id="jnC" autocomplete="off"><option value="">— select —</option>'+['VI','VII','VIII','IX','X','XI','XII'].map(c=>'<option>'+c+'</option>').join('')+'</select></label>'+
+  '<label>Section<select id="jnS" autocomplete="off"><option value="?">— select —</option><option>A</option><option>B</option><option>C</option><option value="">None (single section)</option></select></label>'+
+  '<label>Medium<select id="jnMd" autocomplete="off"><option value="">— select —</option><option>Bengali</option><option>Santali</option><option>English</option><option>Other</option></select></label>';
  const fail=t=>{body.innerHTML='<div class="pm-err">'+esc(t)+'</div>'};
  if(!db){fail('Could not connect. Check your internet and reload this page.');return}
  db.collection('teacherInvites').doc(code).get().then(sn=>{
@@ -4216,8 +4233,8 @@ const PROMO=(function(){
    '<label>Create a password (min. 8 characters)<input id="jnP" type="password" autocomplete="new-password"></label>'+
    '<label>Repeat password<input id="jnP2" type="password" autocomplete="new-password"></label>'+
    (gen?SELHTML:'')+'<div id="jnErr"></div><button type="button" id="jnGo">Create my login</button>'+
-   (gen?'<p style="font-size:12px;color:#555;margin:10px 0 0">Select your class, section and medium carefully. The admin will check it and approve your login — you can sign in only after approval.</p>':'<p style="font-size:12px;color:#555;margin:10px 0 0">You will get access to <b>'+esc(cl)+'</b> only. The admin can disable the login at any time.</p>');
-  $('jnGo').onclick=go}).catch(e=>fail('Could not read the link: '+(e.code||e.message)));
+   '';
+  if(gen)['jnC','jnS','jnMd'].forEach(i=>{$(i).selectedIndex=0});$('jnGo').onclick=go}).catch(e=>fail('Could not read the link: '+(e.code||e.message)));
  const err=t=>{$('jnErr').innerHTML='<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>'};
  async function go(){
   const name=up($('jnN').value),mob=$('jnM').value.trim(),em=$('jnE').value.trim().toLowerCase(),pw=$('jnP').value;
