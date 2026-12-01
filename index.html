@@ -804,6 +804,7 @@ const REGF=(function(){
     <div class="pg-b"><a class="pg-go" id="pgOpenXI" target="_blank" rel="noopener">Apply now</a><button type="button" onclick="ADM.pubCopy(true)">Copy link</button><button type="button" onclick="ADM.qrSend(true)">WhatsApp</button><button type="button" onclick="ADM.qrPoster(true)">Poster</button></div></div>
   </div>
   <div class="pg-keep">Keep ready: Banglar Siksha Portal ID · Aadhaar · mobile number · photo · Transfer Certificate</div>
+  <div class="pg-dl"><div class="pg-dh">📥 Download — offline admission form<span>No internet? Download or print the form, fill it by hand and submit it at the school office with the documents.</span></div><div class="pg-dg"><div class="pg-dc vx"><b>Classes V – IX</b><button type="button" onclick="OFFF.download(false)">⬇ Download form</button><button type="button" class="o" onclick="OFFF.print(false)">🖨 Print</button></div><div class="pg-dc xi"><b>Class XI</b><button type="button" onclick="OFFF.download(true)">⬇ Download form</button><button type="button" class="o" onclick="OFFF.print(true)">🖨 Print</button></div></div></div>
   <div id="pgMsg" class="pg-msg"></div>
   <div class="pg-act">
    <div class="lg-dd" id="lgDd"><button type="button" class="lg-main" onclick="pt_ddToggle(event)">Login <span class="lg-car">▾</span></button>
@@ -2798,6 +2799,7 @@ match /admConfig/{id} {
   </div>
   <p id="qrMsg" class="am-msg"></p>
  </div>
+ <div class="dv-c" style="border-top:5px solid #145828"><h3>📥 Downloads — offline admission forms (blank, A4 · 2 pages)</h3><p class="am-msg" style="margin:0 0 8px">Same fields as the online forms, for parents who cannot apply online. <b>Download</b> saves a file that opens and prints without internet; <b>Print</b> opens the print dialog (choose “Save as PDF” if needed). The session follows the year selected above.</p><div class="am-row"><b style="min-width:110px">Classes V – IX</b><button class="dv-b" type="button" onclick="OFFF.download(false)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(false)">🖨 Print</button></div><div class="am-row"><b style="min-width:110px">Class XI</b><button class="dv-b" type="button" style="background:#3a47c9" onclick="OFFF.download(true)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(true)">🖨 Print</button></div><p id="offMsg" class="am-msg"></p></div>
  <div class="dv-c"><h3>Admission Register — new admissions only (live)</h3>
   <p class="am-msg" style="margin:0 0 8px">Serial numbers and date are automatic for each admission year: <b>Classes V–X share one series</b>, <b>Class XI has its own series</b>. Promoted students are not entered. Only <b>admin</b> can correct a profile (✎).</p>
   <div class="am-grid"><label>Series <select id="rgSer" onchange="ADM.drawRegister()"><option value="">All</option><option value="VX">V–X</option><option value="XI">XI</option><option value="XII">XII</option></select></label>
@@ -4790,6 +4792,13 @@ body[data-role=user] #admView .u-ok .am-row:has(#amLink),body[data-role=user] #a
 .pg-b .pg-go{background:#ffd23f;color:#3a2b00;border-color:#ffd23f}.pg-b button:hover,.pg-b a:hover{filter:brightness(1.12)}
 .pg-keep{text-align:center;font-size:12px;color:#445;margin:10px 0 2px;font-weight:600}.pg-msg{text-align:center;min-height:16px;font-size:12px;font-weight:700;color:#145828}
 .pg-act{display:flex;gap:12px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:8px}
+.pg-dl{margin:12px auto 4px;max-width:760px;border:2px dashed #145828;border-radius:14px;background:#f3faf5;padding:10px 12px;text-align:center}
+.pg-dh{font-size:14px;font-weight:900;color:#0b5a2b}.pg-dh span{display:block;font-size:11.5px;font-weight:600;color:#445;margin-top:1px}
+.pg-dg{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.pg-dc{flex:1;min-width:230px;border-radius:12px;padding:8px 10px;border:2px solid}.pg-dc.vx{border-color:#1e9b4a;background:#effaf2}.pg-dc.xi{border-color:#3a47c9;background:#eef0ff}
+.pg-dc>b{display:block;font-size:14px;margin-bottom:6px}.pg-dc.vx>b{color:#0b5a2b}.pg-dc.xi>b{color:#1b2370}
+.pg-dc button{all:unset;cursor:pointer;box-sizing:border-box;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;margin:2px 3px}
+.pg-dc.vx button{background:#1e9b4a}.pg-dc.xi button{background:#3a47c9}.pg-dc button.o{background:#fff!important;color:#222;border:1px solid #999}.pg-dc button:hover{filter:brightness(1.1)}
 .lg-dd{position:relative}
 .lg-main{all:unset;cursor:pointer;box-sizing:border-box;min-width:190px;text-align:center;padding:13px 22px;border-radius:12px;background:linear-gradient(135deg,#145828,#1f8a43);color:#fff;font-size:16px;font-weight:900;letter-spacing:.5px;box-shadow:0 4px 14px rgba(20,88,40,.4)}
 .lg-main:hover{filter:brightness(1.1)}.lg-car{margin-left:6px;font-size:13px}
@@ -5730,6 +5739,102 @@ async function distPublish(){const M=$('xdMsg');if(role()!=='admin'){alert('Admi
 (window.pt_R||(window.pt_R={})).xiimarks=function(){draw();resDraw();distInit()};
 return{resDraw,resOut,loadResPdf,dCfg,distDraw,distOut,distPublish,distUnpublish,req,act,report,parseRollPdf,parsePdfFiles,toggleTextPaste,parsePaste,toggleProfileEditor,pf,ed,sch,rm,addRow,saveProf,saveMarks,draw,print};
 })();
+</script>
+<script>
+/* ===== OFFLINE ADMISSION FORMS (print / download) — Classes V–IX and Class XI, same fields as the online forms ===== */
+const OFFF=(function(){
+ const SCH='TALDANGRA FULMATI HIGH SCHOOL [H.S.]',ADR='P.O. Taldangra · Sub-Division: Khatra · District: Bankura · West Bengal · PIN 722152 · Ph: 03243-265114';
+ const yr=()=>{const e=document.getElementById('amYear');return +(e&&e.value)||new Date().getFullYear()+1};
+ const ses=y=>y+'-'+String(y+1).slice(-2);
+ const bx=(n,g)=>{const G=Array.isArray(g)?g:null,st={};if(G){let a=0;G.forEach(z=>{a+=z;st[a]=1});}else if(g){for(let k=g;k<n;k+=g)st[k]=1}
+  return '<span class="bx">'+Array.from({length:n},(_,i)=>'<b'+(i&&st[i]?' class="gp"':'')+'></b>').join('')+'</span>'};
+ const ln=(l,w,x)=>'<div class="f" style="flex:'+(w||1)+'"><i>'+l+'</i><u>'+(x||'')+'</u></div>';
+ const ck=(l,o)=>'<div class="f c"><i>'+l+'</i>'+o.map(t=>'<span class="k">&#9744; '+t+'</span>').join('')+'</div>';
+ const bf=(l,n,g,w)=>'<div class="f" style="flex:none"><i>'+l+'</i>'+bx(n,g)+'</div>';
+ const R=(...a)=>'<div class="r">'+a.join('')+'</div>';
+ const H=t=>'<div class="h">'+t+'</div>';
+ function build(xi,y){
+  y=y||yr();const S=ses(y),T=xi?'CLASS XI':'CLASSES V TO IX';
+  let p1='',p2='';
+  p1+='<div class="top"><div class="ti"><h1>'+SCH+'</h1><div class="ad">'+ADR+'</div><div class="ap">APPLICATION FORM FOR ADMISSION &mdash; '+T+' &middot; SESSION '+S+'</div>'
+   +'<div class="no"><div class="f" style="flex:1"><i>Application No.</i><u></u></div><div class="f" style="flex:1"><i>Date</i><u></u></div></div>'
+   +'<div class="nt">Fill in CAPITAL LETTERS with blue / black ball pen. Tick &#9744; where applicable. Attach photocopies of the documents listed on the last page.</div></div>'
+   +'<div class="ph">Paste<br>recent<br>passport-size<br>photograph</div></div>';
+  p1+=H('1 &middot; Admission sought');
+  if(xi){
+   p1+=R(ck('Stream',['Science','Arts','Vocational']),ck('Medium',['Bengali','Santali','English','Other']));
+   p1+=R(ln('Language 1',1),ln('Language 2',1),ln('Vocational trade (if any)',1));
+   p1+=R(ln('Elective 1',1),ln('Elective 2',1),ln('Elective 3',1),ln('Optional elective',1));
+  }else{
+   p1+=R(ck('Class applied for',['V','VI','VII','VIII','IX']),ck('Medium',['Bengali','Santali','English','Other']));
+  }
+  if(xi){
+   p1+=H('2 &middot; Madhyamik (Class X) result');
+   p1+=R(ln('Madhyamik roll &amp; number',2),ln('Year',1),ln('Total marks (out of 700)',1.3),ln('Percentage',1));
+   p1+=R(ln('Mathematics',1),ln('Physical Science',1),ln('Life Science',1),ln('History',1),ln('Geography',1));
+  }
+  const n=xi?3:2;
+  p1+=H(n+' &middot; Student');
+  p1+=R(ln('Name of student (English, CAPITALS)',1));
+  p1+=R(ln('Name in Bengali',1.4),ck('Sex',['Male','Female','Other']));
+  p1+=R(bf('Date of birth (DD/MM/YYYY)',8,[2,4]),ln('Place of birth',1),ln('Nationality',.8));
+  p1+=R(ln('Religion',1),ln('Mother tongue',1),ln('Blood group',.7));
+  p1+=R(ck('Category',['General','OBC-A','OBC-B','SC','ST']));
+  p1+=R(bf('Banglar Siksha Portal ID (14 digits)',14,[4,8,12]));
+  p1+=R(bf('Aadhaar no. (12 digits)',12,4),ln('Caste certificate no.',1));
+  p1+=R(ck('Kanyashree',['Yes','No']),ck('Differently abled',['Yes','No']),ln('Type of disability',1));
+  p1+=R(ck('BPL',['Yes','No']),ln('BPL / ration card no.',1),ck('Sibling in this school',['Yes','No']),ln('Name &amp; class',1));
+  p1+=H((n+1)+' &middot; Parents / guardian');
+  p1+=R(ln('Father&rsquo;s name',1.6),ln('Occupation',1),ln('Education',.8));
+  p1+=R(ln('Mother&rsquo;s name',1.6),ln('Occupation',1),ln('Education',.8));
+  p1+=R(bf('Father&rsquo;s mobile',10,[5]),bf('Mother&rsquo;s mobile',10,[5]));
+  p1+=R(ln('Guardian (if other than parents)',1.4),ln('Relation of primary contact',1));
+  p1+=R(bf('Primary mobile no.',10,[5]),bf('WhatsApp no.',10,[5]));
+  p1+=R(ln('Annual family income (&#8377;)',1),ln('E-mail',1.4));
+  p2+=H((n+2)+' &middot; Address');
+  p2+=R(ln('Village / Town',1.4),ln('Post Office',1),ln('Police Station',1));
+  p2+=R(ln('Block',1),ln('District',1),bf('PIN',6,[3]),ln('State',.8));
+  p2+=R(ck('Comes to school by',['Walking','Cycle','Bus / Van','Train','Other']));
+  p2+=R(ln('Permanent address (if different from above)',1));
+  p2+=H((n+3)+' &middot; Previous school');
+  p2+=R(ln('Name of last school attended',1.6),ln('Last class passed / studied',1));
+  p2+=R(ln('School address',1.6),ln('Board',.7),ln('Year',.6),ln('Marks / %',.7));
+  p2+=R(ln('Transfer Certificate (TC) no.',1),ln('TC date',1));
+  p2+=H((n+4)+' &middot; Bank account of student / guardian (for scholarship)');
+  p2+=R(ln('Account holder&rsquo;s name',1.2),ln('Bank &amp; branch',1.3));
+  p2+=R(ln('Account no.',1.4),bf('IFSC (11 characters)',11,[4]));
+  const docs=['Passport-size photograph (2 copies)','Transfer Certificate (TC)','Last class mark-sheet / progress report','Birth certificate / age proof','Aadhaar card (student) &mdash; copy','Banglar Siksha Portal ID printout','Caste certificate (SC / ST / OBC)','BPL / ration card (if applicable)'];
+  if(xi)docs.splice(2,1,'Madhyamik admit card &amp; mark-sheet');
+  p2+=H((n+5)+' &middot; Documents attached (tick)');
+  p2+='<div class="dc">'+docs.map(d=>'<div>&#9744; '+d+'</div>').join('')+'</div>';
+  p2+=H('Declaration');
+  p2+='<p class="dl">I declare that the information given above is true and correct to the best of my knowledge. I will abide by the rules and discipline of the school. I understand that admission is subject to verification of the original documents, availability of seats and approval of the Headmaster, and that submitting this form does not by itself guarantee admission.</p>';
+  p2+='<div class="sg"><div>Date: ____ / ____ / ________</div><div>Signature of student<br>&nbsp;</div><div>Signature of parent / guardian<br>&nbsp;</div></div>';
+  p2+='<div class="of"><div class="ot">FOR OFFICE USE ONLY</div>'
+   +R(ln('Verified by (Staff) &mdash; documents checked',1.6),ln('Date',.7))
+   +R(ln('Approved by (Headmaster / Admin)',1.6),ln('Date',.7))
+   +R(ln('Admitted to class',1),ln('Section',.6),ln('Roll no.',.7),ln('Admission register Sl. No.',1.1))
+   +R(ln('Remarks',1))+'</div>';
+  const css='@page{size:A4 portrait;margin:9mm 10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+   +'.tb{position:sticky;top:0;background:#145828;color:#fff;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:13px}.tb button{padding:6px 14px;border:0;border-radius:6px;font-weight:700;cursor:pointer}'
+   +'.pg{width:190mm;margin:0 auto;padding:2mm 0;page-break-after:always;min-height:276mm}.pg:last-child{page-break-after:auto}'
+   +'.top{display:flex;gap:5mm;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:2mm}.ti{flex:1;text-align:center}.ti h1{margin:0;font-size:15pt;letter-spacing:.3px}.ad{font-size:8pt;margin:1mm 0}.ap{font-size:10.5pt;font-weight:700;margin:1.5mm 0;border:1.5px solid #000;padding:1mm 2mm;display:inline-block}'
+   +'.no{display:flex;gap:6mm;margin:1mm 0}.nt{font-size:7.5pt;font-style:italic;margin-top:.5mm}.ph{width:32mm;height:40mm;border:1.2px solid #000;font-size:7.5pt;text-align:center;display:flex;align-items:center;justify-content:center;color:#444;flex:none}'
+   +'.h{background:#e6e6e6;border:1px solid #000;font-weight:700;font-size:9.5pt;padding:.8mm 2mm;margin:3mm 0 1mm}.r{display:flex;gap:5mm;margin:3.3mm 0;align-items:flex-end}'
+   +'.f{display:flex;align-items:flex-end;gap:1.5mm;min-width:0}.f i{font-style:normal;font-size:8.3pt;white-space:nowrap}.f u{flex:1;border-bottom:1px solid #000;min-height:4.6mm;text-decoration:none;display:block;min-width:8mm}'
+   +'.f.c{flex:1;flex-wrap:wrap;gap:1mm 3mm}.k{font-size:9pt;white-space:nowrap}.bx{display:inline-flex}.bx b{width:4.6mm;height:5mm;border:1px solid #000;border-right:0;display:block}.bx b:last-child{border-right:1px solid #000}.bx b.gp{margin-left:1.2mm;border-left:1px solid #000}'
+   +'.dc{display:grid;grid-template-columns:1fr 1fr;gap:1.4mm 6mm;font-size:9pt;margin:1.5mm 0}.dl{font-size:9pt;text-align:justify;margin:1.5mm 0}.sg{display:flex;justify-content:space-between;gap:6mm;margin:12mm 0 4mm;font-size:9pt}.sg div{border-top:1px solid #000;padding-top:1mm;flex:1;text-align:center}.sg div:first-child{text-align:left;border-top:0}'
+   +'.of{border:1.5px dashed #000;padding:2mm 3mm;margin-top:4mm}.ot{font-weight:700;text-align:center;font-size:9.5pt;margin-bottom:1mm}@media print{.tb{display:none}}';
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TFHS Admission Form '+(xi?'Class XI':'Class V-IX')+' '+S+'</title><style>'+css+'</style></head><body>'
+   +'<div class="tb"><b>'+(xi?'Class XI':'Classes V to IX')+' &middot; Offline admission form &middot; '+S+'</b><button onclick="window.print()">&#128424; Print / Save as PDF</button><span>A4 &middot; 2 pages</span></div>'
+   +'<div class="pg">'+p1+'</div><div class="pg">'+p2+'</div></body></html>'}
+ const nm=xi=>'TFHS_Admission_Form_'+(xi?'Class_XI':'Class_V_to_IX')+'_'+ses(yr())+'.html';
+ function msg(t){const m=document.getElementById('offMsg');if(m){m.textContent=t;setTimeout(()=>{m.textContent=''},4000)}}
+ function print(xi){const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the form.');return}w.document.write(build(xi));w.document.close();w.focus();setTimeout(()=>w.print(),400)}
+ function download(xi){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build(xi)],{type:'text/html;charset=utf-8'}));a.download=nm(xi);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg('Downloaded '+nm(xi)+' — open it any time (no internet needed) and print.')}
+ return{build,print,download};
+})();
+
 </script>
 </body>
 </html>
