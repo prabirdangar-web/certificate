@@ -2606,7 +2606,8 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
 .rg-sl{background:#FFD700;color:#8B0000;font-weight:900;border-radius:20px;padding:1px 8px}
 </style>
 <div id="admView">
- <div class="dv-c u-ok" style="border-top:5px solid #145828"><h3>📥 Download — admission forms (blank · A4 · 1 page)</h3><p class="am-msg" style="margin:0 0 8px">Same fields as the online forms, for parents who cannot apply online. <b>Download</b> saves a file that opens and prints without internet; <b>Print</b> opens the print dialog (choose “Save as PDF” if needed). Submitted online applications can be viewed / printed as a filled copy from the applications list below.</p><div class="am-row"><label style="font-size:11px;font-weight:700">Session <select id="offYear" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></select></label></div><div class="am-row"><b style="min-width:110px">Classes V – IX</b><button class="dv-b" type="button" onclick="OFFF.download(false)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(false)">🖨 Print</button></div><div class="am-row"><b style="min-width:110px">Class XI</b><button class="dv-b" type="button" style="background:#3a47c9" onclick="OFFF.download(true)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(true)">🖨 Print</button></div><p id="offMsg" class="am-msg"></p></div>
+ <div class="dv-c u-ok" style="border-top:5px solid #145828"><h3>📥 Download — admission forms (blank · A4 · 1 page)</h3><p class="am-msg" style="margin:0 0 8px">Same fields as the online forms, for parents who cannot apply online. <b>Download</b> saves a file that opens and prints without internet; <b>Print</b> opens the print dialog (choose “Save as PDF” if needed). Submitted online applications can be viewed / printed as a filled copy from the applications list below.</p><div class="am-row"><label style="font-size:11px;font-weight:700">Admission year <select id="offYear" onchange="OFFF.lab()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></select></label><span class="am-msg" style="margin:0">Classes V–IX run <b>January – December</b> of the year; Class XI runs <b>June – May</b> (e.g. 2027-28).</span></div><div class="am-row"><div style="min-width:190px"><b>Classes V – IX</b><br><small id="offSesVX"></small></div><button class="dv-b" type="button" onclick="OFFF.download(false)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(false)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Class XI</b><br><small id="offSesXI"></small></div><button class="dv-b" type="button" style="background:#3a47c9" onclick="OFFF.download(true)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(true)">🖨 Print</button></div><p id="offMsg" class="am-msg"></p></div>
+ <div class="dv-c" style="border-top:5px solid #3a47c9"><h3>🔗 Online application links</h3><p class="am-msg" style="margin:0 0 8px">Share these with parents (WhatsApp / SMS / notice). The year follows “Admission year” in the download card above.</p><div class="am-row"><div style="min-width:120px"><b>Classes V – IX</b></div><span class="am-link" id="offLinkVX"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(false)">Copy link</button><a class="dv-b g" id="offOpenVX" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Class XI</b></div><span class="am-link" id="offLinkXI"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(true)">Copy link</button><a class="dv-b g" id="offOpenXI" target="_blank" style="text-decoration:none">Open form ↗</a></div></div>
  <div class="dv-c" style="border-top:5px solid #9b5de5"><h3>✏️ Student profile — find, edit &amp; save <small style="color:#b00020">(admin only)</small></h3>
   <div class="am-grid">
    <label>Which students <select id="pfSrc" onchange="ADM.profDraw()"><option value="cur">Current year — Data &amp; Year database</option><option value="new">New session — placed / admitted</option></select></label>
@@ -5738,7 +5739,9 @@ const OFFF=(function(){
  const SCH='TALDANGRA FULMATI HIGH SCHOOL [H.S.]',ADR='P.O. Taldangra · Sub-Division: Khatra · District: Bankura · West Bengal · PIN 722152 · Ph: 03243-265114';
  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const yr=()=>{const e=document.getElementById('offYear');return +(e&&e.value)||new Date().getFullYear()+1};
- const ses=y=>y+'-'+String(y+1).slice(-2);
+ const sesV=y=>String(y),sesX=y=>y+'-'+String(y+1).slice(-2);
+ const sesOf=(xi,y)=>xi?sesX(y):sesV(y);
+ const sesP=(xi,y)=>xi?'Jun '+y+' \u2013 May '+(y+1):'Jan \u2013 Dec '+y;
  const norm=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
  let D=null;
  const val=k=>D&&D[k]!=null&&typeof D[k]!=='object'?String(D[k]).trim():(D&&Array.isArray(D[k])?D[k].join(', '):'');
@@ -5761,9 +5764,9 @@ const OFFF=(function(){
   for(let i=0;i<h;i++){const a=SUB[i],b=SUB[i+h];t+='<tr><td class="n">'+short(a[0])+'</td><td class="fr">'+a[1].split('').join(' ')+'</td>'+subjCell(a[0])+'<td class="sp"></td>'+(b?'<td class="n">'+short(b[0])+'</td><td class="fr">'+b[1].split('').join(' ')+'</td>'+subjCell(b[0]):'<td></td><td></td>'+'<td class="q"></td>'.repeat(4))+'</tr>'}
   return t+'</table>'}
  function build(xi,y,data,bar){
-  D=data||null;y=y||yr();const S=ses(y),T=xi?'CLASS XI':'CLASSES V TO IX',fl=!!D;
+  D=data||null;y=y||yr();const S=sesOf(xi,y),SP=sesP(xi,y),T=xi?'CLASS XI':'CLASSES V TO IX',fl=!!D;
   const dt=fl&&D.ts&&D.ts.seconds?new Date(D.ts.seconds*1000).toLocaleDateString('en-GB'):'';
-  let a='<div class="top"><div class="ti"><h1>'+SCH+'</h1><div class="ad">'+ADR+'</div><div class="ap">APPLICATION FOR ADMISSION &mdash; '+T+' &middot; SESSION '+S+'</div>'
+  let a='<div class="top"><div class="ti"><h1>'+SCH+'</h1><div class="ad">'+ADR+'</div><div class="ap">APPLICATION FOR ADMISSION &mdash; '+T+' &middot; SESSION '+S+' <span style="font-weight:400;font-size:7.5pt">('+SP+')</span></div>'
    +'<div class="no">'+ln('Application No.',1,'ref')+ '<div class="f" style="flex:1"><i>Date</i><u>'+esc(dt)+'</u></div></div>'
    +'<div class="nt">'+(fl?'Copy of application as submitted.':'Fill in CAPITAL LETTERS with ball pen. Tick &#9744; where applicable. Fields marked * are compulsory.')+'</div></div>'
    +'<div class="ph">'+(fl&&D.photo?'<img src="'+esc(D.photo)+'">':'Paste<br>passport-size<br>photograph')+'</div></div>';
@@ -5832,19 +5835,25 @@ const OFFF=(function(){
    +'.xi .r{margin:.95mm 0}.xi .h{margin:1.1mm 0 .3mm}.xi .sb th,.xi .sb td{height:3.3mm}.xi .sg{margin:3.5mm 0 .8mm}.xi .of .r{margin:.8mm 0}.xi .top{padding-bottom:1mm}.xi .ph{height:26mm;width:21mm}.xi .dl{margin:.4mm 0}.xi .nt2{margin:.3mm 0}.xi .of{margin-top:.8mm}.xi .f u{min-height:3.4mm}'
    +'@media print{.tb{display:none}}';
   const out='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TFHS Admission '+(fl?'Application '+esc(D.ref||''):'Form '+(xi?'Class XI':'Class V-IX'))+' '+S+'</title><style>'+css+'</style></head><body>'
-   +(bar?'<div class="tb"><b>'+(xi?'Class XI':'Classes V to IX')+' &middot; Offline admission form &middot; '+S+'</b><button onclick="window.print()">&#128424; Print / Save as PDF</button><span>A4 &middot; 1 page</span></div>':'')
+   +(bar?'<div class="tb"><b>'+(xi?'Class XI':'Classes V to IX')+' &middot; Offline admission form &middot; '+S+' ('+SP+')</b><button onclick="window.print()">&#128424; Print / Save as PDF</button><span>A4 &middot; 1 page</span></div>':'')
    +'<div class="pg'+(xi?' xi':'')+'">'+a+'</div></body></html>';
   D=null;return out}
- const nm=xi=>'TFHS_Admission_Form_'+(xi?'Class_XI':'Class_V_to_IX')+'_'+ses(yr())+'.html';
+ const nm=xi=>'TFHS_Admission_Form_'+(xi?'Class_XI':'Class_V_to_IX')+'_'+sesOf(xi,yr())+'.html';
  function msg(t){const m=document.getElementById('offMsg');if(m){m.textContent=t;setTimeout(()=>{m.textContent=''},5000)}}
  function openPrint(h){const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the form.');return}w.document.write(h);w.document.close();w.focus();setTimeout(()=>w.print(),400)}
  function print(xi){openPrint(build(xi,yr(),null,false))}
  function download(xi){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build(xi,yr(),null,true)],{type:'text/html;charset=utf-8'}));a.download=nm(xi);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg('Downloaded '+nm(xi)+' — opens and prints without internet.')}
  const isXI=a=>/^XI$/i.test(String(a.cls||'').trim());
  const fill=a=>build(isXI(a),+a.year||yr(),a,false);
- function initYear(){const e=document.getElementById('offYear');if(!e||e.options.length)return;const y0=new Date().getFullYear();e.innerHTML=[y0,y0+1,y0+2].map(v=>'<option value="'+v+'"'+(v===y0+1?' selected':'')+'>'+ses(v)+'</option>').join('')}
+ function lab(){const y=yr(),set=(i,t)=>{const e=document.getElementById(i);if(e)e.textContent=t};
+  set('offSesVX','Session '+sesV(y)+' \u00b7 '+sesP(false,y));set('offSesXI','Session '+sesX(y)+' \u00b7 '+sesP(true,y));
+  set('offLinkVX',link(false));set('offLinkXI',link(true));
+  [['offOpenVX',false],['offOpenXI',true]].forEach(x=>{const e=document.getElementById(x[0]);if(e)e.href=link(x[1])})}
+ function link(xi){return new URL(xi?'admission-xi.html':'admission.html',location.href.split('#')[0].split('?')[0]).href+'?y='+yr()}
+ function copyLink(xi){const t=link(xi);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Link copied \u2014 '+(xi?'Class XI':'Classes V\u2013IX')+' form. (admission.html and admission-xi.html must sit next to index.html.)')).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(xi?'offLinkXI':'offLinkVX'));const g=getSelection();g.removeAllRanges();g.addRange(r);msg('Select-copy the link shown.')})}
+ function initYear(){const e=document.getElementById('offYear');if(!e)return;if(!e.options.length){const y0=new Date().getFullYear();e.innerHTML=[y0,y0+1,y0+2].map(v=>'<option value="'+v+'"'+(v===y0+1?' selected':'')+'>'+v+'</option>').join('')}lab()}
  initYear();
- return{build,fill,print,download,openPrint,initYear};
+ return{build,fill,print,download,openPrint,initYear,lab,copyLink,link};
 })();
 
 </script>

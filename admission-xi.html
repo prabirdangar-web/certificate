@@ -381,11 +381,11 @@ const VILLAGES=[
 const DRIVE_URL='https://script.google.com/macros/s/AKfycbyzuDKWOq2gD_Sre3zy-tcwwlSR64u5GTTyJpyhb2xnXYdw0cwmiuDFM1ArFh1ADslFTg/exec';
 const DRIVE_KEY='tfhs-adm-7Qx92Lm4';
 const $=id=>document.getElementById(id);
-const qs=new URLSearchParams(location.search);let YEAR=+qs.get('y')||new Date().getFullYear()+1,SES='';
-function paint(){SES=YEAR+'-'+String(YEAR+1).slice(-2);
+const qs=new URLSearchParams(location.search);let YEAR=+qs.get('y')||new Date().getFullYear()+1,SES='',SESP='';
+function paint(){SES=XI?YEAR+'-'+String(YEAR+1).slice(-2):String(YEAR);SESP=XI?'Jun '+YEAR+' – May '+(YEAR+1):'Jan – Dec '+YEAR;
  const cl=(typeof CFGV!=='undefined'&&CFGV.classes&&CFGV.classes.length)?['V','VI','VII','VIII','IX','X'].filter(x=>CFGV.classes.indexOf(x)>=0):[];
  const lab=XI?'Class XI':(cl.length?(cl.length>1?'Classes '+cl[0]+' to '+cl[cl.length-1]:'Class '+cl[0]):'Classes V to IX');
- $('ses').textContent='Admission application — '+lab+' — Session '+SES;
+ $('ses').textContent='Admission application — '+lab+' — Session '+SES+' ('+SESP+')';
  document.title='Admission Application '+(XI?'XI ':'')+SES+' — TFHS'}
 let db=null;try{if(typeof firebase!=='undefined'){const a=firebase.apps.find(x=>x.name==='adm')||firebase.initializeApp(CFG,'adm');db=a.firestore()}}catch(e){}
 let photo='';
@@ -538,7 +538,7 @@ function insHTML(){
   ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন। স্কুল ফোন করলে মূল নথিপত্র নিয়ে আসবেন।','After submitting, save the reference number. Bring the original documents when the school calls.']
  ];
  const li=a=>a.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('');
- return '<div class="box"><div class="hd"><h2>ভর্তির আবেদন — শিক্ষাবর্ষ '+SES+'</h2><p>Taldangra Fulmati High School [H.S.] · Admission '+SES+' · '+(XI?'Class XI':'Classes '+(cl.length?cl.join(', '):'V – IX'))+'</p></div>'+
+ return '<div class="box"><div class="hd"><h2>ভর্তির আবেদন — শিক্ষাবর্ষ '+SES+'</h2><p>Taldangra Fulmati High School [H.S.] · Admission '+SES+' ('+SESP+') · '+(XI?'Class XI':'Classes '+(cl.length?cl.join(', '):'V – IX'))+'</p></div>'+
   '<div class="bd"><p style="margin:2px 0 6px;font-weight:700">'+what+'-এ ভর্তির অনলাইন আবেদন। অনুগ্রহ করে নির্দেশাবলী মন দিয়ে পড়ুন।</p><ol>'+li(L)+li(C)+'</ol>'+
   '<div class="warn">⚠ <b>সতর্কতা:</b> ভুয়া বা অন্যের তথ্য দিয়ে আবেদন করলে তা বাতিল হবে ও আইনানুগ ব্যবস্থা নেওয়া হতে পারে।<br><small style="font-family:Segoe UI,Arial">Fake or someone else\'s details will be rejected and may lead to action.</small></div></div>'+
   '<div class="ft"><label><input type="checkbox" id="insOk"><span>আমি নির্দেশাবলী পড়েছি ও বুঝেছি।<br><small style="font-weight:500;color:#5a6b60;font-family:Segoe UI,Arial">I have read and understood the instructions.</small></span></label>'+
