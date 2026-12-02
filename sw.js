@@ -1,5 +1,5 @@
 /* TFHS Smart School Portal - service worker. Bump VERSION to force an update. */
-const VERSION = 'tfhs-v1';
+const VERSION = 'tfhs-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
