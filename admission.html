@@ -574,11 +574,12 @@ function showClosed(why,c){
   late:['আবেদনের সময়সীমা শেষ হয়েছে ('+(c.to?fdt(c.to):'')+')।','The application window closed on '+(c.to?fdt(c.to):'')+'.']}[why];
  gateShow('<div class="card gate"><h2>🔒 '+T[0]+'</h2><p>'+T[1]+'</p>'+(c.note?'<p class="warn" style="background:#fff3c4;border:1px solid #b78600;border-radius:10px;padding:8px 12px"><b>'+esc(c.note)+'</b></p>':'')+'<p class="bnb">বিস্তারিত জানতে স্কুল অফিসে যোগাযোগ করুন — ফোন: 03243-265114</p><p style="font-size:12.5px;color:#5a6b60">For details contact the school office: 03243-265114</p></div>')}
 function gateErr(m){gateShow('<div class="card gate"><h2>⚠ '+m+'</h2><p class="bnb">ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p><p><button class="sec" type="button" id="gRetry">↻ আবার চেষ্টা করুন / Retry</button></p></div>');$('gRetry').onclick=loadGate}
+window.addEventListener('online',()=>{if(!OPENED)loadGate()});
 async function fetchCfg(){const sn=await Promise.race([db.collection('admConfig').doc('main').get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);return sn.exists?(sn.data()[FK]||{}):{}}
 async function loadGate(){
  gateShow('<div class="card gate chk"><h2>⏳ যাচাই করা হচ্ছে… / Checking…</h2></div>');
  if(!db){gateErr('Cannot connect to the school server');return}
- let c;try{c=await fetchCfg()}catch(e){gateErr('Could not check whether admission is open');return}
+ let c;try{c=await fetchCfg()}catch(e){gateErr(navigator.onLine===false?'ইন্টারনেট সংযোগ নেই / No internet connection':'Could not check whether admission is open ('+(e&&(e.code||e.message)||'error')+')');return}
  CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint();yrOpts()}
  const w=whyClosed(c);if(w){showClosed(w,c);return}
  const allowed=CL_ORDER.filter(x=>(c.classes||[]).indexOf(x)>=0);
