@@ -4288,7 +4288,8 @@ async function pt_executeLogin(){
  if(needFb())return;
  const e=$('loginEmail').value.trim().toLowerCase(),p=$('loginPass').value;
  if(!e||!p)return msg('Email & password required');
- try{await AUTH.signInWithEmailAndPassword(e,p)}catch(x){msg('Login failed ('+x.code+')')}
+ msg('Signing in…',true);const _t=setTimeout(()=>msg('No reply from the server after 20 seconds — check internet / VPN / ad-blocker, then reload with Ctrl+Shift+R.'),20000);
+ try{await AUTH.signInWithEmailAndPassword(e,p);clearTimeout(_t)}catch(x){clearTimeout(_t);msg('Login failed ('+(x.code||x.message)+')')}
 }
 function pt_authApp(){return AUTH||(firebase.apps.find(a=>a.name==='tfdb')||{auth:()=>null}).auth()}
 function pt_say(t,ok){try{if($('gMsg')){msg(t,ok);return}}catch(e){}alert(t)}
