@@ -126,7 +126,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
    <label class="full hide" id="wMEduO">Mother's education — specify<input id="motherEduO" maxlength="40"></label>
    <label>Mother's mobile <small>(optional)</small><input id="motherMob" inputmode="numeric" maxlength="10"></label>
    <label>Guardian's name <small>(only if different from parents)</small><input id="guardian" maxlength="80"></label>
-   <label>Primary contact mobile <small>(school will call / SMS here)</small><input id="mobile" class="key req" inputmode="numeric" maxlength="10" placeholder="10 digits"></label>
+   <label>Primary contact mobile <small>(school may contact you on this number)</small><input id="mobile" class="key req" inputmode="numeric" maxlength="10" placeholder="10 digits"></label>
    <label>Relation of primary contact person with student<select id="guardianRel" class="req"></select></label>
    <label>WhatsApp no. <small>(if different)</small><input id="whatsapp" inputmode="numeric" maxlength="10"></label>
    <label>Annual family income<select id="income"><option value="">— select —</option><option>Below ₹1,00,000</option><option>₹1,00,000 – ₹2,50,000</option><option>₹2,50,000 – ₹5,00,000</option><option>Above ₹5,00,000</option></select></label>
@@ -471,7 +471,7 @@ $('sign').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;c
 $('signClr').addEventListener('click',()=>{signImg='';$('sign').value='';$('sv').src=SIGN_BLANK});
 
 const BN={cls:'ভর্তির শ্রেণি',medium:'শিক্ষার মাধ্যম',stream:'স্ট্রিম (বিভাগ)',name:'ছাত্র/ছাত্রীর পূর্ণ নাম (জন্ম সনদ অনুযায়ী, ইংরেজিতে)',nameBn:'বাংলায় নাম (ঐচ্ছিক)',sex:'লিঙ্গ',dob:'জন্ম তারিখ',pob:'জন্মস্থান (গ্রাম/শহর, জেলা)',nationality:'জাতীয়তা',nationalityO:'জাতীয়তা লিখুন',religion:'ধর্ম',tongue:'মাতৃভাষা',tongueO:'মাতৃভাষা লিখুন',caste:'জাতি / শ্রেণি (GEN/OBC/SC/ST)',casteCert:'জাতিগত শংসাপত্র নম্বর (SC/ST/OBC হলে)',blood:'রক্তের গ্রুপ (ঐচ্ছিক)',sikshaId:'বাংলার শিক্ষা পোর্টাল আইডি (১৪ সংখ্যা)',aadhaar:'ছাত্র/ছাত্রীর আধার নম্বর (১২ সংখ্যা)',kanya:'কন্যাশ্রী আইডি / আবেদন নম্বর (ছাত্রী, থাকলে)',disab:'বিশেষভাবে সক্ষম?',disabType:'প্রতিবন্ধকতার ধরন ও শতাংশ (UDID থাকলে)',bpl:'পরিবার কি দারিদ্র্যসীমার নিচে (BPL/AAY)?',bplNo:'BPL / রেশন কার্ড নম্বর',
-father:'পিতার নাম',fatherOcc:'পিতার পেশা (না থাকলে NA)',fatherOccO:'পিতার পেশা লিখুন',fatherEdu:'পিতার শিক্ষাগত যোগ্যতা (সর্বোচ্চ)',fatherEduO:'পিতার শিক্ষাগত যোগ্যতা লিখুন',fatherMob:'পিতার মোবাইল (ঐচ্ছিক)',mother:'মাতার নাম',motherOcc:'মাতার পেশা (না থাকলে NA)',motherOccO:'মাতার পেশা লিখুন',motherEdu:'মাতার শিক্ষাগত যোগ্যতা (সর্বোচ্চ)',motherEduO:'মাতার শিক্ষাগত যোগ্যতা লিখুন',motherMob:'মাতার মোবাইল (ঐচ্ছিক)',guardian:'অভিভাবকের নাম (পিতা-মাতা ভিন্ন হলে)',mobile:'প্রধান যোগাযোগের মোবাইল (স্কুল এই নম্বরে ফোন/SMS করবে)',guardianRel:'যোগাযোগকারীর সঙ্গে ছাত্র/ছাত্রীর সম্পর্ক',whatsapp:'হোয়াটসঅ্যাপ নম্বর (আলাদা হলে)',income:'বার্ষিক পারিবারিক আয়',email:'ইমেল (ঐচ্ছিক)',
+father:'পিতার নাম',fatherOcc:'পিতার পেশা (না থাকলে NA)',fatherOccO:'পিতার পেশা লিখুন',fatherEdu:'পিতার শিক্ষাগত যোগ্যতা (সর্বোচ্চ)',fatherEduO:'পিতার শিক্ষাগত যোগ্যতা লিখুন',fatherMob:'পিতার মোবাইল (ঐচ্ছিক)',mother:'মাতার নাম',motherOcc:'মাতার পেশা (না থাকলে NA)',motherOccO:'মাতার পেশা লিখুন',motherEdu:'মাতার শিক্ষাগত যোগ্যতা (সর্বোচ্চ)',motherEduO:'মাতার শিক্ষাগত যোগ্যতা লিখুন',motherMob:'মাতার মোবাইল (ঐচ্ছিক)',guardian:'অভিভাবকের নাম (পিতা-মাতা ভিন্ন হলে)',mobile:'প্রধান যোগাযোগের মোবাইল (প্রয়োজনে স্কুল এই নম্বরে যোগাযোগ করতে পারে)',guardianRel:'যোগাযোগকারীর সঙ্গে ছাত্র/ছাত্রীর সম্পর্ক',whatsapp:'হোয়াটসঅ্যাপ নম্বর (আলাদা হলে)',income:'বার্ষিক পারিবারিক আয়',email:'ইমেল (ঐচ্ছিক)',
 village:'গ্রাম / শহর',po:'ডাকঘর',ps:'থানা',block:'ব্লক',dist:'জেলা',pin:'পিন কোড',state:'রাজ্য',transport:'স্কুলে কীভাবে আসে',permAddr:'স্থায়ী ঠিকানা',
 prevSchool:'শেষ যে স্কুলে পড়েছে তার নাম',prevAddr:'সেই স্কুলের ঠিকানা',prevClass:'শেষ পাশ করা শ্রেণি',prevBoard:'বোর্ড / স্কুলের ধরন',prevYear:'পাশের সাল',prevMarks:'প্রাপ্ত নম্বর / শতাংশ',tcNo:'ছাড়পত্র (TC) নম্বর',tcDate:'TC-র তারিখ',sibling:'ভাই/বোন এই স্কুলে পড়ে? (নাম ও শ্রেণি)',
 accName:'অ্যাকাউন্ট হোল্ডারের নাম',bank:'ব্যাংক ও শাখা',accNo:'অ্যাকাউন্ট নম্বর',ifsc:'IFSC কোড',photo:'ছাত্র/ছাত্রীর পাসপোর্ট সাইজ ছবি (আবশ্যিক)',sign:'ছাত্র/ছাত্রীর স্বাক্ষরের ছবি (ঐচ্ছিক)',
@@ -485,6 +485,44 @@ function addBn(){
  document.querySelectorAll('.card>h2').forEach(function(h){if(h.querySelector('.bnh'))return;var tx=h.textContent;
   for(var i=0;i<BNH.length;i++){if(BNH[i][0].test(tx)){var s=document.createElement('span');s.className='bnh';s.textContent='· '+BNH[i][1];h.appendChild(s);break}}})}
 
+
+/* ===== FEE BREAK-UP — same structure as the portal's Fee Receipts (index.html). Live amounts are read from admConfig/main.feePub, which the portal writes whenever the fee structure is saved; the values below are the fallback. ===== */
+const FEE_HEADS=[['Development Fee','উন্নয়ন ফি'],['Examination Fee','পরীক্ষা ফি'],['Saraswati Puja Fee','সরস্বতী পূজা ফি'],['Farewell Fee','বিদায় সংবর্ধনা ফি'],['Identity Card etc.','পরিচয়পত্র ইত্যাদি'],['Library / Comp / Other / Elec Fee','গ্রন্থাগার / কম্পিউটার / অন্যান্য / বিদ্যুৎ ফি'],['Lab Fee (Science, @50 per sub)','ল্যাব ফি (বিজ্ঞান, প্রতি বিষয় ৫০)'],['PHIL Addl Fee (Arts)','দর্শন অতিরিক্ত ফি (কলা)'],['Registration Fee','রেজিস্ট্রেশন ফি'],['Others','অন্যান্য']];
+const FEE_DEF={'V':[240,0,60,0,0,0,0,0,0,0],'VI':[240,0,60,0,0,0,0,0,0,0],'VII':[240,0,60,0,0,0,0,0,0,0],'VIII':[240,0,60,0,0,0,0,0,0,0],'IX':[240,150,60,0,0,0,0,0,0,0],'X':[240,150,60,0,0,0,0,0,0,0],
+ 'XI-SCI':[240,0,0,40,0,100,200,0,0,0],'XI-ARTS':[240,0,0,40,0,100,0,0,0,0],'XI-PHIL':[240,0,0,40,0,100,0,200,0,0]};
+const FEE_SHOW={'V':[0,2,4,9],'VI':[0,2,4,9],'VII':[0,2,4,9],'VIII':[0,2,4,9],'IX':[0,1,2,4,8,9],'X':[0,1,2,4,9],'XI-SCI':[0,2,3,5,6,8,9],'XI-ARTS':[0,2,3,5,8,9],'XI-PHIL':[0,2,3,5,7,8,9]};
+let FEE_LIVE=null;
+const FEE_NOTE_EN='Pay the fee in cash at the school office and collect the receipt.';
+const FEE_NOTE_BN='ফি স্কুল অফিসে নগদে জমা দিয়ে রসিদ নিন।';
+const inr=n=>'₹ '+Number(n).toLocaleString('en-IN');
+function feeKey(d){if(!d)return '';if(d.cls!=='XI')return d.cls;
+ if(d.stream==='Science')return 'XI-SCI';
+ const el=[d.el1,d.el2,d.el3];return el.indexOf('Philosophy')>=0?'XI-PHIL':'XI-ARTS'}
+function feeHTML(d){
+ const k=feeKey(d),src=(FEE_LIVE&&FEE_LIVE[k]&&FEE_LIVE[k].length===FEE_HEADS.length)?FEE_LIVE[k]:FEE_DEF[k];
+ if(!src)return '<div class="fn">Fee details will be told by the school office. / ফি-এর বিবরণ স্কুল অফিস জানাবে।</div>';
+ const sh=FEE_SHOW[k]||[];let t=0,rows='';
+ FEE_HEADS.forEach((h,i)=>{const v=+src[i]||0;t+=v;if(sh.indexOf(i)>=0||v>0)rows+='<tr><td>'+h[0]+'<i>'+h[1]+'</i></td><td>'+(v?inr(v):'—')+'</td></tr>'});
+ return '<table class="fee"><tr><th>Fee head / খাত</th><th>Amount / টাকা</th></tr>'+rows+'<tr class="tot"><td>TOTAL TO DEPOSIT / মোট জমা</td><td>'+inr(t)+'</td></tr></table>'}
+async function feeLive(d){try{const sn=await db.collection('admConfig').doc('main').get();const f=sn.exists&&sn.data().feePub&&sn.data().feePub.fees;if(f){FEE_LIVE=f;const b=$('feeBox');if(b)b.innerHTML=feeHTML(d)}}catch(e){}}
+const SCHOOL_PHONE='03243-265114';/* optional: school office phone, e.g. '03242-xxxxxx' — shown as a tap-to-call link */
+function contactNote(d){
+ const ph=SCHOOL_PHONE?' Office: <a href="tel:'+SCHOOL_PHONE.replace(/[^0-9+]/g,'')+'"><b>'+esc(SCHOOL_PHONE)+'</b></a>.':'';
+ return '<div class="mine">📞 <b>The school cannot phone every applicant.</b> Please <b>contact / visit the school office regularly</b> (and watch school notices) to know the status of your application and the date to deposit the form and fee.'+ph+'<br><span class="bnh">স্কুলের পক্ষে প্রত্যেক আবেদনকারীকে ফোন করা সম্ভব নয়। আবেদনের অবস্থা এবং ফর্ম ও ফি জমার তারিখ জানতে নিয়মিত স্কুল অফিসে যোগাযোগ করুন / আসুন এবং স্কুলের নোটিশ দেখুন।</span></div>'}
+function guideSteps(ref){
+ const R=ref?' (Ref: <b>'+esc(ref)+'</b>)':'';
+ return [
+  ['<b>Collect the printed admission form</b> from the school office'+R+'. Show the reference number / mobile number.','স্কুল অফিস থেকে ছাপানো ভর্তির ফর্ম সংগ্রহ করুন। রেফারেন্স নম্বর বা মোবাইল নম্বর দেখান।'],
+  ['<b>Attach photocopies of supporting documents</b> (self-attested): birth certificate, TC & last mark-sheet, student & parent Aadhaar, caste certificate (if SC/ST/OBC), bank passbook copy (if applicable), 2 passport-size photos.','প্রয়োজনীয় নথির স্বয়ং-প্রত্যয়িত ফটোকপি যুক্ত করুন: জন্ম সনদ, TC ও শেষ মার্কশিট, ছাত্র/ছাত্রী ও অভিভাবকের আধার, জাতিগত শংসাপত্র (SC/ST/OBC হলে), ব্যাংক পাসবই কপি (থাকলে), ২ কপি পাসপোর্ট সাইজ ছবি।'],
+  ['<b>Signatures</b> on the form: student and parent / guardian must sign in the marked places (full signature in ink).','ফর্মে নির্দিষ্ট স্থানে ছাত্র/ছাত্রী ও অভিভাবকের সই করুন (কালিতে পূর্ণ সই)।'],
+  ['<b>Deposit the signed form with all documents and the fee</b> at the school office. Take the receipt and keep it safe.','সই করা ফর্ম, সব নথিপত্র ও ফি স্কুল অফিসে জমা দিন। রসিদ নিয়ে যত্ন করে রাখুন।']
+ ]}
+function guideHTML(ref,d,withFee){
+ return '<div class="gd"><h3>What to do next — after online submit<small>অনলাইন আবেদনের পর কী করতে হবে</small></h3><ol>'+
+  guideSteps(ref).map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('')+'</ol>'+
+  contactNote(d)+
+  (withFee?'<h3 style="border-top:2px solid var(--g)">Fee break-up'+(d&&d.cls?' — Class '+esc(d.cls)+(d.cls==='XI'?' ('+esc(d.stream||'')+')':''):'')+'<small>ফি-এর বিবরণ</small></h3><div id="feeBox">'+feeHTML(d)+'</div><div class="fn">'+FEE_NOTE_EN+'<br><span class="bnh">'+FEE_NOTE_BN+'</span></div>':'')+
+  '</div>'}
 
 /* ===== Instructions popup (Bengali + English) ===== */
 function insHTML(){
@@ -505,15 +543,15 @@ function insHTML(){
   ['নাম ইংরেজিতে জন্ম সনদ অনুযায়ী লিখুন — বড় হাতের অক্ষরে নিজে থেকে হবে।','Write the name in English exactly as in the birth certificate (capitals are automatic).'],
   ['পিতা-মাতার পেশা ও শিক্ষাগত যোগ্যতা তালিকা থেকে বাছুন। তালিকায় না থাকলে “Other / অন্যান্য” বেছে নিজে লিখুন।','Choose parents\' occupation and education from the list; pick “Other” and type if not listed.'],
   ['ঠিকানার জন্য পিন কোড বা গ্রামের নাম লিখুন — বাকি ঘর নিজে থেকে ভরবে; ঠিক আছে কিনা দেখে নিন।','Type the PIN code or village; the other address boxes fill automatically — please check them.'],
-  ['মোবাইল নম্বর ১০ সংখ্যার হতে হবে। যে নম্বরে স্কুল ফোন করবে সেটাই দিন।','Mobile must be 10 digits. Give the number on which the school can reach you.'],
+  ['মোবাইল নম্বর ১০ সংখ্যার হতে হবে। যে নম্বরটি আপনি নিয়মিত ব্যবহার করেন সেটাই দিন।','Mobile must be 10 digits. Give a number that you actively use.'],
   ['একই পোর্টাল আইডি দিয়ে দ্বিতীয়বার আবেদন করা যাবে না।','The same Portal ID cannot apply twice.'],
   ['ভুল বা মিথ্যা তথ্য দিলে আবেদন বাতিল হবে। এটি কেবল আবেদন — স্কুলের যাচাই ও প্রধান শিক্ষকের অনুমোদনের পরই ভর্তি নিশ্চিত হবে।','False or wrong information leads to rejection. This is only an application — admission is confirmed after school verification and Headmaster approval.'],
-  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন। স্কুল ফোন করলে মূল নথিপত্র নিয়ে আসবেন।','After submitting, save the reference number. Bring the original documents when the school calls.']
+  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন। স্কুলের পক্ষে সবাইকে ফোন করা সম্ভব নয়, তাই নিয়মিত স্কুলে যোগাযোগ করে মূল নথিপত্র নিয়ে আসার দিন জেনে নিন।','After submitting, save the reference number. The school cannot phone everyone — contact the school office regularly to know when to bring the original documents.']
  ];
  const li=a=>a.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('');
  return '<div class="box"><div class="hd"><h2>ভর্তির আবেদন — শিক্ষাবর্ষ '+SES+'</h2><p>Taldangra Fulmati High School [H.S.] · Admission '+SES+' ('+SESP+') · '+(XI?'Class XI':'Classes '+(cl.length?cl.join(', '):'V – IX'))+'</p></div>'+
   '<div class="bd"><p style="margin:2px 0 6px;font-weight:700">'+what+'-এ ভর্তির অনলাইন আবেদন। অনুগ্রহ করে নির্দেশাবলী মন দিয়ে পড়ুন।</p><ol>'+li(L)+li(C)+'</ol>'+
-  '<div class="warn">⚠ <b>সতর্কতা:</b> ভুয়া বা অন্যের তথ্য দিয়ে আবেদন করলে তা বাতিল হবে ও আইনানুগ ব্যবস্থা নেওয়া হতে পারে।<br><small style="font-family:Segoe UI,Arial">Fake or someone else\'s details will be rejected and may lead to action.</small></div></div>'+
+  ''+guideHTML('',null,false)+'<div class="warn">⚠ <b>সতর্কতা:</b> ভুয়া বা অন্যের তথ্য দিয়ে আবেদন করলে তা বাতিল হবে ও আইনানুগ ব্যবস্থা নেওয়া হতে পারে।<br><small style="font-family:Segoe UI,Arial">Fake or someone else\'s details will be rejected and may lead to action.</small></div></div>'+
   '<div class="ft"><label><input type="checkbox" id="insOk"><span>আমি নির্দেশাবলী পড়েছি ও বুঝেছি।<br><small style="font-weight:500;color:#5a6b60;font-family:Segoe UI,Arial">I have read and understood the instructions.</small></span></label>'+
   '<button class="submit" id="insGo" type="button" disabled>ফর্ম পূরণ শুরু করুন / Start the form</button></div></div>'}
 function showIns(first){
@@ -672,10 +710,11 @@ $('f').addEventListener('submit',async ev=>{
   $('f').classList.add('hide');
   $('done').innerHTML='<div class="card ack"><h2 style="justify-content:center">✔ Application received</h2><div>Your application reference number</div><div class="ref">'+esc(d.ref)+'</div>'+
    '<table><tr><td>Student</td><td><b>'+esc(d.name)+'</b></td></tr><tr><td>Class applied</td><td>'+esc(d.cls)+(d.stream?' ('+esc(d.stream)+')':'')+'</td></tr><tr><td>Portal ID</td><td>'+esc(d.sikshaId)+'</td></tr><tr><td>Date of birth</td><td>'+esc(d.dob)+'</td></tr><tr><td>Father</td><td>'+esc(d.father)+'</td></tr><tr><td>Contact</td><td>'+esc(d.mobile)+'</td></tr><tr><td>Session</td><td>'+SES+'</td></tr></table>'+
-   '<p style="font-size:13.5px">Please keep this reference number. The school will <b>verify</b> your application (staff) and then it will be <b>approved</b> (Headmaster / Admin). You will be called on <b>'+esc(d.mobile)+'</b> to bring the original documents.</p>'+
-   '<p style="font-size:13.5px">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে বা ছবি তুলে রাখুন। যাচাই ও অনুমোদনের পর স্কুল আপনাকে ফোন করবে — তখন মূল নথিপত্র নিয়ে আসবেন।</p>'+
-   '<p class="no-print"><button class="sec" onclick="window.print()">🖨 Print / Save acknowledgement</button></p></div>';
-  window.scrollTo(0,0);
+   '<p style="font-size:13.5px">Please keep this reference number. The school will <b>verify</b> your application (staff) and then it will be <b>approved</b> (Headmaster / Admin). The school cannot phone every applicant, so please <b>contact the school office regularly</b> to know your status and when to bring the original documents.</p>'+
+   '<p style="font-size:13.5px">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে বা ছবি তুলে রাখুন। যাচাই ও অনুমোদনের পর মূল নথিপত্র নিয়ে আসতে হবে। স্কুলের পক্ষে প্রত্যেককে ফোন করা সম্ভব নয়, তাই আবেদনের অবস্থা জানতে নিয়মিত স্কুলে যোগাযোগ করুন।</p>'+
+   guideHTML(d.ref,d,true)+
+   '<p class="no-print" style="margin-top:14px"><button class="sec" onclick="window.print()">🖨 Print / Save acknowledgement &amp; guide</button></p></div>';
+  window.scrollTo(0,0);feeLive(d);
   if(DRIVE_URL){try{fetch(DRIVE_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DRIVE_KEY,session:SES,cls:d.cls,stream:d.stream||'',ref:d.ref,portal:d.sikshaId,aadhaar:d.aadhaar,name:d.name,photo:photo})}).catch(()=>{})}catch(x){}}}
  catch(e){$('btn').disabled=false;$('btn').textContent='Submit application';
   if(e.code==='permission-denied'){$('sikshaId').classList.add('bad');$('err').textContent='An application with Banglar Siksha Portal ID '+d.sikshaId+' has already been submitted for session '+SES+'. A duplicate application is not allowed.\nIf you think this is a mistake, please contact the school.'}
@@ -686,6 +725,20 @@ addBn();paint();loadGate();
 <style>
 .fh{font-size:11px;font-weight:600;min-height:13px;color:#778}.fh.ok{color:#2b8a3e}.fh.no{color:#c92a2a}
 @media(max-width:600px){input,select,textarea{font-size:16px!important;padding:9px 10px}}
+
+.gd{margin:16px 0 4px;text-align:left;border:2px solid var(--g);border-radius:12px;overflow:hidden}
+.gd h3{margin:0;background:var(--g);color:#fff;padding:9px 14px;font-size:14.5px}
+.gd h3 small{display:block;font-weight:500;opacity:.9;font-size:12px;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.gd ol{margin:0;padding:12px 16px 6px 34px;font-size:13.5px}.gd ol li{margin:0 0 9px}
+.gd ol li i{display:block;font-style:normal;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif;font-size:12.5px;color:#8a3b00;font-weight:600}
+.gd .mine{background:#FFF3C4;border-top:1px dashed #b78600;padding:7px 14px;font-size:13px}
+.fee{width:100%;border-collapse:collapse;font-size:13.5px;margin:0}
+.fee th{background:#e1e9e3;color:var(--g2);text-align:left;padding:6px 12px;font-size:12.5px}
+.fee td{padding:5px 12px;border-bottom:1px solid #e6eee8}.fee td:last-child,.fee th:last-child{text-align:right;white-space:nowrap}
+.fee td i{display:block;font-style:normal;font-size:11.5px;color:#8a3b00;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.fee tr.tot td{background:var(--y);font-weight:900;font-size:14.5px;border-top:2px solid #b78600}
+.gd .fn{padding:7px 14px 10px;font-size:12px;color:var(--mut)}
+@media print{.gd{border:1px solid #000;break-inside:avoid}.gd h3{background:#fff;color:#000;border-bottom:1px solid #000}.fee tr.tot td{background:#fff}.gd .mine{background:#fff}}
 </style>
 <script>
 /* digits-only + live counters (mobile 10, Portal ID 14, Aadhaar 12, PIN 6) and phone-safe village autofill */
