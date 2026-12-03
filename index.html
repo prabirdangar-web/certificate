@@ -2914,7 +2914,7 @@ const FEE=(function(){
  mode();drawFees();
  try{const r=remote();if(r)r.auth.onAuthStateChanged(u=>{if(u)pull()})}catch(e){}
  setTimeout(pull,1800);
- return{gen,print,words,mode,one,pull,push}
+ return{gen,print,words,mode,one,pull,push,total:k=>tot(k)}
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -3489,7 +3489,63 @@ const ADM=(function(){
    'ঠিকানার জন্য পিন কোড বা গ্রামের নাম লিখুন — বাকি ঘর নিজে থেকে ভরবে; ঠিক আছে কিনা দেখে নিন।',
    'মোবাইল নম্বর ১০ সংখ্যার হতে হবে। যে নম্বরটি আপনি নিয়মিত ব্যবহার করেন সেটাই দিন।',
    'একই পোর্টাল আইডি দিয়ে দ্বিতীয়বার আবেদন করা যাবে না।'];
-  w.document.write('<html><head><meta charset="utf-8"><title>Admission poster '+qrTitle(xi)+'</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700;900&display=swap" rel="stylesheet"><style>@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;font-family:\'Noto Sans Bengali\',\'Nirmala UI\',\'Vrinda\',\'Shonar Bangla\',\'Hind Siliguri\',Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.p{width:210mm;height:297mm;padding:9mm 11mm;background:linear-gradient(180deg,'+c1+','+c2+');color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;overflow:hidden}h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing:.5px}.ad{margin:1.5mm 0 0;font-family:Arial,Helvetica,sans-serif;font-size:10.5pt}.open{margin:3mm 0 0;font-family:Arial,Helvetica,sans-serif;font-size:40pt;font-weight:900;color:#ffd23f;line-height:1}.ses{font-family:Arial,Helvetica,sans-serif;font-size:19pt;font-weight:800;margin-top:1mm}.cls{margin-top:3mm;background:#fff;color:'+c2+';border-radius:40px;padding:2mm 10mm;font-family:Arial,Helvetica,sans-serif;font-size:19pt;font-weight:900}.row{margin-top:4mm;display:flex;align-items:center;gap:8mm}.qr{background:#fff;border-radius:6mm;padding:4mm}.qr img{width:68mm;height:68mm;display:block}.sc{text-align:left}.scan{font-size:21pt;font-weight:900;line-height:1.25}.sub{font-size:12.5pt;margin-top:2mm;line-height:1.35}.need{margin-top:4mm;background:rgba(255,255,255,.16);border-radius:5mm;padding:3.5mm 6mm;text-align:left;font-size:13.5pt;line-height:1.45;width:100%}.need b{display:block;text-align:center;font-size:17pt;margin-bottom:1.5mm;color:#ffd23f}.need ol{margin:0;padding-left:6mm}.need li{margin:1.6mm 0}.link{margin-top:3mm;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;word-break:break-all;color:#ffe9a8;max-width:185mm}.ft{margin-top:auto;font-size:11pt;font-weight:700;line-height:1.4}</style></head><body><div class="p"><h1>TALDANGRA FULMATI HIGH SCHOOL [H.S.]</h1><div class="ad">P.O. Taldangra, District: Bankura, PIN: 722152 · Ph: 03243-265114</div><div class="open">ADMISSION OPEN</div><div class="ses">Session '+ses(yr())+'</div><div class="cls">'+(xi?'CLASS XI — Science · Arts · Vocational':'CLASSES V TO X')+'</div><div class="row"><div class="qr"><img src="'+q.toDataURL('image/png')+'"></div><div class="sc"><div class="scan">📱 স্ক্যান করে<br>অনলাইনে আবেদন করুন</div><div class="sub">ফোনের ক্যামেরা খুলে QR কোডের দিকে ধরুন</div></div></div><div class="need"><b>আবেদনের নির্দেশাবলী</b><ol>'+need.map(x=>'<li>'+x+'</li>').join('')+'</ol></div><div class="link">'+esc(link(xi))+'</div><div class="ft">অনলাইনে আবেদন → স্কুল যাচাই → প্রশাসকের অনুমোদন → ডাকলে মূল কাগজপত্র নিয়ে আসুন।</div></div></body></html>');
+  const steps=[
+   ['আবেদন জমা','ফর্ম সাবমিট হলে পর্দায় যে আবেদন নম্বর / কপি দেখাবে তা সংরক্ষণ করে রাখুন (স্ক্রিনশট বা লিখে)।'],
+   ['মূল কাগজপত্র যাচাই','স্কুলের কর্মী আবেদনের তথ্যের সঙ্গে মূল কাগজপত্র মিলিয়ে দেখবেন। এর জন্য স্কুলের নোটিশ বোর্ড / ঘোষণায় জানানো দিনে ছাত্র/ছাত্রী ও অভিভাবক মূল কাগজপত্র ও এক সেট স্ব-প্রত্যায়িত ফটোকপি নিয়ে স্কুলে আসবেন। প্রত্যেককে আলাদাভাবে ফোন করে ডাকা সম্ভব নয় — তাই নিজে নিয়মিত খোঁজ রাখুন।'],
+   ['প্রশাসকের অনুমোদন','যাচাই ঠিক থাকলে স্কুলের প্রশাসক আবেদন অনুমোদন করবেন। যাচাই ও অনুমোদন ছাড়া ভর্তি হয় না।'],
+   ['ভর্তি চূড়ান্ত','অনুমোদনের পর শ্রেণি, সেকশন, রোল নম্বর ও ভর্তির রেজিস্টার ক্রমিক নম্বর দেওয়া হবে।'],
+   ['ভর্তি ফি জমা ও রসিদ','ফি জমা দিয়ে অবশ্যই রসিদ নিন (দুই কপি রসিদের এক কপি আপনার)। রসিদটি যত্নে রাখুন।']];
+  const docs=xi?['জন্ম সনদ','মাধ্যমিকের অ্যাডমিট কার্ড ও মার্কশিট','শেষ স্কুলের ছাড়পত্র (TC)','ছাত্র/ছাত্রীর ও পিতা-মাতার আধার','জাতিগত শংসাপত্র (SC/ST/OBC হলে)','প্রতিবন্ধী শংসাপত্র (থাকলে)','পাসপোর্ট সাইজ ছবি']:['জন্ম সনদ','শেষ স্কুলের ছাড়পত্র (TC) ও মার্কশিট / প্রগ্রেস রিপোর্ট','ছাত্র/ছাত্রীর ও পিতা-মাতার আধার','জাতিগত শংসাপত্র (SC/ST/OBC হলে)','প্রতিবন্ধী শংসাপত্র (থাকলে)','পাসপোর্ট সাইজ ছবি'];
+  const matters=[
+   'আবেদন জমা দিলেই ভর্তি নিশ্চিত হয় না — যাচাই, অনুমোদন ও ফি জমার পরেই ভর্তি সম্পূর্ণ হয়।',
+   'তথ্য ভুল বা কাগজপত্র অসম্পূর্ণ / না মিললে আবেদন বাতিল হতে পারে।',
+   'আবেদনে দেওয়া মোবাইল নম্বরটি চালু রাখুন এবং স্কুলের নোটিশ বোর্ড / ঘোষণা নিয়মিত দেখুন।',
+   'নিয়ম অনুযায়ী ফি মকুব (ফ্রি ভর্তি) প্রযোজ্য হলে প্রমাণপত্রসহ স্কুল অফিসে জানান।',
+   'ফি শুধু স্কুল অফিসে জমা দিন ও সরকারি রসিদ / স্কুলের রসিদ ছাড়া কাউকে টাকা দেবেন না।'];
+  const bnum=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+  const FT=k=>{try{return +FEE.total(k)||0}catch(e){return 0}};
+  const cn={V:'পঞ্চম',VI:'ষষ্ঠ',VII:'সপ্তম',VIII:'অষ্টম',IX:'নবম',X:'দশম'};
+  let feeRows;
+  if(xi)feeRows=[['বিজ্ঞান বিভাগ',FT('XI-SCI')],['কলা বিভাগ',FT('XI-ARTS')],['কলা বিভাগ (ফিলোসফি-সহ)',FT('XI-PHIL')]];
+  else{const g=[];['V','VI','VII','VIII','IX','X'].forEach(k=>{const t=FT(k),l=g[g.length-1];if(l&&l.t===t)l.to=k;else g.push({f:k,to:k,t})});
+   feeRows=g.map(x=>[(x.f===x.to?cn[x.f]:cn[x.f]+' – '+cn[x.to])+' শ্রেণি',x.t])}
+  const feeHtml='<table class="fee">'+feeRows.map(r=>'<tr><td>'+r[0]+'</td><td>'+(r[1]?'₹ '+bnum(r[1]):'স্কুল অফিসে জানুন')+'</td></tr>').join('')+'</table>';
+  const css=`@page{size:A4 portrait;margin:0}*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Bengali','Nirmala UI','Vrinda','Shonar Bangla','Hind Siliguri',Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.p{width:210mm;height:297mm;padding:9mm 11mm;background:linear-gradient(180deg,${c1},${c2});color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;overflow:hidden;page-break-after:always;break-after:page}
+.p:last-child{page-break-after:auto;break-after:auto}
+h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing:.5px}.ad{margin:1.5mm 0 0;font-family:Arial,Helvetica,sans-serif;font-size:10.5pt}
+.open{margin:3mm 0 0;font-family:Arial,Helvetica,sans-serif;font-size:40pt;font-weight:900;color:#ffd23f;line-height:1}.ses{font-family:Arial,Helvetica,sans-serif;font-size:19pt;font-weight:800;margin-top:1mm}
+.cls{margin-top:3mm;background:#fff;color:${c2};border-radius:40px;padding:2mm 10mm;font-family:Arial,Helvetica,sans-serif;font-size:19pt;font-weight:900}
+.row{margin-top:4mm;display:flex;align-items:center;gap:8mm}.qr{background:#fff;border-radius:6mm;padding:4mm}.qr img{width:68mm;height:68mm;display:block}
+.sc{text-align:left}.scan{font-size:21pt;font-weight:900;line-height:1.25}.sub{font-size:12.5pt;margin-top:2mm;line-height:1.35}
+.need{margin-top:4mm;background:rgba(255,255,255,.16);border-radius:5mm;padding:3.5mm 6mm;text-align:left;font-size:13.5pt;line-height:1.45;width:100%}
+.need b{display:block;text-align:center;font-size:17pt;margin-bottom:1.5mm;color:#ffd23f}.need ol{margin:0;padding-left:6mm}.need li{margin:1.6mm 0}
+.link{margin-top:3mm;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;word-break:break-all;color:#ffe9a8;max-width:185mm}.ft{margin-top:auto;font-size:11.5pt;font-weight:700;line-height:1.4}
+.h2{font-size:21pt;font-weight:900;color:#ffd23f;margin:3mm 0 0;line-height:1.25}.h2s{font-size:12pt;margin:1mm 0 3mm}
+.st{width:100%;text-align:left}.s{display:flex;gap:4mm;align-items:flex-start;background:rgba(255,255,255,.16);border-radius:4mm;padding:2.6mm 4mm;margin-bottom:2mm}
+.n{flex:0 0 9mm;height:9mm;border-radius:50%;background:#ffd23f;color:${c2};font-weight:900;font-size:14pt;display:flex;align-items:center;justify-content:center;margin-top:.5mm}
+.s b{display:block;font-size:13.5pt;color:#ffd23f}.s span{font-size:11.5pt;line-height:1.4}
+.two{width:100%;display:flex;gap:4mm;text-align:left;margin-top:1mm}.bx{flex:1;background:rgba(255,255,255,.16);border-radius:4mm;padding:3mm 4.5mm}
+.bx h3{margin:0 0 1.5mm;font-size:14pt;color:#ffd23f}.bx ul{margin:0;padding-left:5mm;font-size:11.5pt;line-height:1.4}.bx li{margin:.8mm 0}
+.fee{width:100%;border-collapse:collapse;font-size:12pt;margin-top:1mm}.fee td{border-bottom:1px solid rgba(255,255,255,.35);padding:1.3mm 0}.fee td:last-child{text-align:right;font-weight:900;color:#ffd23f}
+.fn{font-size:9.5pt;line-height:1.35;margin-top:2mm;color:#ffe9a8}
+.mt{width:100%;text-align:left;background:rgba(255,255,255,.16);border-radius:4mm;padding:3mm 4.5mm;margin-top:3mm}.mt h3{margin:0 0 1.5mm;font-size:14pt;color:#ffd23f}.mt ul{margin:0;padding-left:5mm;font-size:11.5pt;line-height:1.4}.mt li{margin:.8mm 0}`;
+  const pg1='<div class="p"><h1>TALDANGRA FULMATI HIGH SCHOOL [H.S.]</h1><div class="ad">P.O. Taldangra, District: Bankura, PIN: 722152 · Ph: 03243-265114</div>'
+   +'<div class="open">ADMISSION OPEN</div><div class="ses">Session '+ses(yr())+'</div>'
+   +'<div class="cls">'+(xi?'CLASS XI — Science · Arts · Vocational':'CLASSES V TO X')+'</div>'
+   +'<div class="row"><div class="qr"><img src="'+q.toDataURL('image/png')+'"></div><div class="sc"><div class="scan">📱 স্ক্যান করে<br>অনলাইনে আবেদন করুন</div><div class="sub">ফোনের ক্যামেরা খুলে QR কোডের দিকে ধরুন</div></div></div>'
+   +'<div class="need"><b>আবেদনের নির্দেশাবলী</b><ol>'+need.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'
+   +'<div class="link">'+esc(link(xi))+'</div>'
+   +'<div class="ft">আবেদনের পরে কী করবেন, ভর্তি ফি ও জরুরি বিষয় — দ্বিতীয় পাতায় দেখুন ➜</div></div>';
+  const pg2='<div class="p"><h1 style="font-size:17pt">TALDANGRA FULMATI HIGH SCHOOL [H.S.]</h1><div class="ad">'+(xi?'CLASS XI':'CLASSES V TO X')+' · Admission Session '+ses(yr())+'</div>'
+   +'<div class="h2">আবেদনের পরে কী হবে?</div><div class="h2s">ধাপে ধাপে গাইড — ভর্তি, ফি ও জরুরি বিষয়</div>'
+   +'<div class="st">'+steps.map((s,i)=>'<div class="s"><div class="n">'+bnum(i+1)+'</div><div><b>'+s[0]+'</b><span>'+s[1]+'</span></div></div>').join('')+'</div>'
+   +'<div class="two"><div class="bx"><h3>মূল কাগজপত্র (সঙ্গে আনুন)</h3><ul>'+docs.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
+   +'<div class="bx"><h3>ভর্তি ফি</h3>'+feeHtml+'<div class="fn">ফি রসিদে খাতওয়ারি লেখা থাকবে। অন্য কোনো খাত (যেমন আইডি কার্ড / রেজিস্ট্রেশন ফি) প্রযোজ্য হলে রসিদে আলাদা দেখানো হবে। চূড়ান্ত অঙ্ক রসিদ অনুযায়ী।</div></div></div>'
+   +'<div class="mt"><h3>জরুরি বিষয়</h3><ul>'+matters.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
+   +'<div class="ft">যোগাযোগ: স্কুল অফিস · Ph: 03243-265114</div></div>';
+  w.document.write('<html><head><meta charset="utf-8"><title>Admission poster '+qrTitle(xi)+'</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700;900&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>'+pg1+pg2+'</body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),600)}
 
  /* ---------- CASTE-WISE BOYS / GIRLS STATEMENT (print · save · share) ---------- */
