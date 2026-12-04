@@ -26,14 +26,17 @@ th,td{border:1px solid var(--bd);padding:5px 6px;text-align:left}th{background:v
  <div><label>Misc fee</label><input id="fm" type="number" min="0" value="20" style="width:64px"></div>
  <div><label>Supp / paper</label><input id="fs" type="number" min="0" value="50" style="width:64px"></div>
  <div><label>Supp centre</label><input id="fg" type="number" min="0" value="25" style="width:64px"></div>
+ <div><label>Supp max</label><input id="fx" type="number" min="0" value="155" style="width:64px"></div>
  <div><label>Last date</label><input id="ld" type="date"></div>
  <div><label>Upload new Excel (.xls/.xlsx)</label><input id="f" type="file" accept=".xls,.xlsx"></div>
  <button onclick="window.print()">Print</button>
 </div>
-<div class="mut nop" style="margin-bottom:6px">Same fee rule as the school portal (Sem-IV form fill-up): Enrolment + Form processing + Convenience + Centre fee + Misc fee for every student, plus Supplementary papers × rate and the supplementary centre amount for students with supplementary papers. Total = 155+30+30+70+20 = ₹305 before supplementary.</div>
-<div class="tw"><table><thead><tr><th>Sl</th><th>Name</th><th>Sex</th><th>Registration No.</th><th>Last Exam Roll</th><th>Supplementary Subject(s)</th><th>Supp papers</th><th>Supp fee</th><th>Total fee (₹)</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+<div class="mut nop" style="margin-bottom:6px">Sem-IV students: Enrolment + Form processing + Convenience + Centre + Misc, plus supplementary papers × rate and supplementary centre amount. <b>Tick "Supp only"</b> for a student who appears only in supplementary papers: no Enrolment fee, no extra supplementary centre amount; paper fee is ₹50 per paper up to the max ₹155 (Form processing 30 + Convenience 30 + Centre + Misc added). Supplementary-only total up to ₹215 before school Centre/Misc.</div>
+<div class="tw"><table><thead><tr><th>Sl</th><th>Name</th><th>Sex</th><th>Registration No.</th><th>Last Exam Roll</th><th>Supplementary Subject(s)</th><th>Supp only</th><th>Supp papers</th><th>Supp fee</th><th>Total fee (₹)</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
 <script>
 const SUBN={BNGA:'Bengali-A',ENGB:'English-B',SNSK:'Sanskrit',MATH:'Mathematics',PHIL:'Philosophy',HIST:'History',SANT:'Santali',COMA:'Computer Application',COMS:'Computer Science',PLSC:'Political Science',GEGR:'Geography',BIOS:'Biological Science',PHYS:'Physics',CHEM:'Chemistry'};
+let SO={};try{SO=JSON.parse(localStorage.getItem('s4so')||'{}')}catch(e){}
+function tog(k,on){if(on)SO[k]=1;else delete SO[k];try{localStorage.setItem('s4so',JSON.stringify(SO))}catch(e){}draw()}
 let D=[["PIYALI DULEY", "Female", "2242125262", "PHIL", "2255251228", "9933416307"], ["SIRAJ MONDAL", "Male", "2241122724", "BNGA,SNSK,COMA[OPTIONAL]", "2255151273", "9153215925"], ["SOMA HEMBRAM", "Female", "2242125273", "SNSK", "2255251238", "6296378733"], ["MARSHAL SOREN", "Male", "2241122672", "COMA", "2255151185", "7811889693"], ["SUBHA BAG", "Male", "2241122751", "COMA", "2255151249", "6295496958"], ["SUNDAR GOPAL DHAK", "Male", "2241122731", "COMA", "2255151234", "6294979901"], ["UJJAL BAURI", "Male", "2241122757", "COMA", "2255151252", "6297761751"], ["AKASH ROY", "Male", "2241122735", "COMA", "2255151237", "9907854496"], ["SOMA DULEY", "Female", "2242125268", "BNGA", "2255251233", "7384279840"], ["RANA MAJI", "Male", "2241122770", "GEGR,PHIL", "2255151264", "7047255143"]];
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function ld(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -43,13 +46,13 @@ function draw(){
  const q=$('q').value.trim().toUpperCase(),v=i=>+$(i).value||0,base=v('fe')+v('fp')+v('cv')+v('fc')+v('fm');
  const L=D.filter(r=>!q||(r[0]+' '+r[2]).toUpperCase().includes(q));
  let tp=0,te=0,tt=0;
- $('tb').innerHTML=L.map((r,i)=>{const s=subs(r[3]),n=s.length,e=n*v('fs')+(n?v('fg'):0),tot=base+e;tp+=n;te+=e;tt+=tot;return '<tr><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(/^f/i.test(r[1])?'F':'M')+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[4])+'</td><td>'+s.map(x=>esc(x.n)).join(', ')+'</td><td>'+n+'</td><td>'+e+'</td><td><b>'+tot+'</b></td></tr>'}).join('')||'<tr><td colspan="9">No students.</td></tr>';
- $('tf').innerHTML='<tr><th colspan="6" style="text-align:right">TOTAL</th><th>'+tp+'</th><th>'+te+'</th><th>'+tt+'</th></tr>';
+ $('tb').innerHTML=L.map((r,i)=>{const s=subs(r[3]),n=s.length,so=n&&SO[r[2]],e=so?Math.min(n*v('fs'),v('fx')||1e9):n*v('fs')+(n?v('fg'):0),tot=(so?v('fp')+v('cv')+v('fc')+v('fm'):base)+e;tp+=n;te+=e;tt+=tot;return '<tr><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(/^f/i.test(r[1])?'F':'M')+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[4])+'</td><td>'+s.map(x=>esc(x.n)).join(', ')+'</td><td>'+(n?'<input type="checkbox" '+(so?'checked ':'')+'onchange="tog(\''+esc(r[2])+'\',this.checked)">':'')+'</td><td>'+n+'</td><td>'+e+'</td><td><b>'+tot+'</b></td></tr>'}).join('')||'<tr><td colspan="10">No students.</td></tr>';
+ $('tf').innerHTML='<tr><th colspan="7" style="text-align:right">TOTAL</th><th>'+tp+'</th><th>'+te+'</th><th>'+tt+'</th></tr>';
  $('stat').textContent=L.length+' of '+D.length+' students';
  const d=$('ld').value;$('pv').innerHTML='<b>Semester-IV Supplementary — candidate list</b>'+(d?'<br>Last date: '+d.split('-').reverse().join('/'):'');
 }
 $('ld').value=ld('s4ld');
-$('q').oninput=draw;['fe','fp','cv','fc','fm','fs','fg'].forEach(i=>$(i).oninput=draw);$('ld').oninput=()=>{sv('s4ld',$('ld').value);draw()};
+$('q').oninput=draw;['fe','fp','cv','fc','fm','fs','fg','fx'].forEach(i=>$(i).oninput=draw);$('ld').oninput=()=>{sv('s4ld',$('ld').value);draw()};
 $('f').onchange=function(e){const f=e.target.files[0];if(!f)return;
  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
  const go=()=>{const rd=new FileReader();rd.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
