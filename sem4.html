@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sem-IV Supplementary — TFHS</title>
+<style>
+:root{--bg:#fff;--fg:#1b1b1b;--mut:#666;--bd:#ccc;--hd:#e8f3ec;--ac:#145828}
+@media(prefers-color-scheme:dark){:root{--bg:#161a17;--fg:#eee;--mut:#aaa;--bd:#444;--hd:#22352a;--ac:#7fd39b}}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:12px;max-width:1000px;margin:auto}
+h1{font-size:18px;color:var(--ac);margin:4px 0}.mut{color:var(--mut);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}
+label{font-size:12px;display:block;color:var(--mut)}input,button{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font-size:14px}
+button{background:var(--ac);color:var(--bg);cursor:pointer;border:0}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--bd);padding:5px 6px;text-align:left}th{background:var(--hd)}
+.pv{display:none}
+@media print{@page{size:A4 portrait;margin:10mm}.bar,.nop{display:none}.pv{display:block;text-align:center}body{padding:0;color:#000;background:#fff}th{background:#eee}}
+</style></head><body>
+<h1>TALDANGRA FULMATI HIGH SCHOOL (H.S.) — Sem-IV Supplementary Candidates</h1>
+<div class="pv" id="pv"></div>
+<div class="mut nop" id="stat"></div>
+<div class="bar nop">
+ <div><label>Search</label><input id="q" placeholder="name / reg. no."></div>
+ <div><label>Enrolment</label><input id="fe" type="number" min="0" value="155" style="width:64px"></div>
+ <div><label>Form proc.</label><input id="fp" type="number" min="0" value="30" style="width:64px"></div>
+ <div><label>Convenience</label><input id="cv" type="number" min="0" value="30" style="width:64px"></div>
+ <div><label>Centre fee</label><input id="fc" type="number" min="0" value="70" style="width:64px"></div>
+ <div><label>Misc fee</label><input id="fm" type="number" min="0" value="20" style="width:64px"></div>
+ <div><label>Supp / paper</label><input id="fs" type="number" min="0" value="50" style="width:64px"></div>
+ <div><label>Supp centre</label><input id="fg" type="number" min="0" value="25" style="width:64px"></div>
+ <div><label>Last date</label><input id="ld" type="date"></div>
+ <div><label>Upload new Excel (.xls/.xlsx)</label><input id="f" type="file" accept=".xls,.xlsx"></div>
+ <button onclick="window.print()">Print</button>
+</div>
+<div class="mut nop" style="margin-bottom:6px">Same fee rule as the school portal (Sem-IV form fill-up): Enrolment + Form processing + Convenience + Centre fee + Misc fee for every student, plus Supplementary papers × rate and the supplementary centre amount for students with supplementary papers. Total = 155+30+30+70+20 = ₹305 before supplementary.</div>
+<div class="tw"><table><thead><tr><th>Sl</th><th>Name</th><th>Sex</th><th>Registration No.</th><th>Last Exam Roll</th><th>Supplementary Subject(s)</th><th>Supp papers</th><th>Supp fee</th><th>Total fee (₹)</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+<script>
+const SUBN={BNGA:'Bengali-A',ENGB:'English-B',SNSK:'Sanskrit',MATH:'Mathematics',PHIL:'Philosophy',HIST:'History',SANT:'Santali',COMA:'Computer Application',COMS:'Computer Science',PLSC:'Political Science',GEGR:'Geography',BIOS:'Biological Science',PHYS:'Physics',CHEM:'Chemistry'};
+let D=[["PIYALI DULEY", "Female", "2242125262", "PHIL", "2255251228", "9933416307"], ["SIRAJ MONDAL", "Male", "2241122724", "BNGA,SNSK,COMA[OPTIONAL]", "2255151273", "9153215925"], ["SOMA HEMBRAM", "Female", "2242125273", "SNSK", "2255251238", "6296378733"], ["MARSHAL SOREN", "Male", "2241122672", "COMA", "2255151185", "7811889693"], ["SUBHA BAG", "Male", "2241122751", "COMA", "2255151249", "6295496958"], ["SUNDAR GOPAL DHAK", "Male", "2241122731", "COMA", "2255151234", "6294979901"], ["UJJAL BAURI", "Male", "2241122757", "COMA", "2255151252", "6297761751"], ["AKASH ROY", "Male", "2241122735", "COMA", "2255151237", "9907854496"], ["SOMA DULEY", "Female", "2242125268", "BNGA", "2255251233", "7384279840"], ["RANA MAJI", "Male", "2241122770", "GEGR,PHIL", "2255151264", "7047255143"]];
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function ld(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function subs(s){return String(s).split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const m=/^([A-Z]{4})(\[.*\])?$/.exec(x);return m?{c:m[1],n:(SUBN[m[1]]||m[1])+(m[2]?' '+m[2]:'')}:{c:x,n:x}})}
+function draw(){
+ const q=$('q').value.trim().toUpperCase(),v=i=>+$(i).value||0,base=v('fe')+v('fp')+v('cv')+v('fc')+v('fm');
+ const L=D.filter(r=>!q||(r[0]+' '+r[2]).toUpperCase().includes(q));
+ let tp=0,te=0,tt=0;
+ $('tb').innerHTML=L.map((r,i)=>{const s=subs(r[3]),n=s.length,e=n*v('fs')+(n?v('fg'):0),tot=base+e;tp+=n;te+=e;tt+=tot;return '<tr><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(/^f/i.test(r[1])?'F':'M')+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[4])+'</td><td>'+s.map(x=>esc(x.n)).join(', ')+'</td><td>'+n+'</td><td>'+e+'</td><td><b>'+tot+'</b></td></tr>'}).join('')||'<tr><td colspan="9">No students.</td></tr>';
+ $('tf').innerHTML='<tr><th colspan="6" style="text-align:right">TOTAL</th><th>'+tp+'</th><th>'+te+'</th><th>'+tt+'</th></tr>';
+ $('stat').textContent=L.length+' of '+D.length+' students';
+ const d=$('ld').value;$('pv').innerHTML='<b>Semester-IV Supplementary — candidate list</b>'+(d?'<br>Last date: '+d.split('-').reverse().join('/'):'');
+}
+$('ld').value=ld('s4ld');
+$('q').oninput=draw;['fe','fp','cv','fc','fm','fs','fg'].forEach(i=>$(i).oninput=draw);$('ld').oninput=()=>{sv('s4ld',$('ld').value);draw()};
+$('f').onchange=function(e){const f=e.target.files[0];if(!f)return;
+ const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+ const go=()=>{const rd=new FileReader();rd.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
+  const n=a.map(r=>[r['Full Name'],r['Gender'],r['Registration No'],r['Sem 4 Supple Subjects'],r['Last Examination Rollno'],r['Mobile No.']]).filter(r=>r[0]);
+  if(!n.length){alert('No student rows found — check the column names.');return}D=n;draw()}catch(x){alert('Could not read file: '+x.message)}};rd.readAsArrayBuffer(f)};
+ if(window.XLSX)go();else{s.onload=go;s.onerror=()=>alert('Could not load the Excel reader (check internet).');document.head.appendChild(s)}};
+draw();
+</script></body></html>
