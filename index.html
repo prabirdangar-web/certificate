@@ -5719,7 +5719,7 @@ function resDraw(){const o=$('xrOut');if(!o)return;const ks=Object.keys(RES),ss=
  ss.innerHTML=ks.map(k=>'<option value="'+k+'"'+(k===keep?' selected':'')+'>Semester-'+k+'</option>').join('');
  const D=RES[keep]||{},by={};STUDENT_DB.filter(s=>cn(s.cls)==='XII').forEach(s=>by[nk(s.name)]=s);
  let L=Object.keys(D).map(g=>({reg:g,r:D[g],s:by[nk(D[g].n)]||{sec:'',roll:''}}));
- {const pa=L.filter(x=>x.r.s.length&&!x.r.s.every(y=>y[3]==='AB')&&!x.r.u&&x.r.t!=null).sort((a,b)=>b.r.t-a.r.t);let last=null,rr=0;pa.forEach((x,i)=>{if(x.r.t!==last){rr=i+1;last=x.r.t}x.rk=rr})}
+ {const pa=L.filter(x=>x.r.s.length&&!x.r.s.every(y=>y[3]==='AB')&&!x.r.u&&x.r.t!=null).map(x=>{x.pv=(x.r.o?Math.round(x.r.t/x.r.o*1e8)/1e6:(parseFloat(x.r.p)||0));return x}).sort((a,b)=>b.pv-a.pv||b.r.t-a.r.t);let last=null,rr=0;pa.forEach((x,i)=>{if(x.pv!==last){rr=i+1;last=x.pv}x.rk=rr})}
  const sx=$('xrSec'),ps=sx.value;sx.innerHTML='<option value="">All</option>'+[...new Set(L.map(x=>x.s.sec).filter(Boolean))].sort().map(v=>'<option'+(v===ps?' selected':'')+'>'+v+'</option>').join('');
  const st=x=>x.r.s.length&&x.r.s.every(y=>y[3]==='AB')?'ABSENT':(x.r.u?'SUPP':'PASS');
  const q=($('xrQ').value||'').trim().toUpperCase(),sf=sx.value,ff=$('xrF').value;
