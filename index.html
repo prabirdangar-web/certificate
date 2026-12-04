@@ -5795,7 +5795,7 @@ async function distPublish(){const M=$('xdMsg');if(role()!=='admin'){alert('Admi
  if(!ref){M.textContent='Not connected to Firebase.';return}
  const dg=v=>String(v||'').replace(/\D/g,''),data={};let n=0,skip=0;
  try{for(const r of R){if(dg(r.cr).length<8||dg(r.reg).length<8){skip++;continue}
-   const e=await encFee(dg(r.cr)+'|'+dg(r.reg),{f:r.ft,t:r.tot,p:r.n,fd:r.fd,k:r.x.rk||''});data[e[0]]=e[1];data[r.reg]=firebase.firestore.FieldValue.delete();n++;
+   const e=await encFee(dg(r.cr)+'|'+dg(r.reg),{f:r.ft,t:r.tot,p:(r.x.r.ex&&r.n?r.n+' ('+r.x.r.u+')':r.n),fd:r.fd,k:r.x.rk||'',nm:r.name||''});data[e[0]]=e[1];data[r.reg]=firebase.firestore.FieldValue.delete();n++;
    if(n%10===0)M.textContent='Encrypting '+n+' / '+R.length+' …'}
   await ref.parent.doc('xii_fee').set({cfg:{sem:'IV',boys:FC.dB||'',girls:FC.dG||'',to:FC.d2||'',toTxt:fmtD(FC.d2),late:FC.lateOn?(+FC.late||0):0,by:me(),ts:firebase.firestore.FieldValue.serverTimestamp()},data:data},{merge:true});
   M.textContent='Published '+n+' student(s) ✔'+(skip?' ('+skip+' skipped — no Council Roll No. / Registration No.)':'')+'. Each student sees only their own fee and date after entering Roll No. + Registration No. on the result page.'}catch(e){M.textContent='Publish failed: '+(e.code||e.message)+(e.code==='permission-denied'?' (add a Firestore rule for tfhs/xii_fee)':'')}}
