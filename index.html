@@ -5754,7 +5754,7 @@ async function loadResPdf(ev){if(role()!=='admin'){alert('Admin only.');return}i
  }catch(e){M.textContent='Could not read '+f.name+': '+(e.message||e);return}}
  ev.target.value='';$('xrSem').value=last;resDraw();M.textContent='Loaded '+tot+' result(s) for Semester-'+last+' and saved to Firebase ✔'}
 /* ---------- Semester result distribution + Sem-IV form fill-up / Sem-III supplementary fee record (WBCHSE L/PR/305/2025) ---------- */
-const FC0={enrol:155,proc:30,conv:30,centre:70,misc:20,sup:50,supc:25,supmax:155,so:{},late:150,lateOn:0,dB:'',dG:'',d2:'2026-12-23'},CG=25;
+const FC0={enrol:155,proc:30,conv:30,centre:70,misc:20,sup:50,supc:0,supmax:155,so:{},late:150,lateOn:0,dB:'',dG:'',d2:'2026-12-23'},CG=25;
 let FC=Object.assign({},FC0);
 try{FC=Object.assign(FC,JSON.parse(localStorage.getItem('tfhs_xii_fee2')||'{}'))}catch(e){}
 const fSave=()=>{try{localStorage.setItem('tfhs_xii_fee2',JSON.stringify(FC))}catch(e){}};
