@@ -896,6 +896,14 @@ const REGF=(function(){
 .sig-right{display:flex;flex-direction:column;align-items:center;gap:6px}
 .sig-right .photo-box{width:26mm;height:32mm;margin:0}
 .sig-right .sign-block{width:170px}
+
+/* v4: photo box aligned flush-right directly above Headmaster, clearer light dotted border */
+.sig-right{align-items:flex-end;gap:3px}
+.sig-right .photo-box{
+    width:30mm;height:38mm;margin:0;border:1.2px dotted #8f8f8f;background:#fff;
+    color:#8a8a8a;font-size:8.5px;line-height:1.5;
+}
+.sig-right .sign-block{width:170px;align-self:flex-end}
 /* PRINT: single A4 landscape page, no blank page */
 @page certsheet{size:A4 landscape;margin:0}
 @media print{
