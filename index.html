@@ -785,6 +785,134 @@ const REGF=(function(){
  body.print-wifs .wifs-sheet{display:block!important;box-shadow:none;margin:0}
  body.print-wifs{padding:0}
 }
+
+/* =====================================================================
+   CERTIFICATE v2 - ONE A4 LANDSCAPE SHEET
+   left  : office counterpart (own border)   |  dashed vertical cut line
+   right : certificate (own border, QR inside)
+   ===================================================================== */
+.page{
+    width:297mm;height:210mm;padding:5mm;box-sizing:border-box;
+    display:flex;flex-direction:row;align-items:stretch;flex:none;
+    background:#fff;border-radius:0;overflow:hidden;position:relative;
+    page-break-after:auto;break-after:auto;page-break-inside:avoid;break-inside:avoid;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;--cfs:17.5px;
+}
+.page:before,.page:after{display:none!important;content:none!important}
+.cp-part,.cert-part{
+    position:relative;box-sizing:border-box;height:100%;overflow:hidden;
+    background:#fcfffc;border:2.5px solid var(--primary-color);border-radius:8px;
+}
+.cp-part:after,.cert-part:after{
+    content:"";position:absolute;inset:1.6mm;border:1px dashed #9bb29d;border-radius:6px;pointer-events:none;z-index:1;
+}
+.cp-part{flex:0 0 72mm;padding:5mm 5mm 5mm}
+.cert-part{flex:1 1 auto;min-width:0;padding:5mm 7mm}
+.cut-v{flex:0 0 8mm;position:relative}
+.cut-v:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #666}
+.cut-v span{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);
+    white-space:nowrap;background:#fff;padding:0 8px;font-size:10px;font-weight:bold;color:#555;letter-spacing:.5px
+}
+.cert-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;min-height:0}
+.cert-part .watermark{font-size:34px}
+
+/* header compact */
+.cert-part .top-meta-row{font-size:10.5px;margin-bottom:0}
+.cert-part .school{font-size:23px;margin:2px 0}
+.cert-part .schoolbn{font-size:21px;margin-top:0}
+.cert-part .estd{font-size:11px}
+.cert-part .info-box{font-size:11.5px;padding:2px 8px;margin:2px auto}
+.cert-part .divider{margin-top:4px;flex:none}
+.cert-part .memo-container{font-size:14px;padding:3px 12px;margin-top:4px;flex:none}
+
+/* body of the certificate */
+.content-wrap{
+    flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:5px;
+    border:1px solid #b7cbb8;border-radius:6px;padding:7px 14px 7px;position:relative;z-index:2;
+}
+.content-wrap .content{
+    flex:1 1 auto;min-height:0;height:auto;margin:0;padding:0;border:0;border-radius:0;
+    overflow:hidden;font-size:var(--cfs);line-height:1.75;
+}
+.content-wrap .cert-title{font-size:calc(var(--cfs) + 2px);margin-bottom:4px}
+.content-wrap .footer-meta{margin-top:5px;font-size:calc(var(--cfs) - 1px);line-height:1.6}
+.content-wrap .signature-area{
+    flex:none;margin-top:6px;display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:5
+}
+.content-wrap .vcard-box{
+    box-sizing:content-box;width:80px;height:auto;padding:4px;margin:0;align-self:flex-end;
+    border:1px solid #000;background:#fff;border-radius:4px;text-align:center
+}
+.content-wrap #qrcode{width:80px;height:80px;line-height:0;margin:0 auto}
+.content-wrap .sign-block{width:170px;font-size:12px}
+
+/* office counterpart (left) */
+.counterpart-section{
+    background:transparent;border:0;border-radius:0;padding:0;position:relative;z-index:2;
+    height:100%;display:flex;flex-direction:column;
+}
+.counterpart-heading{font-size:11px;margin-bottom:6px}
+.counterpart-grid{display:block;font-size:10.5px;line-height:1.4}
+.counterpart-grid>div{margin-bottom:6px;word-break:break-word}
+.photo-box{
+    width:30mm;height:38mm;margin:4px auto 0;box-sizing:border-box;
+    border:1px dotted #b9b9b9;display:flex;align-items:center;justify-content:center;
+    text-align:center;font-size:7.5px;line-height:1.4;color:#b5b5b5;font-weight:bold;letter-spacing:.3px
+}
+.page.no-photo .photo-box{display:none}
+.counterpart-signatures{margin-top:auto;display:flex;flex-direction:column;gap:24px}
+.counterpart-signatures .sign-block{width:100%!important;margin-top:0!important;font-size:10.5px}
+
+/* preview scaling on smaller screens (screen only) */
+@media screen and (max-width:1500px){
+    body[data-view=cert]{flex-wrap:wrap;gap:14px}
+    body[data-view=cert] .dashboard-panel{max-width:297mm!important}
+}
+@media screen and (max-width:1400px){.page{zoom:.85}}
+@media screen and (max-width:1250px){.page{zoom:.72}}
+@media screen and (max-width:860px){.page{zoom:.58}}
+@media screen and (max-width:700px){.page{zoom:.45}}
+@media screen and (max-width:540px){.page{zoom:.36}}
+@media screen and (max-width:430px){.page{zoom:.32}}
+@media screen and (max-width:380px){.page{zoom:.29}}
+
+
+/* ===== v3: photo above Headmaster, larger professional header, light printer-friendly tint ===== */
+.cert-part{background:#fff}
+.cert-part .header{
+    background:linear-gradient(180deg,#f1f8f2,#fbfdfb);border:1px solid #cfe3d2;border-radius:6px;
+    padding:5px 8px 6px;margin-bottom:2px;
+}
+.cert-part .top-meta-row{font-size:11.5px;padding:0 2px}
+.cert-part .school{font-size:31px;margin:3px 0 1px;letter-spacing:0}
+.cert-part .schoolbn{font-size:27px;margin-top:1px}
+.cert-part .estd{font-size:12.5px;font-weight:bold;color:#555}
+.cert-part .info-box{font-size:13px;padding:3px 8px;margin:3px auto;background:#fffaf2;border-color:#e3cfae}
+.cert-part .header>div:last-child{font-size:12.5px!important;margin-top:2px!important}
+.cert-part .memo-container{background:#f4faf5;border-color:#dbe8dd}
+.content-wrap{background:#fff;border-color:#cfe0d1}
+.cert-part .watermark{color:rgba(20,88,40,.03)}
+.sig-right{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sig-right .photo-box{width:26mm;height:32mm;margin:0}
+.sig-right .sign-block{width:170px}
+/* PRINT: single A4 landscape page, no blank page */
+@page certsheet{size:A4 landscape;margin:0}
+@media print{
+    html{height:auto!important}
+    body[data-view=cert]{
+        display:block!important;padding:0!important;margin:0!important;background:#fff!important;
+        height:auto!important;min-height:0!important;overflow:visible!important;
+    }
+    body[data-view=cert]>*:not(.page):not(script):not(style){display:none!important}
+    body[data-view=cert] .page{
+        page:certsheet;display:flex!important;width:297mm!important;height:209mm!important;
+        margin:0!important;padding:5mm!important;box-shadow:none!important;border:0!important;
+        border-radius:0!important;zoom:1!important;
+        break-after:avoid!important;page-break-after:avoid!important;
+        break-inside:avoid!important;page-break-inside:avoid!important;
+    }
+}
 </style>
 </head>
 <body data-role="">
@@ -1154,7 +1282,8 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
                     <small style="color:#555">Select class, type year and % of marks. Only complete rows are printed. Remembered in this browser for this student.</small>
                 </div>
             </div>
-            <button class="print-btn" onclick="window.print()">Print A4 Page Sheet</button>
+            <label style="grid-column:1/-1;font-size:12px;font-weight:bold;display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="chkPhotoBox" checked onchange="document.getElementById('certSheet').classList.toggle('no-photo',!this.checked)"> Light dotted photo box above Headmaster (paste photo if required)</label>
+            <button class="print-btn" onclick="certFit();window.print()">Print A4 Landscape (Certificate + Office Copy)</button>
 
         
 
@@ -1310,9 +1439,35 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
  <div class="fee-wrap"><div id="feeSheets"></div></div>
 </div>
 
-<div class="page">
+<div class="page" id="certSheet">
+    <!-- LEFT: OFFICE COUNTERPART (cut along the dashed centre line) -->
+    <div class="cp-part">
+        <div class="counterpart-section">
+            <div class="counterpart-heading">Office Counterpart Copy</div>
+            <div class="counterpart-grid">
+                <div><strong>Student Name:</strong> <span id="cName" style="border-bottom: 1px dotted #333;">Aritra Bhuin</span></div>
+                <div><strong>Class (Sec):</strong> <span id="cClassSec" style="border-bottom: 1px dotted #333;">VI (A)</span></div>
+                <div><strong>Roll No:</strong> <span id="cRoll" style="border-bottom: 1px dotted #333;">6</span></div>
+                <div><strong>Medium of Reading:</strong> <span id="cMedium" style="border-bottom: 1px dotted #333;">Bengali</span></div>
+                <div><strong>BS Student ID:</strong> <span id="cSikshaId" style="border-bottom: 1px dotted #333;">004773320000012</span></div>
+                <div><strong>Mobile No:</strong> <span id="cMobile" style="border-bottom: 1px dotted #333;">________________</span></div>
+                <div><strong>Memo Reference:</strong> <span id="cMemo" style="border-bottom: 1px dotted #333;">TFHS-26/VI-A-6</span></div>
+                <div><strong>Date Issued:</strong> <span id="cDate" style="border-bottom: 1px dotted #333;">30-06-2026</span></div>
+                <div id="cPrevWrap" style="display:none"><strong>Previous Result:</strong> <span id="cPrev" style="border-bottom: 1px dotted #333;"></span></div>
+            </div>
+            <div class="counterpart-signatures">
+                <div class="sign-block"><div class="sign-line"></div>Signature of Recipient (with Date)</div>
+                <div class="sign-block"><div class="sign-line"></div>Signature of HOI (with Seal)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cut-v"><span>&#9986; CUT HERE</span></div>
+
+    <!-- RIGHT: CERTIFICATE -->
+    <div class="cert-part">
         <div class="watermark">তালডাংরা ফুলমতি উচ্চ বিদ্যালয় [উঃ মাঃ]</div>
-        
+        <div class="cert-inner">
         <div class="header">
             <div class="top-meta-row">
                 <div>H.S. CODE: 114071 &bull; VTC CODE: 5006 &bull; INDEX NO: U1-083</div>
@@ -1322,7 +1477,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
             <div class="schoolbn">তালডাংরা ফুলমতি উচ্চ বিদ্যালয় [উঃ মাঃ]</div>
             <div class="estd">[ Estd:: 1956 ]</div>
             <div class="info-box">P.O.:TALDANGRA*SUB-DIVISION:KHATRA*DISTRICT:BANKURA*PIN:722152</div>
-            <div style="font-size: 16px; font-weight: bold; margin-top: 3px; color: #444;">
+            <div style="font-size: 11.5px; font-weight: bold; margin-top: 2px; color: #444;">
                 Email: highschooltaldangrafulmati@gmail.com &bull; Contact No: 03243-265114
             </div>
         </div>
@@ -1334,7 +1489,8 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
             <div>Date: <span id="lblCurrentDate">30-06-2026</span></div>
         </div>
 
-        <div class="content">
+        <div class="content-wrap">
+            <div class="content" id="certContent">
             <div class="cert-title">To whom it may concern</div>
             
             Certified that <span id="lblHonorific" style="font-style:normal; font-weight:900;">Sri</span> 
@@ -1354,48 +1510,24 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
                 Mother's Name : <span class="field-underline" id="vMother" style="min-width:200px;">Rinku Bhuin</span><br>
                 BANGLAR SIKSHA STUDENT ID : <span id="vSikshaId" class="field-underline" style="font-weight:1100; font-style:bold;">004773320000012</span>
             </div>
-
+            </div>
             <div class="signature-area">
                 <div class="vcard-box">
                     <div id="qrcode"></div>
                     <div class="vcard-title">Scan to Verify</div>
                 </div>
-                
-                <div class="sign-block">
-                    <div class="sign-line"></div>
-                    Headmaster
+                <div class="sig-right">
+                    <div class="photo-box">PASTE RECENT<br>PHOTO HERE<br>(if required)</div>
+                    <div class="sign-block">
+                        <div class="sign-line"></div>
+                        Headmaster
+                    </div>
                 </div>
             </div>
         </div>
-
-        <div class="cut-line"></div>
-
-        <div class="counterpart-section">
-            <div class="counterpart-heading">Office Counterpart Copy</div>
-            <div class="counterpart-grid">
-                <div><strong>Student Name:</strong> <span id="cName" style="border-bottom: 1px dotted #333;">Aritra Bhuin</span></div>
-                <div><strong>Class (Sec):</strong> <span id="cClassSec" style="border-bottom: 1px dotted #333;">VI (A)</span></div>
-                <div><strong>Roll No:</strong> <span id="cRoll" style="border-bottom: 1px dotted #333;">6</span></div>
-                <div><strong>Medium of Reading:</strong> <span id="cMedium" style="border-bottom: 1px dotted #333;">Bengali</span></div>
-                <div><strong>BS Student ID:</strong> <span id="cSikshaId" style="border-bottom: 1px dotted #333;">004773320000012</span></div>
-                <div><strong>Mobile No:</strong> <span id="cMobile" style="border-bottom: 1px dotted #333;">________________</span></div>
-                <div><strong>Memo Reference:</strong> <span id="cMemo" style="border-bottom: 1px dotted #333;">TFHS-26/VI-A-6</span></div>
-                <div><strong>Date Issued:</strong> <span id="cDate" style="border-bottom: 1px dotted #333;">30-06-2026</span></div>
-                <div id="cPrevWrap" style="display:none;grid-column:1/-1"><strong>Previous Result:</strong> <span id="cPrev" style="border-bottom: 1px dotted #333;"></span></div>
-            </div>
-            
-            <div class="counterpart-signatures">
-                <div class="sign-block" style="width: 220px; margin-top: 15px;">
-                    <div class="sign-line"></div>
-                    Signature of Recipient (with Date)
-                </div>
-                <div class="sign-block" style="width: 220px; margin-top: 15px;">
-                    <div class="sign-line"></div>
-                    Signature of HOI (with Seal)
-                </div>
-            </div>
         </div>
     </div>
+</div>
 
     <script>
         // Embedded 2026 student database. Lookup key = CLASS | SECTION | ROLL.
@@ -5951,6 +6083,27 @@ const OFFF=(function(){
  return{build,fill,print,download,openPrint,initYear,lab,copyLink,link};
 })();
 
+</script>
+
+<script>
+/* Shrink certificate text so the whole certificate always fits one A4 landscape sheet */
+function certFit(){
+    var pg=document.getElementById('certSheet'),c=document.getElementById('certContent');
+    if(!pg||!c||!c.clientHeight)return;
+    var f=17.5;pg.style.setProperty('--cfs',f+'px');
+    while(c.scrollHeight>c.clientHeight+1&&f>9){f-=0.5;pg.style.setProperty('--cfs',f+'px');}
+}
+(function(){
+    var t=null,go=function(){clearTimeout(t);t=setTimeout(certFit,60)};
+    window.addEventListener('beforeprint',certFit);
+    window.addEventListener('load',go);
+    window.addEventListener('resize',go);
+    var c=document.getElementById('certContent');
+    if(c){
+        if(window.MutationObserver)new MutationObserver(go).observe(c,{childList:true,subtree:true,characterData:true,attributes:true});
+        if(window.ResizeObserver)new ResizeObserver(go).observe(c);
+    }
+})();
 </script>
 </body>
 </html>
