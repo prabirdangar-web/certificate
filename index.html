@@ -920,6 +920,16 @@ const REGF=(function(){
 .cert-part .header>div:last-child{
     font-size:14.5px!important;font-weight:bold;color:#1d3b5e!important;letter-spacing:.3px;margin-top:3px!important;
 }
+
+/* v6: separate boxes in office copy (HOI with seal space; Recipient at bottom); photo beside Headmaster with seal space */
+.cp-box{border:1px solid #777;border-radius:5px;background:#fff;padding:0 10px 7px;box-sizing:border-box}
+.cp-box .sign-block{width:100%!important;margin:0!important;font-size:10.5px}
+.cp-hoi{margin-top:10px;height:30mm;display:flex;align-items:flex-end}   /* blank space above line for HM seal + signature */
+.cp-rcv{margin-top:auto;height:22mm;display:flex;align-items:flex-end}   /* recipient box at the very bottom */
+.content-wrap .signature-area{align-items:flex-end}
+.sig-right{flex-direction:row!important;align-items:flex-end!important;gap:16px!important}
+.sig-right .photo-box{flex:none;width:30mm;height:38mm;margin:0}
+.sig-right .sign-block{width:170px;align-self:flex-end;padding-top:24mm}   /* space for seal + signature above the line */
 /* PRINT: single A4 landscape page, no blank page */
 @page certsheet{size:A4 landscape;margin:0}
 @media print{
@@ -1479,10 +1489,8 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
                 <div><strong>Date Issued:</strong> <span id="cDate" style="border-bottom: 1px dotted #333;">30-06-2026</span></div>
                 <div id="cPrevWrap" style="display:none"><strong>Previous Result:</strong> <span id="cPrev" style="border-bottom: 1px dotted #333;"></span></div>
             </div>
-            <div class="counterpart-signatures">
-                <div class="sign-block"><div class="sign-line"></div>Signature of Recipient (with Date)</div>
-                <div class="sign-block"><div class="sign-line"></div>Signature of HOI (with Seal)</div>
-            </div>
+            <div class="cp-box cp-hoi"><div class="sign-block"><div class="sign-line"></div>Signature of HOI (with Seal)</div></div>
+            <div class="cp-box cp-rcv"><div class="sign-block"><div class="sign-line"></div>Signature of Recipient (with Date)</div></div>
         </div>
     </div>
 
