@@ -554,15 +554,16 @@ async function feeLive(d){try{const sn=await db.collection('admConfig').doc('mai
 const SCHOOL_PHONE='03243-265114';/* optional: school office phone, e.g. '03242-xxxxxx' — shown as a tap-to-call link */
 function contactNote(d){
  const ph=SCHOOL_PHONE?' Office: <a href="tel:'+SCHOOL_PHONE.replace(/[^0-9+]/g,'')+'"><b>'+esc(SCHOOL_PHONE)+'</b></a>.':'';
- return '<div class="mine">📞 <b>The school cannot phone every applicant.</b> Please <b>contact / visit the school office regularly</b> (and watch school notices) to know the status of your application and the date to deposit the form and fee.'+ph+'<br><span class="bnh">স্কুলের পক্ষে প্রত্যেক আবেদনকারীকে ফোন করা সম্ভব নয়। আবেদনের অবস্থা এবং ফর্ম ও ফি জমার তারিখ জানতে নিয়মিত স্কুল অফিসে যোগাযোগ করুন / আসুন এবং স্কুলের নোটিশ দেখুন।</span></div>'}
+ return '<div class="mine">📞 <b>The school cannot phone every applicant.</b> Please <b>contact / visit the school office regularly</b> (and watch school notices) to know the status of your application and the date of admission.'+ph+'<br><span class="bnh">স্কুলের পক্ষে প্রত্যেক আবেদনকারীকে ফোন করা সম্ভব নয়। আবেদনের অবস্থা এবং ভর্তির তারিখ জানতে নিয়মিত স্কুল অফিসে যোগাযোগ করুন / আসুন এবং স্কুলের নোটিশ দেখুন।</span></div>'}
 function guideSteps(ref){
  const R=ref?' (Ref: <b>'+esc(ref)+'</b>)':'';
  return [
-  ['<b>Get the application form</b>: print / save as PDF the application shown after you submit online'+R+', or collect the printed form from the school office.','অনলাইনে জমা দেওয়ার পর দেখানো আবেদনপত্রটি প্রিন্ট করুন / PDF করে রাখুন, অথবা স্কুল অফিস থেকে ছাপানো ফর্ম সংগ্রহ করুন।'],
+  ['<b>Submit online</b> and note the reference number'+R+'. Online submission is only the first step — <b>do not print this page</b>.','অনলাইনে আবেদন জমা দিয়ে রেফারেন্স নম্বর লিখে রাখুন। অনলাইন জমা শুধু প্রথম ধাপ — এই পাতা প্রিন্ট করার প্রয়োজন নেই।'],
+  ['<b>Collect the printed application form from the school office</b> by paying the <b>required form fee</b> (tell them your reference number).','স্কুল অফিস থেকে <b>নির্ধারিত ফর্ম ফি</b> দিয়ে ছাপানো আবেদন ফর্ম সংগ্রহ করুন (রেফারেন্স নম্বর জানান)।'],
   ['<b>Sign the form</b>: student and parent / guardian must both sign in the marked places (full signature in ink).','ফর্মে নির্দিষ্ট স্থানে ছাত্র/ছাত্রী ও অভিভাবক উভয়ে কালিতে পূর্ণ সই করুন।'],
   ['<b>Attach photocopies of supporting documents</b> (self-attested): birth certificate, TC & last mark-sheet, student & parent Aadhaar, caste certificate (if SC/ST/OBC), bank passbook copy (if applicable), 2 passport-size photos.','প্রয়োজনীয় নথির স্বয়ং-প্রত্যয়িত ফটোকপি যুক্ত করুন: জন্ম সনদ, TC ও শেষ মার্কশিট, ছাত্র/ছাত্রী ও অভিভাবকের আধার, জাতিগত শংসাপত্র (SC/ST/OBC হলে), ব্যাংক পাসবই কপি (থাকলে), ২ কপি পাসপোর্ট সাইজ ছবি।'],
-  ['<b>Deposit everything together as ONE bunch</b> at the school office: signed form + documents + the <b>applicable fee</b> of the form (fee break-up is shown after submit). Take the receipt and keep it safe.','সই করা ফর্ম, সব নথিপত্র ও ফর্মের <b>প্রযোজ্য ফি</b> (ফি-এর বিবরণ জমা দেওয়ার পর দেখানো হয়) — সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। রসিদ নিয়ে যত্ন করে রাখুন।'],
-  ['<b>Wait for approval</b>: the school verifies the bunch and the Headmaster / Admin approves. Check the result any time with <b>Check application status</b> (reference no. + mobile) on this page. If approved, come with the original documents when told.','স্কুল গোছাটি যাচাই করবে ও প্রধান শিক্ষক / প্রশাসক অনুমোদন দেবেন। এই পাতার “আবেদনের অবস্থা জানুন” অংশে রেফারেন্স নম্বর ও মোবাইল নম্বর দিয়ে ফল দেখুন। অনুমোদিত হলে নির্দিষ্ট দিনে মূল নথিপত্র নিয়ে আসুন।']
+  ['<b>Deposit everything together as ONE bunch</b> at the school office: signed form + documents. Collect the acknowledgement and keep it safe.','সই করা ফর্ম ও সব নথিপত্র একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। প্রাপ্তিস্বীকার নিয়ে যত্ন করে রাখুন।'],
+  ['<b>Wait and watch the status</b>: the school verifies the bunch and the Headmaster / Admin approves. Check <b>Check application status</b> (reference no. + mobile) on this page; once approved it shows the <b>date of admission</b> and the <b>admission fee</b> fixed for your stream. Come on that date with <b>all ORIGINAL documents and the admission fee</b>.','স্কুল গোছাটি যাচাই করবে ও প্রধান শিক্ষক / প্রশাসক অনুমোদন দেবেন। এই পাতার “আবেদনের অবস্থা জানুন” অংশে রেফারেন্স ও মোবাইল নম্বর দিয়ে অবস্থা দেখুন; অনুমোদিত হলে আপনার স্ট্রিমের <b>ভর্তির তারিখ</b> ও <b>ভর্তির ফি</b> সেখানে দেখা যাবে। ঐ তারিখে <b>সমস্ত মূল নথিপত্র ও ভর্তির ফি</b> নিয়ে আসুন।']
  ]}
 function guideHTML(ref,d,withFee){
  return '<div class="gd"><h3>What to do next — after online submit<small>অনলাইন আবেদনের পর কী করতে হবে</small></h3><ol>'+
@@ -593,7 +594,7 @@ function insHTML(){
   ['মোবাইল নম্বর ১০ সংখ্যার হতে হবে। যে নম্বরটি আপনি নিয়মিত ব্যবহার করেন সেটাই দিন।','Mobile must be 10 digits. Give a number that you actively use.'],
   ['একই পোর্টাল আইডি দিয়ে দ্বিতীয়বার আবেদন করা যাবে না।','The same Portal ID cannot apply twice.'],
   ['ভুল বা মিথ্যা তথ্য দিলে আবেদন বাতিল হবে। এটি কেবল আবেদন — স্কুলের যাচাই ও প্রধান শিক্ষকের অনুমোদনের পরই ভর্তি নিশ্চিত হবে।','False or wrong information leads to rejection. This is only an application — admission is confirmed after school verification and Headmaster approval.'],
-  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন। স্কুলের পক্ষে সবাইকে ফোন করা সম্ভব নয়, তাই নিয়মিত স্কুলে যোগাযোগ করে মূল নথিপত্র নিয়ে আসার দিন জেনে নিন।','After submitting, save the reference number. The school cannot phone everyone — contact the school office regularly to know when to bring the original documents.']
+  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন। স্কুলের পক্ষে সবাইকে ফোন করা সম্ভব নয়, তাই “আবেদনের অবস্থা জানুন” অংশে নিয়মিত অবস্থা দেখুন — অনুমোদিত হলে সেখানেই ভর্তির তারিখ ও ভর্তির ফি দেখতে পাবেন।','After submitting, save the reference number. The school cannot phone everyone — watch “Check application status” regularly — once approved it shows your admission date and admission fee.']
  ];
  const li=a=>a.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('');
  return '<div class="box"><div class="hd"><h2>ভর্তির আবেদন — শিক্ষাবর্ষ '+SES+'</h2><p>Taldangra Fulmati High School [H.S.] · Admission '+SES+' ('+SESP+') · '+(XI?'Class XI':'Classes '+(cl.length?cl.join(', '):'V – IX'))+'</p></div>'+
@@ -768,14 +769,14 @@ $('f').addEventListener('submit',async ev=>{
  try{
   /* one document per Portal ID + session: a 2nd attempt is an "update", which the public rules refuse */
   await db.collection('admApps').doc('P'+d.sikshaId+'_'+YEAR).set(d);
-  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'xi',year:YEAR,name:d.name,cls:d.cls,m4:String(d.mobile).slice(-4),at:Date.now()})}catch(x){}
+  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'xi',year:YEAR,name:d.name,cls:d.cls,stream:d.stream||'',m4:String(d.mobile).slice(-4),at:Date.now()})}catch(x){}
   $('f').classList.add('hide');
   $('done').innerHTML='<div class="card ack"><h2 style="justify-content:center">✔ Application received</h2><div>Your application reference number</div><div class="ref">'+esc(d.ref)+'</div>'+
    '<table class="sum"><tr><td>Student</td><td><b>'+esc(d.name)+'</b></td></tr><tr><td>Class applied</td><td>'+esc(d.cls)+(d.stream?' ('+esc(d.stream)+')':'')+'</td></tr><tr><td>Portal ID</td><td>'+esc(d.sikshaId)+'</td></tr><tr><td>Date of birth</td><td>'+esc(d.dob)+'</td></tr><tr><td>Father</td><td>'+esc(d.father)+'</td></tr><tr><td>Contact</td><td>'+esc(d.mobile)+'</td></tr><tr><td>Session</td><td>'+SES+'</td></tr></table>'+
-   '<p style="font-size:13.5px">Please keep this reference number. The school will <b>verify</b> your application (staff) and then it will be <b>approved</b> (Headmaster / Admin). The school cannot phone every applicant, so please <b>contact the school office regularly</b> to know your status and when to bring the original documents.</p>'+
-   '<p style="font-size:13.5px">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে বা ছবি তুলে রাখুন। যাচাই ও অনুমোদনের পর মূল নথিপত্র নিয়ে আসতে হবে। স্কুলের পক্ষে প্রত্যেককে ফোন করা সম্ভব নয়, তাই আবেদনের অবস্থা জানতে নিয়মিত স্কুলে যোগাযোগ করুন।</p>'+
-   fullPrint(d)+guideHTML(d.ref,d,true)+
-   '<p class="no-print" style="margin-top:14px"><button class="sec" onclick="window.print()">🖨 Print / Save acknowledgement &amp; guide</button></p></div>';
+   '<p style="font-size:13.5px">Your application is submitted. Please keep this reference number. <b>Do not print this page.</b> Collect the printed application form from the <b>school office</b> by paying the <b>required form fee</b>, get it <b>signed</b> (student and parent / guardian) and deposit it with the supporting documents <b>as one bunch</b>. Then watch <b>Check application status</b> above — once approved it shows your <b>date of admission</b> and <b>admission fee</b>. Admission is by merit and available seats.</p>'+
+   '<p style="font-size:13.5px">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে রাখুন; এই পাতা প্রিন্ট করার দরকার নেই। স্কুল অফিস থেকে নির্ধারিত ফর্ম ফি দিয়ে ছাপানো ফর্ম সংগ্রহ করুন, ছাত্র/ছাত্রী ও অভিভাবক সই করে নথিপত্র-সহ একসঙ্গে একটি গোছায় জমা দিন। অনুমোদনের পর “আবেদনের অবস্থা জানুন” অংশে আপনার ভর্তির তারিখ ও ভর্তির ফি দেখা যাবে। ভর্তি মেধাক্রম ও আসন সংখ্যার উপর নির্ভর করবে।</p>'+
+   guideHTML(d.ref,d,false)+
+   '</div>';
   window.scrollTo(0,0);feeLive(d);
   if(DRIVE_URL){try{fetch(DRIVE_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DRIVE_KEY,session:SES,cls:d.cls,stream:d.stream||'',ref:d.ref,portal:d.sikshaId,aadhaar:d.aadhaar,name:d.name,photo:photo})}).catch(()=>{})}catch(x){}}}
  catch(e){$('btn').disabled=false;$('btn').textContent='Submit application';
@@ -836,10 +837,17 @@ addBn();paint();loadGate();
    if(!d||String(d.m4)!==mob.slice(-4)||(d.kind&&d.kind!==KIND)){box('#fff3c4','#8a5600','No record found for this reference number and mobile number yet. Check them again. If your application is old, the school office will update its status when it is processed. <i>এই তথ্যে কোনো রেকর্ড পাওয়া যায়নি। রেফারেন্স ও মোবাইল নম্বর মিলিয়ে দেখুন; প্রয়োজনে স্কুল অফিসে যোগাযোগ করুন।</i>')}
    else{
     var nm='<b>'+E(d.name)+'</b> · '+E(d.ref)+'<br>',st=d.status;
-    if(st==='approved'||st==='admitted')box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+'Please come to the school office with the original documents and complete the remaining formalities (fee receipt'+(KIND==='hostel'?' / hostel joining':'')+'). <i>আপনার আবেদন অনুমোদিত হয়েছে। মূল নথিপত্র নিয়ে স্কুল অফিসে এসে বাকি প্রক্রিয়া (ফি জমা ও রসিদ'+(KIND==='hostel'?' / ছাত্রাবাসে যোগদান':'')+') সম্পূর্ণ করুন।</i>');
+    if(st==='approved'||st==='admitted'){
+     var cf={};try{var cs=await db.collection('admConfig').doc('main').get();cf=cs.exists?cs.data():{}}catch(x){}
+     var xc=cf.xi||{},sk=d.stream==='Science'?'feeSci':(d.stream==='Arts'?'feeArts':(d.stream==='Vocational'?'feeVoc':''));
+     var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dp=String(xc.date||'').split('-');
+     var dts=dp.length===3&&+dp[0]?(+dp[2])+' '+MN[(+dp[1])-1]+' '+dp[0]:'',fee=sk&&+xc[sk]>0?'₹ '+(+xc[sk]).toLocaleString('en-IN'):'';
+     box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+
+      '<table style="margin:8px 0;font-size:13.5px;border-collapse:collapse"><tr><td style="padding:2px 12px 2px 0">Class / Stream</td><td><b>XI'+(d.stream?' — '+E(d.stream):'')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Date of admission</td><td><b>'+(dts?E(dts):'will be notified by the school office')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Admission fee</td><td><b>'+(fee?E(fee):'will be told by the school office')+'</b></td></tr></table>'+
+      'Come to the school office <b>on that date with ALL the ORIGINAL documents and the admission fee</b>. <i>আপনার আবেদন অনুমোদিত হয়েছে। উপরে দেওয়া ভর্তির তারিখে সমস্ত মূল নথিপত্র ও ভর্তির ফি নিয়ে স্কুল অফিসে আসুন।</i>')}
     else if(st==='verified')box('#e3e7ff','#1b2370','✔ Verified by school staff — '+nm+'Waiting for the Headmaster / Admin approval. <i>স্কুলের যাচাই সম্পন্ন — প্রধান শিক্ষক / প্রশাসকের অনুমোদনের অপেক্ষায়।</i>');
     else if(st==='rejected')box('#fde0e0','#b00020','✖ <b>Not approved</b> — '+nm+(d.rej?'Reason: '+E(d.rej)+'<br>':'')+'Please contact the school office. <i>আবেদন অনুমোদিত হয়নি। স্কুল অফিসে যোগাযোগ করুন।</i>');
-    else box('#fff3c4','#8a5600','🕒 Application received — '+nm+'Waiting for verification. Have you deposited the <b>signed form + documents + applicable fee</b> at the school office? Verification starts after that. <i>আবেদন গৃহীত — যাচাইয়ের অপেক্ষায়। সই করা ফর্ম, নথিপত্র ও প্রযোজ্য ফি স্কুল অফিসে জমা দিয়েছেন তো?</i>')}
+    else box('#fff3c4','#8a5600','🕒 Application received — '+nm+'Waiting for verification. Have you collected the form from the school office (with the required form fee), signed it and deposited it with the supporting documents? Verification starts after that. <i>আবেদন গৃহীত — যাচাইয়ের অপেক্ষায়। অফিস থেকে ফর্ম সংগ্রহ করে সই করে নথিপত্র-সহ জমা দিয়েছেন তো?</i>')}
   }catch(e){box('#fde0e0','#b00020','Could not check ('+E(e.code||e.message)+'). Try again later.')}
   $('stGo').disabled=false;$('stGo').textContent='Check status / অবস্থা দেখুন'});
  $('stRef').addEventListener('input',function(){this.value=this.value.toUpperCase()});
