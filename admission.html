@@ -737,7 +737,7 @@ $('f').addEventListener('submit',async ev=>{
  try{
   /* one document per Portal ID + session: a 2nd attempt is an "update", which the public rules refuse */
   await db.collection('admApps').doc('P'+d.sikshaId+'_'+YEAR).set(d);
-  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'school',year:YEAR,name:d.name,cls:d.cls,m4:String(d.mobile).slice(-4),at:Date.now()})}catch(x){}
+  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'school',year:YEAR,name:d.name,cls:d.cls,m4:String(d.mobile).slice(-4),fk:String(d.cls),at:Date.now()})}catch(x){}
   $('f').classList.add('hide');
   $('done').innerHTML='<div class="card ack"><h2 style="justify-content:center">✔ Application received</h2><div>Your application reference number</div><div class="ref">'+esc(d.ref)+'</div>'+
    '<table class="sum"><tr><td>Student</td><td><b>'+esc(d.name)+'</b></td></tr><tr><td>Class applied</td><td>'+esc(d.cls)+(d.stream?' ('+esc(d.stream)+')':'')+'</td></tr><tr><td>Portal ID</td><td>'+esc(d.sikshaId)+'</td></tr><tr><td>Date of birth</td><td>'+esc(d.dob)+'</td></tr><tr><td>Father</td><td>'+esc(d.father)+'</td></tr><tr><td>Contact</td><td>'+esc(d.mobile)+'</td></tr><tr><td>Session</td><td>'+SES+'</td></tr></table>'+
@@ -810,11 +810,14 @@ addBn();paint();loadGate();
      var cf={};try{var cs=await db.collection('admConfig').doc('main').get();cf=cs.exists?cs.data():{}}catch(x){}
      var ci=((cf.gen||{}).classInfo||{})[d.cls]||{};
      var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dp=String(ci.date||'').split('-');
-     var dts=dp.length===3&&+dp[0]?(+dp[2])+' '+MN[(+dp[1])-1]+' '+dp[0]:'',fee=+ci.fee>0?'₹ '+(+ci.fee).toLocaleString('en-IN'):'';
+     var dts=dp.length===3&&+dp[0]?(+dp[2])+' '+MN[(+dp[1])-1]+' '+dp[0]:'';
+     var fk=d.fk||(String(d.cls)==='XI'?(d.stream==='Science'?'XI-SCI':'XI-ARTS'):String(d.cls)),fsrc=(cf.feePub&&cf.feePub.fees&&cf.feePub.fees[fk])||null,fee='';
+     if(fsrc&&fsrc.length){var ft=0;for(var q=0;q<fsrc.length;q++)ft+=(+fsrc[q]||0);if(ft>0)fee='\u20b9 '+ft.toLocaleString('en-IN')}
      box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+
       '<table style="margin:8px 0;font-size:13.5px;border-collapse:collapse"><tr><td style="padding:2px 12px 2px 0">Class</td><td><b>'+E(d.cls)+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Date of admission</td><td><b>'+(dts?E(dts):'will be notified by the school office')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Admission fee</td><td><b>'+(fee?E(fee):'will be told by the school office')+'</b></td></tr></table>'+
       'Come to the school office <b>on that date with ALL the ORIGINAL documents and the admission fee</b>. <i>আপনার আবেদন অনুমোদিত হয়েছে। উপরে দেওয়া ভর্তির তারিখে সমস্ত মূল নথিপত্র ও ভর্তির ফি নিয়ে স্কুল অফিসে আসুন।</i>')}
     else if(st==='verified')box('#e3e7ff','#1b2370','✔ Verified by school staff — '+nm+'Waiting for the Headmaster / Admin approval. <i>স্কুলের যাচাই সম্পন্ন — প্রধান শিক্ষক / প্রশাসকের অনুমোদনের অপেক্ষায়।</i>');
+    else if(st==='tc')box('#e8e8e8','#444','\u2139 <b>TC issued</b> \u2014 '+nm+'This admission has been closed because a Transfer Certificate was issued. Please contact the school office. <i>\u099f\u09bf\u09b8\u09bf (TC) \u0987\u09b8\u09cd\u09af\u09c1 \u09b9\u0993\u09df\u09be\u09df \u098f\u0987 \u09ad\u09b0\u09cd\u09a4\u09bf \u09ac\u09a8\u09cd\u09a7 \u0986\u099b\u09c7\u0964 \u09b8\u09cd\u0995\u09c1\u09b2 \u0985\u09ab\u09bf\u09b8\u09c7 \u09af\u09cb\u0997\u09be\u09af\u09cb\u0997 \u0995\u09b0\u09c1\u09a8\u0964</i>');
     else if(st==='rejected')box('#fde0e0','#b00020','✖ <b>Not approved</b> — '+nm+(d.rej?'Reason: '+E(d.rej)+'<br>':'')+'Please contact the school office. <i>আবেদন অনুমোদিত হয়নি। স্কুল অফিসে যোগাযোগ করুন।</i>');
     else box('#fff3c4','#8a5600','🕒 Application received — '+nm+'Waiting for verification. Have you collected the form from the school office (with the required form fee), signed it and deposited it with the supporting documents? Verification starts after that. Seats are not limited — every applicant is admitted. <i>আবেদন গৃহীত — যাচাইয়ের অপেক্ষায়। অফিস থেকে ফর্ম সংগ্রহ করে সই করে নথিপত্র-সহ জমা দিয়েছেন তো? আসন সীমিত নয় — সকল আবেদনকারীই ভর্তির সুযোগ পাবে।</i>')}
   }catch(e){box('#fde0e0','#b00020','Could not check ('+E(e.code||e.message)+'). Try again later.')}
