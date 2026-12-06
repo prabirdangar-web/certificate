@@ -2781,7 +2781,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
 .rg-sl{background:#FFD700;color:#8B0000;font-weight:900;border-radius:20px;padding:1px 8px}
 </style>
 <div id="admView">
- <div class="dv-c u-ok" style="border-top:5px solid #145828"><h3>📥 Download — admission forms (blank · A4 · 1 page)</h3><p class="am-msg" style="margin:0 0 8px">Same fields as the online forms, for parents who cannot apply online. <b>Download</b> saves a file that opens and prints without internet; <b>Print</b> opens the print dialog (choose “Save as PDF” if needed). Submitted online applications can be viewed / printed as a filled copy from the applications list below.</p><div class="am-row"><label style="font-size:11px;font-weight:700">Admission year <select id="offYear" onchange="OFFF.lab()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></select></label><span class="am-msg" style="margin:0">Classes V–IX run <b>January – December</b> of the year; Class XI runs <b>June – May</b> (e.g. 2027-28).</span></div><div class="am-row"><div style="min-width:190px"><b>Classes V – IX</b><br><small id="offSesVX"></small></div><button class="dv-b" type="button" onclick="OFFF.download(false)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(false)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Class XI</b><br><small id="offSesXI"></small></div><button class="dv-b" type="button" style="background:#3a47c9" onclick="OFFF.download(true)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(true)">🖨 Print</button></div><p id="offMsg" class="am-msg"></p></div>
+ <div class="dv-c u-ok" style="border-top:5px solid #145828"><h3>📥 Download — admission forms (blank · A4 · 1 page)</h3><p class="am-msg" style="margin:0 0 8px">Same fields as the online forms, for parents who cannot apply online. <b>Download</b> saves a file that opens and prints without internet; <b>Print</b> opens the print dialog (choose “Save as PDF” if needed). Submitted online applications can be viewed / printed as a filled copy from the applications list below.</p><div class="am-row"><label style="font-size:11px;font-weight:700">Admission year <select id="offYear" onchange="OFFF.lab()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></select></label><span class="am-msg" style="margin:0">Classes V–IX run <b>January – December</b> of the year; Class XI runs <b>June – May</b> (e.g. 2027-28).</span></div><div class="am-row"><div style="min-width:190px"><b>Classes V – IX</b><br><small id="offSesVX"></small></div><button class="dv-b" type="button" onclick="OFFF.download(false)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(false)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Class XI</b><br><small id="offSesXI"></small></div><button class="dv-b" type="button" style="background:#3a47c9" onclick="OFFF.download(true)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(true)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Hostel (ছাত্রাবাস)</b><br><small>SC / ST boys · classes set in the hostel link card</small></div><button class="dv-b" type="button" style="background:#8a3b00" onclick="HOSTEL.blankDl()">⬇ Download</button><button class="dv-b g" type="button" onclick="HOSTEL.blankPrint()">🖨 Print</button></div><p id="offMsg" class="am-msg"></p></div>
  <div class="dv-c" style="border-top:5px solid #3a47c9"><h3>🔗 Online application links</h3><p class="am-msg" style="margin:0 0 8px">Share these with parents (WhatsApp / SMS / notice). The year follows “Admission year” in the download card above.</p><div class="am-row"><div style="min-width:120px"><b>Classes V – IX</b></div><span class="am-link" id="offLinkVX"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(false)">Copy link</button><a class="dv-b g" id="offOpenVX" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Class XI</b></div><span class="am-link" id="offLinkXI"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(true)">Copy link</button><a class="dv-b g" id="offOpenXI" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Hostel (ছাত্রাবাস)</b></div><span class="am-link" id="hsLink"></span><button class="dv-b" type="button" style="background:#8a3b00" onclick="HOSTEL.copyLink()">Copy link</button><a class="dv-b g" id="hsOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div></div>
  <div class="dv-c" style="border-top:5px solid #8a3b00" id="hsCard"><h3>🏠 Hostel applications (ছাত্রাবাস) — verify → approve</h3>
   <p class="am-msg" style="margin-top:0">Online applications from <b>admission-hostel.html</b> for the selected admission year. Staff can <b>verify</b> or reject; only the <b>Admin approves</b>. Press <b>🖨 Print</b> for a filled A4 copy in the school's paper-form layout.</p>
@@ -2890,6 +2890,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700">Link status <select id="ctlXOn" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="0">INACTIVE — closed</option><option value="1">ACTIVE — accepting applications</option></select></label></div>
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700">Date of admission <input type="date" id="ctlXd" style="padding:5px;border-radius:8px;border:1px solid #c9d6cc"></label><label style="font-size:11px;font-weight:700">Fee ₹ Science <input type="number" min="0" max="100000" id="ctlXfS" style="width:90px;padding:5px;border-radius:8px;border:1px solid #c9d6cc"></label><label style="font-size:11px;font-weight:700">Fee ₹ Arts <input type="number" min="0" max="100000" id="ctlXfA" style="width:90px;padding:5px;border-radius:8px;border:1px solid #c9d6cc"></label><label style="font-size:11px;font-weight:700">Fee ₹ Vocational <input type="number" min="0" max="100000" id="ctlXfV" style="width:90px;padding:5px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
    <p class="am-msg" style="margin:0 0 6px">Shown to the applicant in &ldquo;Check application status&rdquo; once approved (fee by stream). Blank = &ldquo;will be told by the school office&rdquo;.</p>
+   <div class="am-row" style="margin:4px 0"><span style="font-size:11px;font-weight:700">Seats (limited, merit-based):</span><label style="font-size:11px;font-weight:700">Science <input type="number" min="0" id="ctlXSS" value="75" style="width:80px;padding:5px;border-radius:8px;border:1px solid #c9d6cc"></label><label style="font-size:11px;font-weight:700">Arts <input type="number" min="0" id="ctlXSA" value="300" style="width:80px;padding:5px;border-radius:8px;border:1px solid #c9d6cc"></label><label style="font-size:11px;font-weight:700">Vocational <input type="number" min="0" id="ctlXSV" value="30" style="width:80px;padding:5px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
    
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700">Open from (optional) <input type="datetime-local" id="ctlXFrom" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label>
    <label style="font-size:11px;font-weight:700">Close at (optional) <input type="datetime-local" id="ctlXTo" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
@@ -2982,11 +2983,12 @@ match /admStatus/{id} {
    <button class="dv-b g" type="button" onclick="ADM.loadApps()">⟳ Load applications</button><span id="amRole" class="am-msg" style="margin:0"></span></div>
   <div id="amApps" class="am-box" style="display:none"></div>
   <div class="am-box" style="margin-top:12px;border:1px solid #c9d6cc;border-radius:10px;padding:10px 12px">
-   <h3 style="margin:0 0 4px;font-size:15px">3b &middot; Class XI merit / selection list &mdash; Science &middot; Arts &middot; Santali</h3>
+   <h3 style="margin:0 0 4px;font-size:15px">3b &middot; Class XI merit / selection list &mdash; Science &middot; Arts &middot; Vocational &middot; Santali</h3>
    <p class="am-msg" style="margin:0 0 8px">Built from the online Class XI applications, ranked by <b>Madhyamik %</b> (tie: higher total marks, then earlier application). Set the <b>seats</b> the school can give (need-based demand) and the <b>cut-off %</b> (lowest Madhyamik % to be considered); leave seats blank to take everyone above the cut-off. Santali-medium applicants (Science or Arts) are ranked in their own list.</p>
    <div style="overflow-x:auto"><table class="am-t" style="max-width:640px"><tr><th>List</th><th>Seats</th><th>Cut-off % (min.)</th><th>Waiting list size</th></tr>
     <tr><td class="l"><b>Science</b></td><td><input id="xiSeatSC" type="number" min="0" style="width:80px"></td><td><input id="xiCutSC" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitSC" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
     <tr><td class="l"><b>Arts</b></td><td><input id="xiSeatART" type="number" min="0" style="width:80px"></td><td><input id="xiCutART" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitART" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
+    <tr><td class="l"><b>Vocational</b></td><td><input id="xiSeatVOC" type="number" min="0" style="width:80px"></td><td><input id="xiCutVOC" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitVOC" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
     <tr><td class="l"><b>Santali medium</b></td><td><input id="xiSeatSAN" type="number" min="0" style="width:80px"></td><td><input id="xiCutSAN" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitSAN" type="number" min="0" style="width:80px" placeholder="all"></td></tr></table></div>
    <div class="am-row"><label style="font-size:11px;font-weight:700">Applications included <select id="xiInc" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="live">All except rejected</option><option value="ver">Staff-verified &amp; above</option><option value="app">Admin-approved &amp; admitted only</option></select></label>
     <button class="dv-b" type="button" onclick="ADM.xiGen()">&#9881; Generate XI list</button><button class="dv-b g" type="button" onclick="ADM.xiPrint()">&#128424; Print</button></div>
@@ -3186,7 +3188,7 @@ const ADM=(function(){
    $(p+'On').value=c.open===true?'1':'0';$(p+'From').value=ms2dt(c.from);$(p+'To').value=ms2dt(c.to);$(p+'Note').value=c.note||'';
    if(k==='gen'){const cl=c.classes||['V','VI','VII','VIII','IX'];CTLCL.forEach(x=>{$('ctlGc_'+x).checked=cl.indexOf(x)>=0})}
    if(k==='gen'){const ci=c.classInfo||{};CTLCL.forEach(x=>{const z=ci[x]||{};$('ctlGd_'+x).value=z.date||'';$('ctlGf_'+x).value=z.fee||''})}
-   if(k==='xi'){$('ctlXd').value=c.date||'';$('ctlXfS').value=c.feeSci||'';$('ctlXfA').value=c.feeArts||'';$('ctlXfV').value=c.feeVoc||''}
+   if(k==='xi'){$('ctlXd').value=c.date||'';$('ctlXfS').value=c.feeSci||'';$('ctlXfA').value=c.feeArts||'';$('ctlXfV').value=c.feeVoc||'';$('ctlXSS').value=c.seatSci||75;$('ctlXSA').value=c.seatArts||300;$('ctlXSV').value=c.seatVoc||30;[['SC',c.seatSci||75],['ART',c.seatArts||300],['VOC',c.seatVoc||30]].forEach(a=>{const e=$('xiSeat'+a[0]);if(e)e.value=a[1]})}
    if(k==='hostel'){const cl=c.classes||HCL;HCL.forEach(x=>{$('ctlHc_'+x).checked=cl.indexOf(x)>=0});$('ctlHSC').value=c.seatSC||20;$('ctlHST').value=c.seatST||59}
    let t='INACTIVE',bg='#fde0e0',fg='#b00020';
    if(c.open===true){if(+c.year!==yr()){t='ACTIVE for '+ses(+c.year||0)+' (not the selected year)';bg='#fff3c4';fg='#8a5600'}
@@ -3207,7 +3209,7 @@ const ADM=(function(){
   if(from&&to&&to<=from){msg('Close time must be after the open time.',true,'amCtlMsg');return}
   const o={open:on,year:yr(),from:from,to:to,note:$(p+'Note').value.trim()};
   if(k==='gen'){o.classes=CTLCL.filter(x=>$('ctlGc_'+x).checked);if(on&&!o.classes.length){msg('Tick at least one class to accept.',true,'amCtlMsg');return}}
-  if(k==='xi'){o.date=$('ctlXd').value||'';o.feeSci=Math.max(0,+$('ctlXfS').value||0);o.feeArts=Math.max(0,+$('ctlXfA').value||0);o.feeVoc=Math.max(0,+$('ctlXfV').value||0)}
+  if(k==='xi'){o.date=$('ctlXd').value||'';o.feeSci=Math.max(0,+$('ctlXfS').value||0);o.feeArts=Math.max(0,+$('ctlXfA').value||0);o.feeVoc=Math.max(0,+$('ctlXfV').value||0);o.seatSci=Math.max(0,+$('ctlXSS').value||0);o.seatArts=Math.max(0,+$('ctlXSA').value||0);o.seatVoc=Math.max(0,+$('ctlXSV').value||0)}
   if(k==='gen'){o.classInfo={};CTLCL.forEach(x=>{o.classInfo[x]={date:$('ctlGd_'+x).value||'',fee:Math.max(0,+$('ctlGf_'+x).value||0)}})}
   if(k==='hostel'){o.classes=HCL.filter(x=>$('ctlHc_'+x).checked);o.seatSC=Math.max(0,+$('ctlHSC').value||0);o.seatST=Math.max(0,+$('ctlHST').value||0);if(on&&!o.classes.length){msg('Tick at least one class that may apply for the hostel.',true,'amCtlMsg');return}}
   if(on&&!confirm('Make the '+(k==='xi'?'Class XI':k==='hostel'?'HOSTEL (classes '+(o.classes||[]).join(', ')+'; seats SC '+o.seatSC+', ST '+o.seatST+')':'Classes '+(o.classes||[]).join(', '))+' form ACTIVE for session '+ses(yr())+'?\nAnyone with the link can then submit an application.'))return;
@@ -3892,17 +3894,18 @@ h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing
  dash();
 
  /* ---------- 3b. Class XI merit / selection list (Science, Arts, Santali) ---------- */
- const XIG=[['SC','Science'],['ART','Arts'],['SAN','Santali medium (Science + Arts)']];
+ const XIG=[['SC','Science'],['ART','Arts'],['VOC','Vocational'],['SAN','Santali medium (Science + Arts)']];
  const xiPct=a=>{let v=parseFloat(String(a.mpPct==null?'':a.mpPct).replace('%','').trim());if(!isFinite(v)){const m=parseFloat(String(a.mpMarks==null?'':a.mpMarks).trim());v=isFinite(m)&&m>0?Math.round(m/7*100)/100:NaN}return isFinite(v)?v:null};
  const xiMk=a=>parseFloat(a.mpMarks)||0;
- const xiGroup=a=>{if(/sant/i.test(String(a.medium||'')))return 'SAN';const s=String(a.stream||'').toLowerCase();return s.indexOf('sci')===0?'SC':s.indexOf('art')===0?'ART':'OTH'};
+ const xiGroup=a=>{if(/sant/i.test(String(a.medium||'')))return 'SAN';const s=String(a.stream||'').toLowerCase();return s.indexOf('sci')===0?'SC':s.indexOf('art')===0?'ART':s.indexOf('voc')===0?'VOC':'OTH'};
  let xiRes=null;
- try{const s=JSON.parse(localStorage.getItem('tfhsXiSel')||'{}');Object.keys(s).forEach(k=>{const e=$(k);if(e)e.value=s[k]})}catch(e){}
- function xiSave(){const o={};['SC','ART','SAN'].forEach(k=>['Seat','Cut','Wait'].forEach(f=>{o['xi'+f+k]=$('xi'+f+k).value}));try{localStorage.setItem('tfhsXiSel',JSON.stringify(o))}catch(e){}}
+ const XSD={SC:75,ART:300,VOC:30};Object.keys(XSD).forEach(k=>{const e=$('xiSeat'+k);if(e&&e.value==='')e.value=XSD[k]});
+ try{const s=JSON.parse(localStorage.getItem('tfhsXiSel')||'{}');Object.keys(s).forEach(k=>{const e=$(k);if(e&&!(k.indexOf('xiSeat')===0&&s[k]===''))e.value=s[k]})}catch(e){}
+ function xiSave(){const o={};['SC','ART','VOC','SAN'].forEach(k=>['Seat','Cut','Wait'].forEach(f=>{o['xi'+f+k]=$('xi'+f+k).value}));try{localStorage.setItem('tfhsXiSel',JSON.stringify(o))}catch(e){}}
  function xiCompute(){
   const inc=$('xiInc').value,okS=inc==='app'?['approved','admitted']:inc==='ver'?['verified','approved','admitted']:['pending','verified','approved','admitted'];
   const list=apps.filter(a=>String(a.cls||'').trim().toUpperCase()==='XI'&&okS.indexOf(a.status)>=0);
-  const g={SC:[],ART:[],SAN:[],OTH:[]};list.forEach(a=>g[xiGroup(a)].push(a));
+  const g={SC:[],ART:[],VOC:[],SAN:[],OTH:[]};list.forEach(a=>g[xiGroup(a)].push(a));
   const cmp=(a,b)=>(xiPct(b)-xiPct(a))||(xiMk(b)-xiMk(a))||String(a.ref||'').localeCompare(String(b.ref||''))||String(a.name||'').localeCompare(String(b.name||''));
   const res={};
   XIG.forEach(x=>{const k=x[0],seats=parseInt($('xiSeat'+k).value,10)||0,cut=parseFloat($('xiCut'+k).value)||0,w=$('xiWait'+k).value.trim(),wait=w===''?Infinity:(parseInt(w,10)||0);
@@ -6274,8 +6277,10 @@ const HOSTEL=(function(){
   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));l.download='TFHS_Hostel_Applications_'+yr()+'.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},500)}
  const DECL='আমি প্রতিজ্ঞা পূর্বক বলিতেছি যে আমার সম্বন্ধে সম্পূর্ণ দেওয়া তথ্য সঠিক এবং নির্ভুল | কোন তথ্য মিথ্যা প্রমাণিত হইলে এই আবেদন পত্র বাতিল হইয়া যাইবে | আমি ছাত্রাবাসে ভর্তির সুযোগ পেলে ছাত্রাবাসে নিয়মিতভাবে থাকবো ও ছাত্রাবাসের নিয়মাবলী মেনে চলতে বাধ্য থাকব। এবং সরকার প্রদত্ত হোস্টেল চার্জ আমার ব্যাংক অ্যাকাউন্টে জমা মাত্রই বিদ্যালয়ের কর্তৃপক্ষের হাতে জমা দিতে বাধ্য থাকব। এবং বিদ্যালয়ের পঠন-পাঠনে নিয়মিতভাবে অংশগ্রহণ করব |';
  const DOCS=['পূরণ করা নির্ধারিত ফরম','শুধুমাত্র স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি।','ব্যাঙ্ক পাস বইয়ের ১ম পৃষ্ঠার জেরক্স','আধার কার্ডের জেরক্স','কাস্ট সার্টিফিকেট','ভর্তির রশিদের জেরক্স','মার্কশিট জেরক্স','মোবাইল নম্বর ( হোয়াটসঅ্যাপ )','বিপিএল ডকুমেন্টস / রেশন কার্ড জেরক্স','বিডিও বা পঞ্চায়েত সমিতির কাছ থেকে পারিবারিক আয়ের শংসাপত্র'];
- function printApp(id){
-  const a=apps.find(x=>x._id===id);if(!a)return;const y=+a.year||yr(),pv=y-1;
+ const blankYr=()=>{const e=$('offYear');return +(e&&e.value)||yr()};
+ function printApp(id,mode){
+  const blank=id==='__blank';
+  const a=blank?{year:blankYr(),ref:'',name:'',gender:'Boy',caste:'\u2610 SC   \u2610 ST',distKm:''}:apps.find(x=>x._id===id);if(!a)return;const y=+a.year||yr(),pv=y-1;
   const L=(k,v)=>'<tr><td class="k">'+k+'</td><td>'+(v==null||v===''?'&nbsp;':esc(v))+'</td></tr>';
   const stay=a.stayed==='Yes'?'হ্যাঁ':(a.stayed==='No'?'না':'');
   const paid=a.stayed!=='Yes'?'':(a.feesPaid==='Yes'?'হ্যাঁ':'না');
@@ -6284,20 +6289,23 @@ const HOSTEL=(function(){
   '<div class="top"><span>ক্রমিক নং: '+esc(a.ref)+'</span><span>9434654678(HM)/8918372091(Ramprasad)</span></div>'+
   '<h2>তালডাংরা ফুলমতি উচ্চ বিদ্যালয় [উঃ মাঃ]</h2><h3>পোস্ট অফিস : তালডাংরা &nbsp; জেলা : বাঁকুড়া &nbsp; পিন : 722152</h3>'+
   '<h3 style="text-decoration:underline">~ '+y+' শিক্ষাবর্ষে ছাত্রাবাসে ভর্তির আবেদন পত্র ~</h3>'+
-  (a.photo?'<img class="ph" src="'+esc(a.photo)+'">':'')+
+  (a.photo?'<img class="ph" src="'+esc(a.photo)+'">':(blank?'<div class="ph" style="text-align:center;font-size:10px;display:flex;align-items:center;justify-content:center">পাসপোর্ট সাইজ<br>রঙিন ছবি<br>(স্কুল ইউনিফর্ম)</div>':''))+
   '<table>'+L('ছাত্রের নাম (বাংলা)',a.nameBn)+L('ছাত্রের নাম (ইংরেজি)',a.name)+L('পিতার নাম (বাংলা)',a.fatherBn)+L('পিতার নাম (ইংরেজি)',a.father)+L('মায়ের নাম (বাংলা)',a.motherBn)+L('মায়ের নাম (ইংরেজি)',a.mother)+L('পিতার পেশা',a.fatherOcc)+L('মায়ের পেশা',a.motherOcc)+L('অভিভাবকের মোবাইল নম্বর',a.mobile)+
   L('গ্রামের নাম',a.village)+L('পোস্ট অফিস',a.po)+L('ব্লক',a.block)+L('জেলা',a.dist)+L('পিন নং',a.pin)+L('আধার নম্বর',a.aadhaar)+L('জন্ম তারিখ',dob)+L('শ্রেণি ('+y+')',a.cls)+L('ব্যাঙ্ক অ্যাকাউন্ট নম্বর',a.accNo)+L('IFSC কোড',a.ifsc)+
   L('বিগত বছরে পঠিত বিদ্যালয়ের নাম',a.prevSchool)+L('বিগত বছরে পঠিত শ্রেণী',a.prevClass)+L('আগের বছর ['+pv+'] বিদ্যালয়ের ছাত্রাবাসে থাকত কিনা',stay)+
   L(pv+' সালের ছাত্রাবাসের সমস্ত ফি বিদ্যালয়ে জমা দেওয়া হয়েছে কিনা',paid)+L('জমা দেওয়া না হয়ে থাকলে বিবরণ ও কারণ',a.dueDetails)+
   L(pv+' শিক্ষাবর্ষে ভর্তির তারিখ / রসিদ নং',(a.prevAdmDate?a.prevAdmDate.split('-').reverse().join('/'):'')+(a.prevReceipt?' / '+a.prevReceipt:''))+
-  L(pv+' শিক্ষাবর্ষে ক্লাস / বিভাগ / রোল',[a.prevHsClass,a.prevSec,a.prevRoll].filter(Boolean).join(' / '))+L('স্কুল থেকে বাড়ির দূরত্ব',a.distKm+' কিমি')+L('লিঙ্গ / জাতি',(a.gender==='Boy'?'ছাত্র (Boy)':(a.gender||''))+' / '+(a.caste||''))+'</table>'+
-  '<div class="dc">'+esc(DECL)+'</div><div class="dc" style="font-weight:700">ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি লাগবে না।</div>'+
+  L(pv+' শিক্ষাবর্ষে ক্লাস / বিভাগ / রোল',[a.prevHsClass,a.prevSec,a.prevRoll].filter(Boolean).join(' / '))+L('স্কুল থেকে বাড়ির দূরত্ব (কমপক্ষে ৪ কিমি)',(a.distKm===''||a.distKm==null)?'':a.distKm+' কিমি')+L('লিঙ্গ / জাতি',(a.gender==='Boy'?'ছাত্র (Boy)':(a.gender||''))+' / '+(a.caste||''))+'</table>'+
+  '<div class="dc">'+esc(DECL)+'</div><div class="dc" style="font-weight:700">ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি লাগবে না। শুধুমাত্র SC / ST ছাত্ররা আবেদন করতে পারবে; বাড়ি থেকে স্কুলের দূরত্ব কমপক্ষে ৪ কিমি হতে হবে।</div>'+
   '<div class="sg"><span>…………………………………………<br>অভিভাবক / অভিভাবিকার স্বাক্ষর</span><span>………………………………<br>ছাত্রের স্বাক্ষর'+(a.sign?'<br><img src="'+esc(a.sign)+'" style="height:30px">':'')+'</span></div>'+
   '<div class="of"><b>অফিস ব্যবহারের জন্য</b><br>ক্রমিক নং: '+esc(a.ref)+' &nbsp;&nbsp; ছাত্রের নাম: '+esc(a.name)+'<br>ভর্তির / মিটিং এর তারিখ ও সময় : ……………………………………………… <span style="float:right">প্রধান শিক্ষকের স্বাক্ষর ……………………………</span></div>'+
   '<div class="cut"><b>ভর্তির সময় প্রয়োজনীয় কাগজপত্র</b><ul class="dl">'+DOCS.map(d=>'<li>'+d+'</li>').join('')+'</ul></div></body></html>';
+  if(mode==='dl'){const bar='<div style="position:sticky;top:0;background:#8a3b00;color:#fff;padding:8px 12px;font:13px Arial" class="nop"><b>Hostel admission form \u00b7 '+y+'</b> <button onclick="window.print()" style="margin-left:10px;padding:5px 12px;border:0;border-radius:6px;font-weight:700;cursor:pointer">\ud83d\udda8 Print / Save as PDF</button></div><style>@media print{.nop{display:none}}</style>';
+   const fn='TFHS_Hostel_Admission_Form_'+y+'.html',l=document.createElement('a');l.href=URL.createObjectURL(new Blob([html.replace('<body>','<body>'+bar)],{type:'text/html;charset=utf-8'}));l.download=fn;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},500);const m=$('offMsg');if(m){m.textContent='Downloaded '+fn+' \u2014 opens and prints without internet.';setTimeout(()=>{m.textContent=''},5000)}return}
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500)}
+ const blankDl=()=>printApp('__blank','dl'),blankPrint=()=>printApp('__blank');
  setTimeout(lab,0);document.addEventListener('change',e=>{if(e.target&&e.target.id==='amYear')lab()});
- return{link,copyLink,load,draw,setStatus,del,csv,print:printApp,lab};
+ return{link,copyLink,load,draw,setStatus,del,csv,print:printApp,lab,blankDl,blankPrint};
 })();
 </script>
 
