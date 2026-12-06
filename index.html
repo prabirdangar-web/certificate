@@ -2781,8 +2781,68 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
 .rg-sl{background:#FFD700;color:#8B0000;font-weight:900;border-radius:20px;padding:1px 8px}
 </style>
 <div id="admView">
- <div class="dv-c u-ok" style="border-top:5px solid #145828"><h3>📥 Download — admission forms (blank · A4 · 1 page)</h3><p class="am-msg" style="margin:0 0 8px">Same fields as the online forms, for parents who cannot apply online. <b>Download</b> saves a file that opens and prints without internet; <b>Print</b> opens the print dialog (choose “Save as PDF” if needed). Submitted online applications can be viewed / printed as a filled copy from the applications list below.</p><div class="am-row"><label style="font-size:11px;font-weight:700">Admission year <select id="offYear" onchange="OFFF.lab()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></select></label><span class="am-msg" style="margin:0">Classes V–IX run <b>January – December</b> of the year; Class XI runs <b>June – May</b> (e.g. 2027-28).</span></div><div class="am-row"><div style="min-width:190px"><b>Classes V – IX</b><br><small id="offSesVX"></small></div><button class="dv-b" type="button" onclick="OFFF.download(false)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(false)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Class XI</b><br><small id="offSesXI"></small></div><button class="dv-b" type="button" style="background:#3a47c9" onclick="OFFF.download(true)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(true)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Hostel (ছাত্রাবাস)</b><br><small>SC / ST boys · classes set in the hostel link card</small></div><button class="dv-b" type="button" style="background:#8a3b00" onclick="HOSTEL.blankDl()">⬇ Download</button><button class="dv-b g" type="button" onclick="HOSTEL.blankPrint()">🖨 Print</button></div><p id="offMsg" class="am-msg"></p></div>
- <div class="dv-c" style="border-top:5px solid #3a47c9"><h3>🔗 Online application links</h3><p class="am-msg" style="margin:0 0 8px">Share these with parents (WhatsApp / SMS / notice). The year follows “Admission year” in the download card above.</p><div class="am-row"><div style="min-width:120px"><b>Classes V – IX</b></div><span class="am-link" id="offLinkVX"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(false)">Copy link</button><a class="dv-b g" id="offOpenVX" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Class XI</b></div><span class="am-link" id="offLinkXI"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(true)">Copy link</button><a class="dv-b g" id="offOpenXI" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Hostel (ছাত্রাবাস)</b></div><span class="am-link" id="hsLink"></span><button class="dv-b" type="button" style="background:#8a3b00" onclick="HOSTEL.copyLink()">Copy link</button><a class="dv-b g" id="hsOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div></div>
+  <div class="dv-c u-ok"><h3>3 · Online admission applications (Classes V – XI) — verify → approve → admit</h3>
+  <div class="am-row" style="margin-top:0"><span class="am-link" id="amLink"></span><button class="dv-b" type="button" onclick="ADM.copyLink()">Copy link</button><a class="dv-b g" id="amOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div>
+  <div class="am-row" style="margin-top:6px"><span class="am-link" id="amLinkXI"></span><button class="dv-b" type="button" onclick="ADM.copyLink(true)">Copy Class XI link</button><a class="dv-b g" id="amOpenXI" target="_blank" style="text-decoration:none">Open XI form ↗</a></div>
+  <p class="am-msg" id="amAMsg">Admission QR codes and links are now on the main page (open to everyone, no sign-in). Staff can <b>verify</b> an application; the <b>admin approves and finalizes</b> it (class, section, auto roll no. and admission-register Sl. No.). Admin can correct any profile with ✎ before or after admission.</p>
+  <div class="am-row"><label style="font-size:11px;font-weight:700">Show <select id="apFilt" onchange="ADM.drawApps()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved — ready to admit</option><option value="admitted">Admitted</option><option value="rejected">Rejected</option><option value="tc">TC taken</option><option value="all">All</option></select></label>
+   <button class="dv-b g" type="button" onclick="ADM.loadApps()">⟳ Load applications</button><span id="amRole" class="am-msg" style="margin:0"></span></div>
+  <div id="amApps" class="am-box" style="display:none"></div>
+  <div class="am-box" style="margin-top:12px;border:1px solid #c9d6cc;border-radius:10px;padding:10px 12px">
+   <h3 style="margin:0 0 4px;font-size:15px">3b &middot; Class XI merit / selection list &mdash; Science &middot; Arts &middot; Vocational &middot; Santali</h3>
+   <p class="am-msg" style="margin:0 0 8px">Built from the online Class XI applications, ranked by <b>Madhyamik %</b> (tie: higher total marks, then earlier application). Set the <b>seats</b> the school can give (need-based demand) and the <b>cut-off %</b> (lowest Madhyamik % to be considered); leave seats blank to take everyone above the cut-off. Santali-medium applicants (Science or Arts) are ranked in their own list.</p>
+   <div style="overflow-x:auto"><table class="am-t" style="max-width:640px"><tr><th>List</th><th>Seats</th><th>Cut-off % (min.)</th><th>Waiting list size</th></tr>
+    <tr><td class="l"><b>Science</b></td><td><input id="xiSeatSC" type="number" min="0" style="width:80px"></td><td><input id="xiCutSC" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitSC" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
+    <tr><td class="l"><b>Arts</b></td><td><input id="xiSeatART" type="number" min="0" style="width:80px"></td><td><input id="xiCutART" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitART" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
+    <tr><td class="l"><b>Vocational</b></td><td><input id="xiSeatVOC" type="number" min="0" style="width:80px"></td><td><input id="xiCutVOC" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitVOC" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
+    <tr><td class="l"><b>Santali medium</b></td><td><input id="xiSeatSAN" type="number" min="0" style="width:80px"></td><td><input id="xiCutSAN" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitSAN" type="number" min="0" style="width:80px" placeholder="all"></td></tr></table></div>
+   <div class="am-row"><label style="font-size:11px;font-weight:700">Applications included <select id="xiInc" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="live">All except rejected</option><option value="ver">Staff-verified &amp; above</option><option value="app">Admin-approved &amp; admitted only</option></select></label>
+    <button class="dv-b" type="button" onclick="ADM.xiGen()">&#9881; Generate XI list</button><button class="dv-b g" type="button" onclick="ADM.xiPrint()">&#128424; Print</button></div>
+   <div id="xiOut" style="margin-top:8px"></div>
+  </div>
+  <details class="am-d"><summary><b>One-time Firebase setup (Firestore rules)</b></summary>
+   <p>Your current rules are kept as they are. Add this block (already included in the ready-made <b>firestore.rules</b> file) inside <code>match /databases/{database}/documents { … }</code> after the certDb block, then Publish. It uses your existing <code>isAdmin()</code> / <code>isMarksStaff()</code> (roles in <code>users/{uid}</code>):</p>
+<pre>// ================= ADMISSION (promotion, new admission, online form) — SEPARATE RULE =================
+    // Public online form (admission.html) can only CREATE a "pending" application, no login needed.
+    // Staff (staff/teacher) verify; only admin approves; admit needs admin approval to exist first.
+    match /admApps/{id} {
+      allow create: if request.resource.data.status == 'pending'
+        &amp;&amp; request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &lt; 120
+        &amp;&amp; request.resource.data.keys().size() &lt; 90
+        &amp;&amp; request.resource.data.get('photo', '').size() &lt; 150000
+        &amp;&amp; !('staffOk' in request.resource.data) &amp;&amp; !('adminOk' in request.resource.data);
+      allow read: if isAdmin() || isMarksStaff();
+      allow update: if isAdmin()
+        || (isMarksStaff()
+            &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['staffOk', 'staffNote', 'status', 'rejectReason', 'admitted'])
+            &amp;&amp; request.resource.data.status != 'approved'
+            &amp;&amp; (request.resource.data.status != 'admitted' || 'adminOk' in resource.data));
+      allow delete: if isAdmin();
+    }
+    // Placed students (promoted + new) and roll-number counters, per admission year
+    // NEW admissions (type 'new', the admission register) can be written by ADMIN only; staff still place promoted students.
+    match /admStudents/{id} {
+      allow read: if isAdmin() || isMarksStaff();
+      allow create: if isAdmin() || (isMarksStaff() &amp;&amp; request.resource.data.type != 'new');
+      allow update: if isAdmin() || (isMarksStaff() &amp;&amp; resource.data.type != 'new' &amp;&amp; request.resource.data.type != 'new');
+      allow delete: if isAdmin();
+    }
+    // REG_<year>_<series> counters (admission register serial numbers) are admin-only
+    match /admCounters/{id} {
+      allow read: if isAdmin() || isMarksStaff();
+      allow create, update: if isAdmin() || (isMarksStaff() &amp;&amp; !id.matches('REG_.*'));
+      allow delete: if isAdmin();
+    }
+    // =================================================================================================</pre>
+   <p><small>Roles: <b>admin</b> approves and can delete; <b>staff / teacher</b> verify, admit and place students. “Publish to Data &amp; Year” writes <code>certDb</code>, which your rules allow for admin only.</small></p></details>
+ </div>
+  <div class="dv-c u-ok" id="amApprCard" style="border-top:4px solid #145828"><h3>✅ Approved admissions — print fee receipt</h3>
+   <p class="am-msg" id="amApprMsg">Students approved by the Admin appear here, newest first. Press <b>🖨 Print receipt</b> beside a student to print the 2-copy fee receipt.</p>
+   <div class="am-row" style="margin-top:0"><label style="font-size:11px;font-weight:700">Search <input id="apprQ" type="search" placeholder="name / ref / mobile" oninput="ADM.drawApproved()" style="padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc;min-width:190px"></label>
+    <label style="font-size:11px;font-weight:700">Show <select id="apprF" onchange="ADM.drawApproved()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="all">All approved</option><option value="todo">Receipt not printed yet</option></select></label>
+    <button class="dv-b g" type="button" onclick="ADM.loadApps()">⟳ Refresh</button></div>
+   <div id="amApproved" class="am-box"></div></div>
  <div class="dv-c" style="border-top:5px solid #8a3b00" id="hsCard"><h3>🏠 Hostel applications (ছাত্রাবাস) — verify → approve</h3>
   <p class="am-msg" style="margin-top:0">Online applications from <b>admission-hostel.html</b> for the selected admission year. Staff can <b>verify</b> or reject; only the <b>Admin approves</b>. Press <b>🖨 Print</b> for a filled A4 copy in the school's paper-form layout.</p>
   <div class="am-row" style="margin-top:0"><label style="font-size:11px;font-weight:700">Show <select id="hsFilt" onchange="HOSTEL.draw()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="tc">TC taken</option><option value="all">All</option></select></label>
@@ -2790,16 +2850,6 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
    <button class="dv-b g" type="button" onclick="HOSTEL.load()">⟳ Load applications</button><button class="dv-b g" type="button" onclick="HOSTEL.csv()">⬇ CSV</button></div>
   <p id="hsMsg" class="am-msg"></p>
   <div id="hsList" class="am-box" style="display:none"></div>
- </div>
- <div class="dv-c" style="border-top:5px solid #9b5de5"><h3>✏️ Student profile — find, edit &amp; save <small style="color:#b00020">(admin only)</small></h3>
-  <div class="am-grid">
-   <label>Which students <select id="pfSrc" onchange="ADM.profDraw()"><option value="cur">Current year — Data &amp; Year database</option><option value="ex">Ex-students — TC issued (current year)</option><option value="new">New session — placed / admitted</option></select></label>
-   <label>Class <select id="pfCls" onchange="ADM.profDraw()"><option value="">All</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
-   <label>Search <input id="pfQ" oninput="ADM.profDraw()" placeholder="name / father / mobile / Portal ID / roll"></label>
-  </div>
-  <div class="am-row" id="pfAddRow" style="margin-top:8px"><button class="dv-b" id="pfAddBtn" type="button" style="background:#145828" onclick="ADM.addCur()" title="Admin only: add a student who is missing from the current-year database">➕ Add student (current year)</button><small style="font-weight:700;color:#555">Use when a student is not found in the current-year list.</small></div>
-  <p id="pfInfo" class="am-msg" style="margin:8px 0 0"></p><p id="pfMsg" class="am-msg"></p>
-  <div id="pfBox" class="am-box"></div>
  </div>
  <div class="dv-c"><h3>Admission — session setup</h3>
   <div class="am-grid">
@@ -2863,12 +2913,40 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
    <div class="am-row"><button class="dv-b" id="naBtn" type="button" onclick="ADM.addNew()">➕ Admit &amp; assign roll no.</button></div>
    <div id="naLast"></div>
   </div>
-  <div class="dv-c u-ok" id="amApprCard" style="border-top:4px solid #145828"><h3>✅ Approved admissions — print fee receipt</h3>
-   <p class="am-msg" id="amApprMsg">Students approved by the Admin appear here, newest first. Press <b>🖨 Print receipt</b> beside a student to print the 2-copy fee receipt.</p>
-   <div class="am-row" style="margin-top:0"><label style="font-size:11px;font-weight:700">Search <input id="apprQ" type="search" placeholder="name / ref / mobile" oninput="ADM.drawApproved()" style="padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc;min-width:190px"></label>
-    <label style="font-size:11px;font-weight:700">Show <select id="apprF" onchange="ADM.drawApproved()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="all">All approved</option><option value="todo">Receipt not printed yet</option></select></label>
-    <button class="dv-b g" type="button" onclick="ADM.loadApps()">⟳ Refresh</button></div>
-   <div id="amApproved" class="am-box"></div></div>
+ <div class="dv-c" style="border-top:5px solid #9b5de5"><h3>✏️ Student profile — find, edit &amp; save <small style="color:#b00020">(admin only)</small></h3>
+  <div class="am-grid">
+   <label>Which students <select id="pfSrc" onchange="ADM.profDraw()"><option value="cur">Current year — Data &amp; Year database</option><option value="ex">Ex-students — TC issued (current year)</option><option value="new">New session — placed / admitted</option></select></label>
+   <label>Class <select id="pfCls" onchange="ADM.profDraw()"><option value="">All</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
+   <label>Search <input id="pfQ" oninput="ADM.profDraw()" placeholder="name / father / mobile / Portal ID / roll"></label>
+  </div>
+  <div class="am-row" id="pfAddRow" style="margin-top:8px"><button class="dv-b" id="pfAddBtn" type="button" style="background:#145828" onclick="ADM.addCur()" title="Admin only: add a student who is missing from the current-year database">➕ Add student (current year)</button><small style="font-weight:700;color:#555">Use when a student is not found in the current-year list.</small></div>
+  <p id="pfInfo" class="am-msg" style="margin:8px 0 0"></p><p id="pfMsg" class="am-msg"></p>
+  <div id="pfBox" class="am-box"></div>
+ </div>
+ <div class="dv-c"><h3>Admission Register — new admissions only (live)</h3>
+  <p class="am-msg" style="margin:0 0 8px">Serial numbers and date are automatic for each admission year: <b>Classes V–X share one series</b>, <b>Class XI has its own series</b>. Promoted students are not entered. Only <b>admin</b> can correct a profile (✎).</p>
+  <div class="am-grid"><label>Series <select id="rgSer" onchange="ADM.drawRegister()"><option value="">All</option><option value="VX">V–X</option><option value="XI">XI</option><option value="XII">XII</option></select></label>
+   <label>Search <input id="rgQ" oninput="ADM.drawRegister()" placeholder="name / father / mobile / Aadhaar / Sl."></label></div>
+  <div class="am-row"><button class="dv-b" type="button" onclick="ADM.printRegister()">🖨 Print register</button><button class="dv-b g" type="button" onclick="ADM.csv()">⬇ Download Excel (CSV)</button><button class="dv-b" type="button" style="background:#8a5600" onclick="ADM.assignReg()">Assign missing Sl. Nos (admin)</button><span id="rgCnt" class="am-msg" style="margin:0"></span></div>
+  <p id="rgMsg" class="am-msg"></p>
+  <div id="amReg" class="am-box"></div>
+ </div>
+ <div class="dv-c"><h3>Placed students (this admission year)</h3>
+  <div class="am-grid"><label>Class <select id="plCls" onchange="ADM.drawPlaced()"><option value="">All</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
+   <label>Section <select id="plSec" onchange="ADM.drawPlaced()"><option value="">All</option><option>A</option><option>B</option><option>C</option></select></label></div>
+  <div id="amPlaced" class="am-box"></div>
+ </div>
+ <div class="dv-c" style="border-top:5px solid #2f8ef0"><h3>📊 Caste-wise Boys / Girls statement — class-wise (print · save · share)</h3>
+  <div class="am-grid">
+   <label>Students <select id="csSrc" onchange="ADM.csShow(true)"><option value="all">New session — Promoted + New admission</option><option value="pro">New session — Promoted only</option><option value="new">New session — New admission only</option><option value="cur">Current year — Data &amp; Year database</option><option value="trial">TRIAL records only (test)</option></select></label>
+   <label>Rows <select id="csRows" onchange="ADM.csShow(true)"><option value="cls">Class-wise</option><option value="sec">Class + section-wise</option></select></label>
+   <label>As on date <input type="date" id="csDate" onchange="ADM.csShow(true)"></label>
+   <label>Headmaster signature, seal &amp; date <select id="csSig" onchange="ADM.csShow(true)"><option value="with">With</option><option value="without">Without (blank space)</option></select></label>
+  </div>
+  <div class="am-row"><button class="dv-b" type="button" onclick="ADM.csShow()">📊 Show statement</button><button class="dv-b" type="button" style="background:#8a5600" onclick="ADM.csPrint()">🖨 Print A4</button><button class="dv-b g" type="button" onclick="ADM.csSave()">💾 Save PDF</button><button class="dv-b g" type="button" onclick="ADM.csShare()">📤 Share</button><button class="dv-b g" type="button" onclick="ADM.csCsv()">⬇ Excel (CSV)</button></div>
+  <p id="csMsg" class="am-msg"></p>
+  <div id="csBox" class="am-box" style="max-height:none;background:#fff"></div>
+ </div>
   <div class="dv-c" id="amCtl" style="border-top:4px solid #b00020"><h3>&#128274; Admission link control &mdash; ACTIVE / INACTIVE (Admin only)</h3>
   <p class="am-msg" style="margin-top:0">All public forms (V–IX, XI, Hostel) stay <b>CLOSED</b> until you set them <b>ACTIVE</b> here. Switch a link INACTIVE any time to stop fake or unwanted submissions &mdash; the Firestore rule also refuses new applications while it is inactive. Session = the year chosen in <b>Admission year</b> above (<b id="ctlSes"></b>).</p>
   <div class="am-row" style="margin-top:0"><button class="dv-b g" type="button" onclick="ADM.ctlLoad()">&#10227; Load status</button><span id="amCtlMsg" class="am-msg" style="margin:0"></span></div>
@@ -2975,62 +3053,6 @@ match /admStatus/{id} {
 // 7) publish. (admConfig already allows public read + admin write, so the ON/OFF switches need nothing else.)
 </pre></details>
   </div>
-  <div class="dv-c u-ok"><h3>3 · Online admission applications (Classes V – XI) — verify → approve → admit</h3>
-  <div class="am-row" style="margin-top:0"><span class="am-link" id="amLink"></span><button class="dv-b" type="button" onclick="ADM.copyLink()">Copy link</button><a class="dv-b g" id="amOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div>
-  <div class="am-row" style="margin-top:6px"><span class="am-link" id="amLinkXI"></span><button class="dv-b" type="button" onclick="ADM.copyLink(true)">Copy Class XI link</button><a class="dv-b g" id="amOpenXI" target="_blank" style="text-decoration:none">Open XI form ↗</a></div>
-  <p class="am-msg" id="amAMsg">Admission QR codes and links are now on the main page (open to everyone, no sign-in). Staff can <b>verify</b> an application; the <b>admin approves and finalizes</b> it (class, section, auto roll no. and admission-register Sl. No.). Admin can correct any profile with ✎ before or after admission.</p>
-  <div class="am-row"><label style="font-size:11px;font-weight:700">Show <select id="apFilt" onchange="ADM.drawApps()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved — ready to admit</option><option value="admitted">Admitted</option><option value="rejected">Rejected</option><option value="tc">TC taken</option><option value="all">All</option></select></label>
-   <button class="dv-b g" type="button" onclick="ADM.loadApps()">⟳ Load applications</button><span id="amRole" class="am-msg" style="margin:0"></span></div>
-  <div id="amApps" class="am-box" style="display:none"></div>
-  <div class="am-box" style="margin-top:12px;border:1px solid #c9d6cc;border-radius:10px;padding:10px 12px">
-   <h3 style="margin:0 0 4px;font-size:15px">3b &middot; Class XI merit / selection list &mdash; Science &middot; Arts &middot; Vocational &middot; Santali</h3>
-   <p class="am-msg" style="margin:0 0 8px">Built from the online Class XI applications, ranked by <b>Madhyamik %</b> (tie: higher total marks, then earlier application). Set the <b>seats</b> the school can give (need-based demand) and the <b>cut-off %</b> (lowest Madhyamik % to be considered); leave seats blank to take everyone above the cut-off. Santali-medium applicants (Science or Arts) are ranked in their own list.</p>
-   <div style="overflow-x:auto"><table class="am-t" style="max-width:640px"><tr><th>List</th><th>Seats</th><th>Cut-off % (min.)</th><th>Waiting list size</th></tr>
-    <tr><td class="l"><b>Science</b></td><td><input id="xiSeatSC" type="number" min="0" style="width:80px"></td><td><input id="xiCutSC" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitSC" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
-    <tr><td class="l"><b>Arts</b></td><td><input id="xiSeatART" type="number" min="0" style="width:80px"></td><td><input id="xiCutART" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitART" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
-    <tr><td class="l"><b>Vocational</b></td><td><input id="xiSeatVOC" type="number" min="0" style="width:80px"></td><td><input id="xiCutVOC" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitVOC" type="number" min="0" style="width:80px" placeholder="all"></td></tr>
-    <tr><td class="l"><b>Santali medium</b></td><td><input id="xiSeatSAN" type="number" min="0" style="width:80px"></td><td><input id="xiCutSAN" type="number" min="0" max="100" step="0.01" style="width:90px"></td><td><input id="xiWaitSAN" type="number" min="0" style="width:80px" placeholder="all"></td></tr></table></div>
-   <div class="am-row"><label style="font-size:11px;font-weight:700">Applications included <select id="xiInc" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="live">All except rejected</option><option value="ver">Staff-verified &amp; above</option><option value="app">Admin-approved &amp; admitted only</option></select></label>
-    <button class="dv-b" type="button" onclick="ADM.xiGen()">&#9881; Generate XI list</button><button class="dv-b g" type="button" onclick="ADM.xiPrint()">&#128424; Print</button></div>
-   <div id="xiOut" style="margin-top:8px"></div>
-  </div>
-  <details class="am-d"><summary><b>One-time Firebase setup (Firestore rules)</b></summary>
-   <p>Your current rules are kept as they are. Add this block (already included in the ready-made <b>firestore.rules</b> file) inside <code>match /databases/{database}/documents { … }</code> after the certDb block, then Publish. It uses your existing <code>isAdmin()</code> / <code>isMarksStaff()</code> (roles in <code>users/{uid}</code>):</p>
-<pre>// ================= ADMISSION (promotion, new admission, online form) — SEPARATE RULE =================
-    // Public online form (admission.html) can only CREATE a "pending" application, no login needed.
-    // Staff (staff/teacher) verify; only admin approves; admit needs admin approval to exist first.
-    match /admApps/{id} {
-      allow create: if request.resource.data.status == 'pending'
-        &amp;&amp; request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &lt; 120
-        &amp;&amp; request.resource.data.keys().size() &lt; 90
-        &amp;&amp; request.resource.data.get('photo', '').size() &lt; 150000
-        &amp;&amp; !('staffOk' in request.resource.data) &amp;&amp; !('adminOk' in request.resource.data);
-      allow read: if isAdmin() || isMarksStaff();
-      allow update: if isAdmin()
-        || (isMarksStaff()
-            &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['staffOk', 'staffNote', 'status', 'rejectReason', 'admitted'])
-            &amp;&amp; request.resource.data.status != 'approved'
-            &amp;&amp; (request.resource.data.status != 'admitted' || 'adminOk' in resource.data));
-      allow delete: if isAdmin();
-    }
-    // Placed students (promoted + new) and roll-number counters, per admission year
-    // NEW admissions (type 'new', the admission register) can be written by ADMIN only; staff still place promoted students.
-    match /admStudents/{id} {
-      allow read: if isAdmin() || isMarksStaff();
-      allow create: if isAdmin() || (isMarksStaff() &amp;&amp; request.resource.data.type != 'new');
-      allow update: if isAdmin() || (isMarksStaff() &amp;&amp; resource.data.type != 'new' &amp;&amp; request.resource.data.type != 'new');
-      allow delete: if isAdmin();
-    }
-    // REG_<year>_<series> counters (admission register serial numbers) are admin-only
-    match /admCounters/{id} {
-      allow read: if isAdmin() || isMarksStaff();
-      allow create, update: if isAdmin() || (isMarksStaff() &amp;&amp; !id.matches('REG_.*'));
-      allow delete: if isAdmin();
-    }
-    // =================================================================================================</pre>
-   <p><small>Roles: <b>admin</b> approves and can delete; <b>staff / teacher</b> verify, admit and place students. “Publish to Data &amp; Year” writes <code>certDb</code>, which your rules allow for admin only.</small></p></details>
- </div>
  <div class="dv-c" style="display:none"><h3>📱 Admission QR codes — WhatsApp &amp; notice board</h3>
   <p class="am-msg" style="margin:0 0 8px">One QR for each form: <b>V–X</b> and <b>XI</b>. The QR carries the link for the session selected above. Upload the forms to your site before sharing. (QR needs internet to draw.)</p>
   <div class="qr-row">
@@ -3041,30 +3063,8 @@ match /admStatus/{id} {
   </div>
   <p id="qrMsg" class="am-msg"></p>
  </div>
- <div class="dv-c"><h3>Admission Register — new admissions only (live)</h3>
-  <p class="am-msg" style="margin:0 0 8px">Serial numbers and date are automatic for each admission year: <b>Classes V–X share one series</b>, <b>Class XI has its own series</b>. Promoted students are not entered. Only <b>admin</b> can correct a profile (✎).</p>
-  <div class="am-grid"><label>Series <select id="rgSer" onchange="ADM.drawRegister()"><option value="">All</option><option value="VX">V–X</option><option value="XI">XI</option><option value="XII">XII</option></select></label>
-   <label>Search <input id="rgQ" oninput="ADM.drawRegister()" placeholder="name / father / mobile / Aadhaar / Sl."></label></div>
-  <div class="am-row"><button class="dv-b" type="button" onclick="ADM.printRegister()">🖨 Print register</button><button class="dv-b g" type="button" onclick="ADM.csv()">⬇ Download Excel (CSV)</button><button class="dv-b" type="button" style="background:#8a5600" onclick="ADM.assignReg()">Assign missing Sl. Nos (admin)</button><span id="rgCnt" class="am-msg" style="margin:0"></span></div>
-  <p id="rgMsg" class="am-msg"></p>
-  <div id="amReg" class="am-box"></div>
- </div>
- <div class="dv-c" style="border-top:5px solid #2f8ef0"><h3>📊 Caste-wise Boys / Girls statement — class-wise (print · save · share)</h3>
-  <div class="am-grid">
-   <label>Students <select id="csSrc" onchange="ADM.csShow(true)"><option value="all">New session — Promoted + New admission</option><option value="pro">New session — Promoted only</option><option value="new">New session — New admission only</option><option value="cur">Current year — Data &amp; Year database</option><option value="trial">TRIAL records only (test)</option></select></label>
-   <label>Rows <select id="csRows" onchange="ADM.csShow(true)"><option value="cls">Class-wise</option><option value="sec">Class + section-wise</option></select></label>
-   <label>As on date <input type="date" id="csDate" onchange="ADM.csShow(true)"></label>
-   <label>Headmaster signature, seal &amp; date <select id="csSig" onchange="ADM.csShow(true)"><option value="with">With</option><option value="without">Without (blank space)</option></select></label>
-  </div>
-  <div class="am-row"><button class="dv-b" type="button" onclick="ADM.csShow()">📊 Show statement</button><button class="dv-b" type="button" style="background:#8a5600" onclick="ADM.csPrint()">🖨 Print A4</button><button class="dv-b g" type="button" onclick="ADM.csSave()">💾 Save PDF</button><button class="dv-b g" type="button" onclick="ADM.csShare()">📤 Share</button><button class="dv-b g" type="button" onclick="ADM.csCsv()">⬇ Excel (CSV)</button></div>
-  <p id="csMsg" class="am-msg"></p>
-  <div id="csBox" class="am-box" style="max-height:none;background:#fff"></div>
- </div>
- <div class="dv-c"><h3>Placed students (this admission year)</h3>
-  <div class="am-grid"><label>Class <select id="plCls" onchange="ADM.drawPlaced()"><option value="">All</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
-   <label>Section <select id="plSec" onchange="ADM.drawPlaced()"><option value="">All</option><option>A</option><option>B</option><option>C</option></select></label></div>
-  <div id="amPlaced" class="am-box"></div>
- </div>
+ <div class="dv-c u-ok" style="border-top:5px solid #145828"><h3>📥 Download — admission forms (blank · A4 · 1 page)</h3><p class="am-msg" style="margin:0 0 8px">Same fields as the online forms, for parents who cannot apply online. <b>Download</b> saves a file that opens and prints without internet; <b>Print</b> opens the print dialog (choose “Save as PDF” if needed). Submitted online applications can be viewed / printed as a filled copy from the applications list below.</p><div class="am-row"><label style="font-size:11px;font-weight:700">Admission year <select id="offYear" onchange="OFFF.lab()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></select></label><span class="am-msg" style="margin:0">Classes V–IX run <b>January – December</b> of the year; Class XI runs <b>June – May</b> (e.g. 2027-28).</span></div><div class="am-row"><div style="min-width:190px"><b>Classes V – IX</b><br><small id="offSesVX"></small></div><button class="dv-b" type="button" onclick="OFFF.download(false)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(false)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Class XI</b><br><small id="offSesXI"></small></div><button class="dv-b" type="button" style="background:#3a47c9" onclick="OFFF.download(true)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(true)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Hostel (ছাত্রাবাস)</b><br><small>SC / ST boys · classes set in the hostel link card</small></div><button class="dv-b" type="button" style="background:#8a3b00" onclick="HOSTEL.blankDl()">⬇ Download</button><button class="dv-b g" type="button" onclick="HOSTEL.blankPrint()">🖨 Print</button></div><p id="offMsg" class="am-msg"></p></div>
+ <div class="dv-c" style="border-top:5px solid #3a47c9"><h3>🔗 Online application links</h3><p class="am-msg" style="margin:0 0 8px">Share these with parents (WhatsApp / SMS / notice). The year follows “Admission year” in the download card above.</p><div class="am-row"><div style="min-width:120px"><b>Classes V – IX</b></div><span class="am-link" id="offLinkVX"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(false)">Copy link</button><a class="dv-b g" id="offOpenVX" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Class XI</b></div><span class="am-link" id="offLinkXI"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(true)">Copy link</button><a class="dv-b g" id="offOpenXI" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Hostel (ছাত্রাবাস)</b></div><span class="am-link" id="hsLink"></span><button class="dv-b" type="button" style="background:#8a3b00" onclick="HOSTEL.copyLink()">Copy link</button><a class="dv-b g" id="hsOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div></div>
 </div>
 <script>
 /* ===== NEXT-YEAR FEE RECEIPTS (class-wise, promoted to next class) ===== */
@@ -4723,6 +4723,12 @@ document.querySelector('.tf-side').addEventListener('click',e=>{if(e.target.clos
 
 /* ---------- HOME ---------- */
 R.home=()=>{
+ const synop=()=>{const CL8=['V','VI','VII','VIII','IX','X','XI','XII'],m={},ex={};CL8.forEach(c=>{m[c]=[0,0];ex[c]=0});
+  STUDENT_DB.forEach(x=>{const c=String(x.cls).trim().toUpperCase();if(!m[c])return;if(String(x.tcDate||'').trim()){ex[c]++;return}m[c][/^(f|female|girl)/i.test(String(x.sex).trim())?1:0]++});
+  let tb=0,tg=0,te=0;const yr=(window.TFDB&&TFDB.getYear)?TFDB.getYear():'';
+  const rows=CL8.map(c=>{tb+=m[c][0];tg+=m[c][1];te+=ex[c];return `<tr><td><b>Class ${c}</b></td><td>${m[c][0]}</td><td>${m[c][1]}</td><td><b>${m[c][0]+m[c][1]}</b></td><td>${ex[c]||'—'}</td></tr>`}).join('');
+  if(!STUDENT_DB.length)return `<div class="tw" style="margin-top:14px"><h3 style="margin:0 0 6px;color:#145828">📊 Student synopsis — running year ${yr}</h3><p class="mut">No student data loaded yet. Open <b>Data &amp; Year</b> → Load from Firebase.</p></div>`;
+  return `<div class="tw" style="margin-top:14px"><h3 style="margin:0 0 6px;color:#145828">📊 Student synopsis — running year ${yr} <small style="font-weight:600;color:#555">(class-wise · TC students excluded)</small></h3><table class="marks-table" style="width:100%;text-align:center"><tr><th>Class</th><th>Boys</th><th>Girls</th><th>Total</th><th>Ex (TC)</th></tr>${rows}<tr style="background:#e6f1ea;font-weight:800"><td>TOTAL</td><td>${tb}</td><td>${tg}</td><td>${tb+tg}</td><td>${te||'—'}</td></tr></table></div>`};
  const T=Object.entries(D.teachers||{}),M=D.marks||{},A=Object.values(D.adm||{}),pa=A.filter(a=>a.status=='pending').length,fin=Object.values(M).filter(m=>m.st=='final').length,me=ME.role;
  const tl=(i,v,l)=>`<div class="tile"><i>${i}</i><b>${v}</b><span>${l}</span></div>`;let tiles,qa;
  if(me=='admin'){tiles=tl('👩‍🏫',T.filter(x=>x[1].status=='approved').length,'Class teachers approved')+tl('⏳',T.filter(x=>x[1].status=='pending').length,'Teacher requests pending')+tl('🔒',fin+' / '+allSecs().length,'Sections finalised (marks)')+tl('📒',Object.values(D.plock||{}).filter(Boolean).length+' / 7','Class registers locked');
@@ -4730,7 +4736,7 @@ R.home=()=>{
  else if(me=='user'){tiles=tl('🎓',STUDENT_DB.filter(s=>!s.tcDate).length,'Students in database')+tl('📅',(D.session||2027),'Working session');
   qa=[['lists','📋 Student Lists'],['cert','📜 Issue Certificate'],['reports','📊 Reports'],['k2','🌸 Kanyashree K2']]}
  else{const k=ME.cls+'-'+ME.sec,m=M[k];tiles=tl('🏫',ME.cls+' – '+ME.sec,'Your allotted class'+(ME.med?' · '+ME.med+' medium':''))+tl(m&&m.st=='final'?'🔒':'✏️',m?(m.st=='final'?'Locked':'Draft'):'Not started','Final exam % status')+tl('🎓',STUDENT_DB.filter(s=>!s.tcDate&&s.cls==ME.cls&&s.sec==ME.sec&&(!ME.med||medN(s.medium)==ME.med)).length,'Students in class');qa=[['marks','✏️ Enter % of Marks']]}
- $('homeBody').innerHTML=`<div class="banner"><div><h3>Dashboard</h3><p>${esc(ME.email)} · Session ${D.session||2027}</p></div><span class="bn-role">${({admin:'Admin',user:'User',teacher:'Class Teacher'})[me]||''}</span></div><div class="tiles">${tiles}</div><div class="qa">${qa.map(([v,t])=>`<button class="dv-b" onclick="pt_go('${v}')">${t}</button>`).join('')}</div>`;
+ $('homeBody').innerHTML=`<div class="banner"><div><h3>Dashboard</h3><p>${esc(ME.email)} · Session ${D.session||2027}</p></div><span class="bn-role">${({admin:'Admin',user:'User',teacher:'Class Teacher'})[me]||''}</span></div><div class="tiles">${tiles}</div><div class="qa">${qa.map(([v,t])=>`<button class="dv-b" onclick="pt_go('${v}')">${t}</button>`).join('')}</div>${synop()}`;
 };
 
 /* ---------- ADMIN SETUP ---------- */
