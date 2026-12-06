@@ -97,6 +97,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
  <div id="gate" class="hide"></div>
  <div id="ins" class="mdl hide"></div>
  <form id="f" class="hide" autocomplete="off" novalidate>
+ <div class="card" id="seatNote"></div>
  <div class="card"><h2><b>1</b> Admission sought</h2>
   <div class="grid">
    <label>Class applying for<input id="cls" class="key ro" value="XI" readonly></label>
@@ -580,7 +581,7 @@ function insHTML(){
   ['মাধ্যমিক পরীক্ষার ফল প্রকাশের পর এই আবেদন করা যাবে। মাধ্যমিকের মার্কশিট দেখে রোল-নম্বর ও প্রতিটি বিষয়ের নম্বর হুবহু লিখুন।','Apply only after the Madhyamik result. Copy the roll number and marks exactly from the mark-sheet.'],
   ['স্ট্রিম বাছুন (Science / Arts / Vocational)। বিষয় বাছাই মাধ্যমিকের নম্বরের উপর নির্ভর করে — যে বিষয়ে ন্যূনতম ৩৫ নম্বর নেই তা বাছা যাবে না।','Choose a stream. Electives depend on Madhyamik marks — a subject is locked unless the minimum 35 is met.'],
   ['ন্যূনতম ৫টি বিষয় লাগবে: ২টি ভাষা (নিজে থেকে আসবে) + ৩টি ঐচ্ছিক বিষয়।','Minimum 5 subjects: 2 languages (automatic) + 3 electives.'],
-  ['ভর্তি মাধ্যমিকের শতাংশের মেধাক্রম ও আসন সংখ্যার উপর নির্ভর করবে — আবেদন করলেই ভর্তি নিশ্চিত নয়।','Admission is by merit (Madhyamik %) and available seats — applying does not guarantee admission.']
+  ['ভর্তি মাধ্যমিকের শতাংশের মেধাক্রম অনুযায়ী হবে। আসন সীমিত — Science: '+(+CFGV.seatSci||75)+', Arts: '+(+CFGV.seatArts||300)+', Vocational: '+(+CFGV.seatVoc||30)+'। আবেদন করলেই ভর্তি নিশ্চিত নয়।','Admission is by the merit list (Madhyamik %). Seats are limited — Science: '+(+CFGV.seatSci||75)+', Arts: '+(+CFGV.seatArts||300)+', Vocational: '+(+CFGV.seatVoc||30)+'. Applying does not guarantee admission.']
  ]:[
   ['নিচের ফর্মে ছাত্র/ছাত্রীর সব তথ্য সঠিকভাবে পূরণ করুন। * চিহ্নিত ঘর আবশ্যিক।','Fill every detail carefully. Fields marked * are compulsory.'],
   ['শেষ স্কুলের ছাড়পত্র (TC) নম্বর ও তারিখ, শেষ পাশ করা শ্রেণি ও সাল লাগবে।','You need the Transfer Certificate (TC) number and date, last class passed and year.'],
@@ -628,6 +629,7 @@ async function loadGate(){
  if(!db){gateErr('Cannot connect to the school server');return}
  let c;try{c=await fetchCfg()}catch(e){gateErr('Could not check whether admission is open');return}
  CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint();yrOpts()}
+ if(XI)$('seatNote').innerHTML='<h2>📌 Seats are limited <span class="bnh">আসন সংখ্যা সীমিত — মেধাক্রম অনুযায়ী ভর্তি</span></h2><p style="margin:0;font-size:13.5px">Science: <b>'+(+c.seatSci||75)+'</b> &middot; Arts: <b>'+(+c.seatArts||300)+'</b> &middot; Vocational: <b>'+(+c.seatVoc||30)+'</b>. Admission is by the merit list (Madhyamik %); applying does not guarantee admission.</p>'
  const w=whyClosed(c);if(w){showClosed(w,c);return}
  const allowed=CL_ORDER.filter(x=>(c.classes||[]).indexOf(x)>=0);
  if(!XI){fill('cls',allowed);if(allowed.length===1)$('cls').value=allowed[0];paint()}
@@ -769,7 +771,7 @@ $('f').addEventListener('submit',async ev=>{
  try{
   /* one document per Portal ID + session: a 2nd attempt is an "update", which the public rules refuse */
   await db.collection('admApps').doc('P'+d.sikshaId+'_'+YEAR).set(d);
-  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'xi',year:YEAR,name:d.name,cls:d.cls,stream:d.stream||'',m4:String(d.mobile).slice(-4),at:Date.now()})}catch(x){}
+  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'xi',year:YEAR,name:d.name,cls:d.cls,stream:d.stream||'',m4:String(d.mobile).slice(-4),fk:feeKey(d),at:Date.now()})}catch(x){}
   $('f').classList.add('hide');
   $('done').innerHTML='<div class="card ack"><h2 style="justify-content:center">✔ Application received</h2><div>Your application reference number</div><div class="ref">'+esc(d.ref)+'</div>'+
    '<table class="sum"><tr><td>Student</td><td><b>'+esc(d.name)+'</b></td></tr><tr><td>Class applied</td><td>'+esc(d.cls)+(d.stream?' ('+esc(d.stream)+')':'')+'</td></tr><tr><td>Portal ID</td><td>'+esc(d.sikshaId)+'</td></tr><tr><td>Date of birth</td><td>'+esc(d.dob)+'</td></tr><tr><td>Father</td><td>'+esc(d.father)+'</td></tr><tr><td>Contact</td><td>'+esc(d.mobile)+'</td></tr><tr><td>Session</td><td>'+SES+'</td></tr></table>'+
@@ -839,13 +841,16 @@ addBn();paint();loadGate();
     var nm='<b>'+E(d.name)+'</b> · '+E(d.ref)+'<br>',st=d.status;
     if(st==='approved'||st==='admitted'){
      var cf={};try{var cs=await db.collection('admConfig').doc('main').get();cf=cs.exists?cs.data():{}}catch(x){}
-     var xc=cf.xi||{},sk=d.stream==='Science'?'feeSci':(d.stream==='Arts'?'feeArts':(d.stream==='Vocational'?'feeVoc':''));
+     var xc=cf.xi||{};
      var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dp=String(xc.date||'').split('-');
-     var dts=dp.length===3&&+dp[0]?(+dp[2])+' '+MN[(+dp[1])-1]+' '+dp[0]:'',fee=sk&&+xc[sk]>0?'₹ '+(+xc[sk]).toLocaleString('en-IN'):'';
+     var dts=dp.length===3&&+dp[0]?(+dp[2])+' '+MN[(+dp[1])-1]+' '+dp[0]:'';
+     var fk=d.fk||(String(d.cls)==='XI'?(d.stream==='Science'?'XI-SCI':'XI-ARTS'):String(d.cls)),fsrc=(cf.feePub&&cf.feePub.fees&&cf.feePub.fees[fk])||null,fee='';
+     if(fsrc&&fsrc.length){var ft=0;for(var q=0;q<fsrc.length;q++)ft+=(+fsrc[q]||0);if(ft>0)fee='\u20b9 '+ft.toLocaleString('en-IN')}
      box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+
       '<table style="margin:8px 0;font-size:13.5px;border-collapse:collapse"><tr><td style="padding:2px 12px 2px 0">Class / Stream</td><td><b>XI'+(d.stream?' — '+E(d.stream):'')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Date of admission</td><td><b>'+(dts?E(dts):'will be notified by the school office')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Admission fee</td><td><b>'+(fee?E(fee):'will be told by the school office')+'</b></td></tr></table>'+
       'Come to the school office <b>on that date with ALL the ORIGINAL documents and the admission fee</b>. <i>আপনার আবেদন অনুমোদিত হয়েছে। উপরে দেওয়া ভর্তির তারিখে সমস্ত মূল নথিপত্র ও ভর্তির ফি নিয়ে স্কুল অফিসে আসুন।</i>')}
     else if(st==='verified')box('#e3e7ff','#1b2370','✔ Verified by school staff — '+nm+'Waiting for the Headmaster / Admin approval. <i>স্কুলের যাচাই সম্পন্ন — প্রধান শিক্ষক / প্রশাসকের অনুমোদনের অপেক্ষায়।</i>');
+    else if(st==='tc')box('#e8e8e8','#444','\u2139 <b>TC issued</b> \u2014 '+nm+'This admission has been closed because a Transfer Certificate was issued. Please contact the school office. <i>\u099f\u09bf\u09b8\u09bf (TC) \u0987\u09b8\u09cd\u09af\u09c1 \u09b9\u0993\u09df\u09be\u09df \u098f\u0987 \u09ad\u09b0\u09cd\u09a4\u09bf \u09ac\u09a8\u09cd\u09a7 \u0986\u099b\u09c7\u0964 \u09b8\u09cd\u0995\u09c1\u09b2 \u0985\u09ab\u09bf\u09b8\u09c7 \u09af\u09cb\u0997\u09be\u09af\u09cb\u0997 \u0995\u09b0\u09c1\u09a8\u0964</i>');
     else if(st==='rejected')box('#fde0e0','#b00020','✖ <b>Not approved</b> — '+nm+(d.rej?'Reason: '+E(d.rej)+'<br>':'')+'Please contact the school office. <i>আবেদন অনুমোদিত হয়নি। স্কুল অফিসে যোগাযোগ করুন।</i>');
     else box('#fff3c4','#8a5600','🕒 Application received — '+nm+'Waiting for verification. Have you collected the form from the school office (with the required form fee), signed it and deposited it with the supporting documents? Verification starts after that. <i>আবেদন গৃহীত — যাচাইয়ের অপেক্ষায়। অফিস থেকে ফর্ম সংগ্রহ করে সই করে নথিপত্র-সহ জমা দিয়েছেন তো?</i>')}
   }catch(e){box('#fde0e0','#b00020','Could not check ('+E(e.code||e.message)+'). Try again later.')}
