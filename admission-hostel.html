@@ -102,6 +102,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
  <div id="gate" class="hide"></div>
  <div id="ins" class="mdl hide"></div>
  <form id="f" class="hide" autocomplete="off" novalidate>
+ <div class="card" id="rules"></div>
 
  <div class="card"><h2><b>1</b> ছাত্রের তথ্য <span class="bnh">Student details — fields marked * are compulsory</span></h2>
   <div class="grid">
@@ -117,8 +118,9 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
    <label class="hide" id="wMOccO">Mother's occupation — specify<input id="motherOccO" maxlength="60"></label>
    <label>Date of birth<span class="bn">জন্ম তারিখ</span><input id="dob" type="date" class="req"></label>
    <label>Student's Aadhaar no. <small>(12 digits)</small><span class="bn">ছাত্রের আধার নম্বর</span><input id="aadhaar" class="key req" maxlength="12" inputmode="numeric" placeholder="12 digits"></label>
-   <label>Caste / category<span class="bn">জাতি / শ্রেণি</span><select id="caste"><option value="">— select / বাছুন —</option><option>GENERAL</option><option>OBC-A</option><option>OBC-B</option><option>SC</option><option>ST</option></select></label>
+   <label>Gender (boys only)<span class="bn">লিঙ্গ (শুধু ছাত্রদের জন্য)</span><select id="gender" class="req"><option value="">— select / বাছুন —</option><option value="Boy">ছেলে / Boy</option><option value="Girl">মেয়ে / Girl</option></select></label><label>Caste / category (SC / ST only)<span class="bn">জাতি / শ্রেণি (শুধু SC / ST)</span><select id="caste" class="req"><option value="">— select / বাছুন —</option><option>SC</option><option>ST</option></select></label>
    <label>Guardian's mobile (WhatsApp preferred) <small>(10 digits)</small><span class="bn">অভিভাবকের মোবাইল নম্বর (হোয়াটসঅ্যাপ)</span><input id="mobile" class="key req" maxlength="10" inputmode="numeric" placeholder="10 digits"></label>
+   <div class="full note" id="gMsg"></div>
   </div>
  </div>
 
@@ -132,6 +134,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
    <label>State<span class="bn">রাজ্য</span><input id="state" maxlength="40" value="West Bengal"></label>
    <label>Police Station<span class="bn">থানা</span><input id="ps" maxlength="60"></label>
    <label>Distance from home to school (km)<span class="bn">স্কুল থেকে বাড়ির দূরত্ব (কিমি)</span><input id="distKm" class="req" inputmode="decimal" maxlength="5"></label>
+   <div class="full note" id="kmMsg" style="font-weight:700"></div>
    <div class="full note" id="addrMsg"></div>
   </div>
  </div>
@@ -411,7 +414,7 @@ $('signClr').addEventListener('click',()=>{signImg='';$('sign').value='';$('sv')
 
 /* ===== Required documents (from the school's paper form) + next steps ===== */
 const DOCS=[
- ['Filled & signed application form','পূরণ করা নির্ধারিত ফরম'],
+ ['Signed application form (collected from the school office)','স্কুল অফিস থেকে সংগৃহীত, সই করা আবেদন ফর্ম'],
  ['Passport-size colour photo in SCHOOL UNIFORM only','শুধুমাত্র স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি'],
  ['Photocopy of 1st page of bank passbook','ব্যাঙ্ক পাস বইয়ের ১ম পৃষ্ঠার জেরক্স'],
  ['Photocopy of Aadhaar card','আধার কার্ডের জেরক্স'],
@@ -424,11 +427,11 @@ const DOCS=[
 const docsLi=()=>DOCS.map(d=>'<li>'+d[0]+'<i>'+d[1]+'</i></li>').join('');
 function guideHTML(ref){const R=ref?' (Ref: <b>'+esc(ref)+'</b>)':'';
  const S=[
-  ['<b>Get the application form</b>: print / save as PDF the application shown after you submit online'+R+', or collect the printed form from the school office.','অনলাইনে জমা দেওয়ার পর দেখানো আবেদনপত্রটি প্রিন্ট করুন / PDF করে রাখুন, অথবা স্কুল অফিস থেকে ছাপানো ফর্ম সংগ্রহ করুন।'],
+  ['<b>Submit online</b> and note the reference number'+R+'. Online submission is only the first step — <b>do not print this page</b>.','অনলাইনে আবেদন জমা দিয়ে রেফারেন্স নম্বর লিখে রাখুন। অনলাইন জমা শুধু প্রথম ধাপ — এই পাতা প্রিন্ট করার প্রয়োজন নেই।'],
+  ['<b>Collect the printed application form from the school office</b> (tell them your reference number).','স্কুল অফিস থেকে ছাপানো আবেদন ফর্ম সংগ্রহ করুন (রেফারেন্স নম্বর জানান)।'],
   ['<b>Sign the form</b>: guardian and student must both sign in the marked places (full signature in ink).','অভিভাবক ও ছাত্র উভয়ে নির্দিষ্ট স্থানে কালিতে পূর্ণ সই করুন।'],
-  ['<b>Attach photocopies / documents</b> listed below.','নিচের তালিকা অনুযায়ী নথিপত্রের জেরক্স যুক্ত করুন।'],
-  ['<b>Deposit everything together as ONE bunch</b> at the school office: signed form + documents + the <b>applicable hostel fee</b> (the school office will tell the amount). Take the receipt and keep it safe.','সই করা ফর্ম, সব নথিপত্র ও <b>প্রযোজ্য ছাত্রাবাস ফি</b> (পরিমাণ স্কুল অফিস জানাবে) — সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। রসিদ নিয়ে যত্ন করে রাখুন।'],
-  ['<b>Wait for approval</b>: the school verifies the bunch and the Headmaster approves. Check the result any time with <b>Check application status</b> (reference no. + mobile) on this page. If approved, come when told with the original documents.','স্কুল গোছাটি যাচাই করবে ও প্রধান শিক্ষক অনুমোদন দেবেন। এই পাতার “আবেদনের অবস্থা জানুন” অংশে রেফারেন্স নম্বর ও মোবাইল নম্বর দিয়ে ফল দেখুন। অনুমোদিত হলে নির্দিষ্ট দিনে মূল নথিপত্র নিয়ে আসুন।']];
+  ['<b>Deposit everything together as ONE bunch</b> at the school office: signed form + the supporting documents listed below. <b>No admission fee is required for admission in the hostel</b> — do not pay anything for admission.','সই করা ফর্ম ও নিচের তালিকা অনুযায়ী সব নথিপত্র একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। <b>ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি লাগবে না</b> — ভর্তির জন্য কিছু দিতে হবে না।'],
+  ['<b>Wait and watch the status</b>: the school verifies the bunch and the Headmaster approves. Check the result any time with <b>Check application status</b> (reference no. + mobile) on this page. <b>If approved, contact the school office IMMEDIATELY with all the ORIGINAL documents.</b>','স্কুল গোছাটি যাচাই করবে ও প্রধান শিক্ষক অনুমোদন দেবেন। এই পাতার “আবেদনের অবস্থা জানুন” অংশে রেফারেন্স ও মোবাইল নম্বর দিয়ে ফল দেখুন। <b>অনুমোদিত হলে অবিলম্বে সমস্ত মূল নথিপত্র নিয়ে স্কুল অফিসে যোগাযোগ করুন।</b>']];
  return '<div class="gd"><h3>What to do next<small>পরবর্তী করণীয়</small></h3><ol>'+S.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('')+'</ol>'+
   '<h3 style="border-top:2px solid var(--g)">Documents required<small>ভর্তির সময় প্রয়োজনীয় কাগজপত্র</small></h3><ul class="docs" style="padding:12px 16px 8px 34px">'+docsLi()+'</ul>'+
   '<div class="mine">📞 <b>The school cannot phone every applicant.</b> Please contact the school office regularly. Office: <a href="tel:'+SCHOOL_PHONE.replace(/[^0-9+]/g,'')+'"><b>'+SCHOOL_PHONE+'</b></a> · HM: <b>'+HM_PHONE+'</b> · <b>'+OFFICE2+'</b><br><span class="bnh">স্কুলের পক্ষে সবাইকে ফোন করা সম্ভব নয়। আবেদনের অবস্থা ও ফর্ম জমার তারিখ জানতে নিয়মিত স্কুল অফিসে যোগাযোগ করুন।</span></div></div>'}
@@ -443,7 +446,8 @@ function insHTML(){
   ['স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি আপলোড করুন।','Upload a passport-size colour photo in school uniform.'],
   ['একই আধার নম্বর দিয়ে দ্বিতীয়বার আবেদন করা যাবে না।','The same Aadhaar number cannot apply twice for the same session.'],
   ['ভুল বা মিথ্যা তথ্য দিলে আবেদন বাতিল হবে। এটি কেবল আবেদন — যাচাই ও প্রধান শিক্ষকের অনুমোদনের পরই ছাত্রাবাসে ভর্তি নিশ্চিত হবে।','False information leads to rejection. This is only an application — hostel admission is confirmed after verification and Headmaster approval.'],
-  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন। আবেদনপত্র প্রিন্ট / PDF করুন (বা স্কুল থেকে ফর্ম সংগ্রহ করুন), অভিভাবক ও ছাত্র সই করুন, তারপর নথিপত্র ও প্রযোজ্য ফি-সহ সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। অনুমোদন হয়েছে কিনা এই পাতায় “আবেদনের অবস্থা জানুন” থেকে দেখুন।','After submitting, save the reference number. Print / save the application as PDF (or collect the form from school), get it signed by guardian and student, then deposit it as one bunch with the documents and the applicable fee at the school office. Check approval under “Check application status” on this page.']];
+  ['শুধুমাত্র SC / ST বিভাগের ছাত্ররা (Boys), যাদের বাড়ি থেকে স্কুলের দূরত্ব কমপক্ষে ৪ কিমি, আবেদন করতে পারবে। আসন সীমিত (ফর্মের উপরের বাক্স দেখুন)। এখন কেবল নির্ধারিত শ্রেণিগুলির জন্য আবেদন চলছে।','Only SC / ST boys whose home is at least 4 km from the school may apply. Seats are limited (see the box at the top of the form). Only the classes shown are open now.'],
+  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন। অনলাইনে শুধু আবেদন জমা হয় — ফর্ম স্কুল অফিস থেকে সংগ্রহ করুন, অভিভাবক ও ছাত্র সই করে প্রয়োজনীয় নথিপত্র-সহ একসঙ্গে অফিসে জমা দিন। ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি লাগবে না। তারপর “আবেদনের অবস্থা জানুন” থেকে অনুমোদনের অবস্থা দেখুন।','After submitting, save the reference number. Online submission is only the application — collect the printed form from the school office, get it signed by guardian and student, and deposit it with the supporting documents. No admission fee is required for hostel admission. Then watch the approval under “Check application status” on this page.']];
  const li=a=>a.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('');
  return '<div class="box"><div class="hd"><h2>ছাত্রাবাসে ভর্তির আবেদন — শিক্ষাবর্ষ '+YEAR+'</h2><p>Taldangra Fulmati High School [H.S.] · Hostel admission '+YEAR+'</p></div>'+
   '<div class="bd"><p style="margin:2px 0 6px;font-weight:700">অনুগ্রহ করে নির্দেশাবলী মন দিয়ে পড়ুন।</p><ol>'+li(L)+'</ol>'+guideHTML('')+
@@ -472,19 +476,37 @@ async function loadGate(){
  gateShow('<div class="card gate chk"><h2>⏳ যাচাই করা হচ্ছে… / Checking…</h2></div>');
  if(!db){gateErr('Cannot connect to the school server');return}
  let c;try{c=await fetchCfg()}catch(e){gateErr(navigator.onLine===false?'ইন্টারনেট সংযোগ নেই / No internet connection':'Could not check whether hostel admission is open ('+(e&&(e.code||e.message)||'error')+')');return}
- CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint()}
+ CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint()}applyRules(c);
  const w=whyClosed(c);if(w){showClosed(w,c);return}
  $('gate').classList.add('hide');$('gate').innerHTML='';$('f').classList.remove('hide');OPENED=true;showIns(true)}
+
+/* ===== Limited-seat rules: SC / ST boys only, min 4 km, classes opened by admin (admConfig/main.hostel.classes, seatSC, seatST) ===== */
+const MINKM=4,ALLCLS=['V','VI','VII','VIII','IX','X','XI','XII'];let ALLOWED=ALLCLS.slice();const SEATS={SC:20,ST:59};
+function allowedClasses(c){let a=c&&c.classes;if(typeof a==='string')a=a.split(/[,;\s]+/);a=(Array.isArray(a)?a:[]).map(x=>String(x).trim().toUpperCase()).filter(Boolean);const r=ALLCLS.filter(x=>a.indexOf(x)>-1);return r.length?r:ALLCLS.slice()}
+function applyRules(c){c=c||{};ALLOWED=allowedClasses(c);SEATS.SC=+c.seatSC||20;SEATS.ST=+c.seatST||59;
+ const cur=$('cls').value;fillB('cls',ALLOWED);if(ALLOWED.indexOf(cur)>-1)$('cls').value=cur;
+ $('rules').innerHTML='<h2>📌 Who can apply <span class="bnh">কারা আবেদন করতে পারবে</span></h2><ul class="docs">'+
+ '<li><b>Limited seats</b> — SC: '+SEATS.SC+', ST: '+SEATS.ST+'. Applying does not guarantee a seat; the school selects after verification.<i>আসন সীমিত — SC: '+SEATS.SC+', ST: '+SEATS.ST+'। আবেদন করলেই আসন নিশ্চিত নয়; যাচাইয়ের পর স্কুল নির্বাচন করবে।</i></li>'+
+ '<li><b>Boys only</b> (SC / ST category).<i>শুধুমাত্র ছাত্রদের (SC / ST) জন্য।</i></li>'+
+ '<li><b>Classes open now: '+ALLOWED.join(', ')+'</b><i>এখন এই শ্রেণিগুলির জন্য আবেদন চলছে: '+ALLOWED.join(', ')+'</i></li>'+
+ '<li><b>Home must be at least '+MINKM+' km from the school.</b> The form will not be accepted if the distance is less.<i>বাড়ি থেকে স্কুলের দূরত্ব কমপক্ষে '+MINKM+' কিমি হতে হবে। দূরত্ব কম হলে আবেদন জমা হবে না।</i></li></ul>'}
+function liveElig(){
+ const km=parseFloat(val('distKm')),g=val('gender');let blocked=false;const k=$('kmMsg'),m=$('gMsg');
+ if(val('distKm')!==''&&!isNaN(km)&&km<MINKM){blocked=true;k.style.color='#b00020';k.innerHTML='✖ Hostel admission is only for students living at least '+MINKM+' km from the school. Your distance is less, so you cannot apply. Please contact the school office. <span class="bn">হোস্টেলে ভর্তি শুধু স্কুল থেকে কমপক্ষে '+MINKM+' কিমি দূরে বসবাসকারী ছাত্রদের জন্য। আপনার দূরত্ব কম হওয়ায় আবেদন করা যাবে না; স্কুল অফিসে যোগাযোগ করুন।</span>'}else k.innerHTML='';
+ if(g==='Girl'){blocked=true;m.style.color='#b00020';m.innerHTML='✖ Hostel admission is open to boys only. <span class="bn">ছাত্রাবাসে ভর্তি শুধুমাত্র ছাত্রদের জন্য।</span>'}else m.innerHTML='';
+ $('btn').disabled=blocked}
+['distKm','gender'].forEach(id=>{$(id).addEventListener('input',liveElig);$(id).addEventListener('change',liveElig)});
 
 /* ===== Validation ===== */
 const VD=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
 const VP=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
 function aadhaarOK(s){if(!/^[2-9]\d{11}$/.test(s))return false;let c=0;s.split('').reverse().forEach((ch,i)=>{c=VD[c][VP[i%8][+ch]]});return c===0}
-const IDS=['cls','name','nameBn','father','fatherBn','mother','motherBn','fatherOcc','motherOcc','dob','aadhaar','caste','mobile','village','po','ps','block','dist','pin','state','distKm','prevSchool','prevClass','stayed','feesPaid','dueDetails','prevAdmDate','prevReceipt','prevHsClass','prevSec','prevRoll','accNo','ifsc'];
+const IDS=['gender','cls','name','nameBn','father','fatherBn','mother','motherBn','fatherOcc','motherOcc','dob','aadhaar','caste','mobile','village','po','ps','block','dist','pin','state','distKm','prevSchool','prevClass','stayed','feesPaid','dueDetails','prevAdmDate','prevReceipt','prevHsClass','prevSec','prevRoll','accNo','ifsc'];
 function check(){
  const e=[],bad=[];const E=(id,m)=>{e.push(m);bad.push(id)};
  document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
  if(!val('cls'))E('cls','Select the class for the new session.');
+ else if(ALLOWED.indexOf(val('cls'))<0)E('cls','This class is not open for hostel application. Select one of: '+ALLOWED.join(', ')+'.');
  if(val('name').length<3)E('name','Enter the student\'s name in English.');
  if(val('nameBn').length<2)E('nameBn','Enter the student\'s name in Bengali.');
  if(val('father').length<2)E('father','Enter father\'s name in English.');
@@ -497,10 +519,13 @@ function check(){
  if(!val('dob'))E('dob','Enter date of birth.');
  else{const a=(Date.now()-new Date(val('dob')))/31557600000;if(a<8||a>25)E('dob','Date of birth looks wrong — please check.')}
  if(!aadhaarOK(val('aadhaar')))E('aadhaar','Student\'s Aadhaar must be a valid 12-digit number.');
+ if(val('gender')!=='Boy')E('gender',val('gender')==='Girl'?'Hostel admission is open to boys only.':'Select gender.');
+ if(val('caste')!=='SC'&&val('caste')!=='ST')E('caste','Select caste / category (only SC and ST students can apply).');
  if(!/^[6-9]\d{9}$/.test(val('mobile')))E('mobile','Guardian\'s mobile must be a valid 10-digit number.');
  [['village','village / town'],['po','post office'],['block','block'],['dist','district']].forEach(p=>{if(val(p[0]).length<2)E(p[0],'Enter '+p[1]+'.')});
  if(!/^\d{6}$/.test(val('pin')))E('pin','PIN code must be 6 digits.');
  if(!/^\d{1,3}(\.\d)?$/.test(val('distKm'))||+val('distKm')>300)E('distKm','Enter the distance from home to school in km (number).');
+ else if(+val('distKm')<MINKM)E('distKm','Hostel admission is only for students living at least '+MINKM+' km from the school.');
  if(val('prevSchool').length<2)E('prevSchool','Enter the name of the school attended last year.');
  if(!val('prevClass'))E('prevClass','Select the class studied last year.');
  if(!val('stayed'))E('stayed','Select whether the student stayed in the hostel last year.');
@@ -520,20 +545,18 @@ function ackHTML(d){
  const row=(a,b)=>'<tr><td>'+a+'</td><td><b>'+esc(b)+'</b></td></tr>';
  const addr=[d.village,d.po,d.block,d.dist,d.state,d.pin].filter(Boolean).join(', ');
  return '<div class="card ack"><h2 style="justify-content:center">✔ আবেদন গৃহীত / Application received</h2><div>Your application reference number</div><div class="ref">'+esc(d.ref)+'</div>'+
-  '<table>'+row('Student / ছাত্র',d.name+' ('+d.nameBn+')')+row('Father / পিতা',d.father+' ('+d.fatherBn+')')+row('Mother / মাতা',d.mother+' ('+d.motherBn+')')+row('Class / শ্রেণি',d.cls)+row('Date of birth',d.dob)+row('Aadhaar',d.aadhaar)+row('Guardian mobile',d.mobile)+row('Address',addr)+row('Distance to school',d.distKm+' km')+row('Last school / class',d.prevSchool+' / '+d.prevClass)+row('Hostel last year',d.stayed==='Yes'?'Yes — fees deposited: '+d.feesPaid+(d.dueDetails?' ('+d.dueDetails+')':''):'No')+row('Bank A/C · IFSC',d.accNo+' · '+d.ifsc)+row('Session',String(d.year))+'</table>'+
+  '<table>'+row('Student / ছাত্র',d.name+' ('+d.nameBn+')')+row('Father / পিতা',d.father+' ('+d.fatherBn+')')+row('Mother / মাতা',d.mother+' ('+d.motherBn+')')+row('Class / শ্রেণি',d.cls)+row('Gender / Category',d.gender+' / '+d.caste)+row('Date of birth',d.dob)+row('Aadhaar',d.aadhaar)+row('Guardian mobile',d.mobile)+row('Address',addr)+row('Distance to school',d.distKm+' km')+row('Last school / class',d.prevSchool+' / '+d.prevClass)+row('Hostel last year',d.stayed==='Yes'?'Yes — fees deposited: '+d.feesPaid+(d.dueDetails?' ('+d.dueDetails+')':''):'No')+row('Bank A/C · IFSC',d.accNo+' · '+d.ifsc)+row('Session',String(d.year))+'</table>'+
   '<div class="decl" style="text-align:left">'+esc(DECL)+'</div>'+
-  '<div class="sigrow"><span>………………………………<br>অভিভাবক / অভিভাবিকার স্বাক্ষর</span><span>………………………<br>ছাত্রের স্বাক্ষর</span></div>'+
-  '<div class="office">ক্রমিক নং: ………… &nbsp; ছাত্রের নাম: '+esc(d.name)+'<br>ভর্তির / মিটিং এর তারিখ ও সময় : ……………………………… <span style="float:right">প্রধান শিক্ষকের স্বাক্ষর</span></div>'+
-  '<p style="font-size:13.5px">Please keep this reference number. The school will <b>verify</b> your application and then it will be <b>approved</b> by the Headmaster. <b>Print this page / save as PDF, sign it</b> (guardian and student) and deposit it at the school office <b>as one bunch with the documents and the applicable fee</b>. Then check approval under “Check application status” above.</p>'+
-  '<p style="font-size:13.5px;font-family:\'Noto Sans Bengali\',Arial">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে রাখুন। অনলাইন আবেদনের পর ফর্ম প্রিন্ট করুন (বা স্কুল থেকে ফর্ম সংগ্রহ করুন), অভিভাবক ও ছাত্র সই করে নথিপত্র ও প্রযোজ্য ফি-সহ সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। অনুমোদন হয়েছে কিনা এই পাতার “আবেদনের অবস্থা জানুন” অংশে দেখুন।</p>'+
-  guideHTML(d.ref)+'<p class="no-print" style="margin-top:14px"><button class="sec" onclick="window.print()">🖨 Print / Save application (PDF)</button></p></div>'}
+  '<p style="font-size:13.5px">Your application is submitted. Please keep this reference number. <b>Do not print this page.</b> Collect the printed hostel application form from the <b>school office</b>, get it <b>signed</b> (guardian and student) and deposit it with the supporting documents <b>as one bunch</b> at the school office. <b>No admission fee is required for admission in the hostel.</b> Then watch the approval under “Check application status” above — if approved, contact the school immediately with the original documents.</p>'+
+  '<p style="font-size:13.5px;font-family:\'Noto Sans Bengali\',Arial">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে রাখুন। স্কুল অফিস থেকে ছাপানো ফর্ম সংগ্রহ করুন, অভিভাবক ও ছাত্র সই করে নথিপত্র-সহ সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি লাগবে না। অনুমোদন হয়েছে কিনা “আবেদনের অবস্থা জানুন” অংশে দেখুন; অনুমোদিত হলে অবিলম্বে মূল নথিপত্র নিয়ে স্কুল অফিসে যোগাযোগ করুন।</p>'+
+  guideHTML(d.ref)+'</div>'}
 $('f').addEventListener('submit',async ev=>{
  ev.preventDefault();$('err').textContent='';
  if($('hp').value)return;
  const er=check();if(er.length){$('err').textContent='Please fix:\n• '+er.join('\n• ');const b=document.querySelector('.bad');if(b)b.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(!db){$('err').textContent='Cannot connect to the school server. Check your internet and try again.';return}
  if(!OPENED||(Date.now()-T0)<45000){$('err').textContent='সব তথ্য আরেকবার মিলিয়ে নিয়ে তারপর জমা দিন। / Please re-check all details once more, then press Submit.';return}
- try{const fc=await fetchCfg();const w=whyClosed(fc);if(w){showClosed(w,fc);return}}catch(e){$('err').textContent='Could not confirm that hostel admission is open. Please try again.';return}
+ try{const fc=await fetchCfg();const w=whyClosed(fc);if(w){showClosed(w,fc);return}applyRules(fc);if(ALLOWED.indexOf(val('cls'))<0){$('err').textContent='This class is not open for hostel application now. Please select one of: '+ALLOWED.join(', ');return}}catch(e){$('err').textContent='Could not confirm that hostel admission is open. Please try again.';return}
  const d={year:YEAR,status:'pending',kind:'hostel'};IDS.forEach(i=>{d[i]=val(i)});
  ['fatherOcc','motherOcc'].forEach(k=>{if(d[k]==='Other')d[k]='Other: '+val(k+'O')});
  ['name','father','mother'].forEach(k=>d[k]=up(d[k]));d.ifsc=up(d.ifsc);
@@ -580,10 +603,10 @@ paint();loadGate();
    if(!d||String(d.m4)!==mob.slice(-4)||(d.kind&&d.kind!==KIND)){box('#fff3c4','#8a5600','No record found for this reference number and mobile number yet. Check them again. If your application is old, the school office will update its status when it is processed. <i>এই তথ্যে কোনো রেকর্ড পাওয়া যায়নি। রেফারেন্স ও মোবাইল নম্বর মিলিয়ে দেখুন; প্রয়োজনে স্কুল অফিসে যোগাযোগ করুন।</i>')}
    else{
     var nm='<b>'+E(d.name)+'</b> · '+E(d.ref)+'<br>',st=d.status;
-    if(st==='approved'||st==='admitted')box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+'Please come to the school office with the original documents and complete the remaining formalities (fee receipt'+(KIND==='hostel'?' / hostel joining':'')+'). <i>আপনার আবেদন অনুমোদিত হয়েছে। মূল নথিপত্র নিয়ে স্কুল অফিসে এসে বাকি প্রক্রিয়া (ফি জমা ও রসিদ'+(KIND==='hostel'?' / ছাত্রাবাসে যোগদান':'')+') সম্পূর্ণ করুন।</i>');
+    if(st==='approved'||st==='admitted')box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+'<b>Contact the school office IMMEDIATELY with ALL the ORIGINAL documents.</b> No admission fee is required for admission in the hostel — do not pay any admission fee. <i>আপনার আবেদন অনুমোদিত হয়েছে। <b>অবিলম্বে সমস্ত মূল নথিপত্র নিয়ে স্কুল অফিসে যোগাযোগ করুন।</b> ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি লাগবে না।</i>');
     else if(st==='verified')box('#e3e7ff','#1b2370','✔ Verified by school staff — '+nm+'Waiting for the Headmaster / Admin approval. <i>স্কুলের যাচাই সম্পন্ন — প্রধান শিক্ষক / প্রশাসকের অনুমোদনের অপেক্ষায়।</i>');
     else if(st==='rejected')box('#fde0e0','#b00020','✖ <b>Not approved</b> — '+nm+(d.rej?'Reason: '+E(d.rej)+'<br>':'')+'Please contact the school office. <i>আবেদন অনুমোদিত হয়নি। স্কুল অফিসে যোগাযোগ করুন।</i>');
-    else box('#fff3c4','#8a5600','🕒 Application received — '+nm+'Waiting for verification. Have you deposited the <b>signed form + documents + applicable fee</b> at the school office? Verification starts after that. <i>আবেদন গৃহীত — যাচাইয়ের অপেক্ষায়। সই করা ফর্ম, নথিপত্র ও প্রযোজ্য ফি স্কুল অফিসে জমা দিয়েছেন তো?</i>')}
+    else box('#fff3c4','#8a5600','🕒 Application received — '+nm+'Waiting for verification. Have you collected the form from the school office, signed it and deposited it with the supporting documents? Verification starts after that. No admission fee is required. <i>আবেদন গৃহীত — যাচাইয়ের অপেক্ষায়। অফিস থেকে ফর্ম সংগ্রহ করে সই করে নথিপত্র-সহ জমা দিয়েছেন তো? ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি নেই।</i>')}
   }catch(e){box('#fde0e0','#b00020','Could not check ('+E(e.code||e.message)+'). Try again later.')}
   $('stGo').disabled=false;$('stGo').textContent='Check status / অবস্থা দেখুন'});
  $('stRef').addEventListener('input',function(){this.value=this.value.toUpperCase()});
