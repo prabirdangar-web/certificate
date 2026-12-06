@@ -72,6 +72,20 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
 .office{display:none;border:1px solid #000;padding:8px 12px;margin-top:22px;font-size:13px;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
 @media print{body{background:#fff}.no-print{display:none!important}.card{box-shadow:none;border:1px solid #999}.hero{background:#fff;color:#000;border:1px solid #000}.hero .ses{border:1px solid #000;background:#fff}.gd{border:1px solid #000;break-inside:avoid}.gd h3{background:#fff;color:#000;border-bottom:1px solid #000}.gd .mine{background:#fff}.sigrow,.office{display:block}.sigrow{display:flex}}
 </style>
+<style>
+.stc{background:#fff;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.08);padding:10px 16px;margin-bottom:14px;border-top:4px solid #3a47c9}
+.stc summary{cursor:pointer;font-weight:800;color:#1b2370;font-size:14.5px}.stc summary small{font-weight:600;color:#5a6b60;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.stc .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stc .row label{flex:1;min-width:180px;margin:0}
+.stc .res{margin-top:10px;border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.55}
+.stc .res i{display:block;font-style:normal;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif;color:#8a3b00;font-weight:600;font-size:12.5px}
+
+.pfull .pt{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.pfull .pt td{border:1px solid #555;padding:3px 6px;vertical-align:top}.pfull .pt td.k{width:42%;background:#f3f3f3;font-weight:600;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.pfull .pph{float:right;width:84px;height:106px;object-fit:cover;border:1px solid #000;margin:0 0 4px 8px}
+.pfull .dc{margin-top:8px;font-size:12px;line-height:1.6;text-align:justify;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.pfull .sigrow{display:flex;justify-content:space-between;margin-top:36px;font-size:12.5px}
+.pfull .office{display:block;border:1px solid #000;padding:6px 10px;margin-top:14px;font-size:12.5px;line-height:1.9;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+@media print{.pfull{display:block}.ack>table.sum{display:none}.stc{display:none}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -80,6 +94,11 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
   <p>Taldangra Fulmati High School [H.S.] · P.O. Taldangra, Dist. Bankura, PIN 722152 · Ph: 03243-265114</p>
   <button type="button" class="sec no-print" id="insBtn" style="float:right;padding:6px 12px;font-size:12.5px">ℹ নির্দেশাবলী / Instructions</button><span class="ses" id="ses">ছাত্রাবাসে ভর্তির আবেদন / Hostel admission application</span>
  </div>
+ <details class="stc no-print" id="stc"><summary>🔎 Check application status <small>আবেদনের অবস্থা জানুন (অনুমোদন হয়েছে কিনা)</small></summary>
+ <div class="row"><label>Reference no.<span class="bn">আবেদনের রেফারেন্স নম্বর</span><input id="stRef" maxlength="20" style="text-transform:uppercase" placeholder="e.g. HS27-XXXXXXXX"></label>
+ <label>Mobile no. given in the application<span class="bn">আবেদনে দেওয়া মোবাইল নম্বর</span><input id="stMob" maxlength="10" inputmode="numeric"></label></div>
+ <button type="button" class="sec" id="stGo" style="margin-top:8px">Check status / অবস্থা দেখুন</button>
+ <div id="stRes"></div></details>
  <div id="gate" class="hide"></div>
  <div id="ins" class="mdl hide"></div>
  <form id="f" class="hide" autocomplete="off" novalidate>
@@ -405,10 +424,11 @@ const DOCS=[
 const docsLi=()=>DOCS.map(d=>'<li>'+d[0]+'<i>'+d[1]+'</i></li>').join('');
 function guideHTML(ref){const R=ref?' (Ref: <b>'+esc(ref)+'</b>)':'';
  const S=[
-  ['<b>Collect the printed hostel application form</b> from the school office'+R+', or print the page shown after submit.','স্কুল অফিস থেকে ছাপানো ছাত্রাবাসের আবেদন ফর্ম সংগ্রহ করুন, অথবা জমা দেওয়ার পর দেখানো পাতাটি প্রিন্ট করুন।'],
+  ['<b>Get the application form</b>: print / save as PDF the application shown after you submit online'+R+', or collect the printed form from the school office.','অনলাইনে জমা দেওয়ার পর দেখানো আবেদনপত্রটি প্রিন্ট করুন / PDF করে রাখুন, অথবা স্কুল অফিস থেকে ছাপানো ফর্ম সংগ্রহ করুন।'],
   ['<b>Sign the form</b>: guardian and student must both sign in the marked places (full signature in ink).','অভিভাবক ও ছাত্র উভয়ে নির্দিষ্ট স্থানে কালিতে পূর্ণ সই করুন।'],
   ['<b>Attach photocopies / documents</b> listed below.','নিচের তালিকা অনুযায়ী নথিপত্রের জেরক্স যুক্ত করুন।'],
-  ['<b>Deposit everything at the school office</b> and keep the receipt. Hostel seat is confirmed only after verification and Headmaster approval.','সব নথিসহ স্কুল অফিসে জমা দিন ও রসিদ রাখুন। যাচাই ও প্রধান শিক্ষকের অনুমোদনের পরই ছাত্রাবাসের আসন নিশ্চিত হবে।']];
+  ['<b>Deposit everything together as ONE bunch</b> at the school office: signed form + documents + the <b>applicable hostel fee</b> (the school office will tell the amount). Take the receipt and keep it safe.','সই করা ফর্ম, সব নথিপত্র ও <b>প্রযোজ্য ছাত্রাবাস ফি</b> (পরিমাণ স্কুল অফিস জানাবে) — সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। রসিদ নিয়ে যত্ন করে রাখুন।'],
+  ['<b>Wait for approval</b>: the school verifies the bunch and the Headmaster approves. Check the result any time with <b>Check application status</b> (reference no. + mobile) on this page. If approved, come when told with the original documents.','স্কুল গোছাটি যাচাই করবে ও প্রধান শিক্ষক অনুমোদন দেবেন। এই পাতার “আবেদনের অবস্থা জানুন” অংশে রেফারেন্স নম্বর ও মোবাইল নম্বর দিয়ে ফল দেখুন। অনুমোদিত হলে নির্দিষ্ট দিনে মূল নথিপত্র নিয়ে আসুন।']];
  return '<div class="gd"><h3>What to do next<small>পরবর্তী করণীয়</small></h3><ol>'+S.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('')+'</ol>'+
   '<h3 style="border-top:2px solid var(--g)">Documents required<small>ভর্তির সময় প্রয়োজনীয় কাগজপত্র</small></h3><ul class="docs" style="padding:12px 16px 8px 34px">'+docsLi()+'</ul>'+
   '<div class="mine">📞 <b>The school cannot phone every applicant.</b> Please contact the school office regularly. Office: <a href="tel:'+SCHOOL_PHONE.replace(/[^0-9+]/g,'')+'"><b>'+SCHOOL_PHONE+'</b></a> · HM: <b>'+HM_PHONE+'</b> · <b>'+OFFICE2+'</b><br><span class="bnh">স্কুলের পক্ষে সবাইকে ফোন করা সম্ভব নয়। আবেদনের অবস্থা ও ফর্ম জমার তারিখ জানতে নিয়মিত স্কুল অফিসে যোগাযোগ করুন।</span></div></div>'}
@@ -423,7 +443,7 @@ function insHTML(){
   ['স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি আপলোড করুন।','Upload a passport-size colour photo in school uniform.'],
   ['একই আধার নম্বর দিয়ে দ্বিতীয়বার আবেদন করা যাবে না।','The same Aadhaar number cannot apply twice for the same session.'],
   ['ভুল বা মিথ্যা তথ্য দিলে আবেদন বাতিল হবে। এটি কেবল আবেদন — যাচাই ও প্রধান শিক্ষকের অনুমোদনের পরই ছাত্রাবাসে ভর্তি নিশ্চিত হবে।','False information leads to rejection. This is only an application — hostel admission is confirmed after verification and Headmaster approval.'],
-  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন এবং আবেদনপত্র প্রিন্ট করে সই করে নথিসহ স্কুলে জমা দিন।','After submitting, save the reference number, print the application, sign it and deposit it at school with the documents.']];
+  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন। আবেদনপত্র প্রিন্ট / PDF করুন (বা স্কুল থেকে ফর্ম সংগ্রহ করুন), অভিভাবক ও ছাত্র সই করুন, তারপর নথিপত্র ও প্রযোজ্য ফি-সহ সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। অনুমোদন হয়েছে কিনা এই পাতায় “আবেদনের অবস্থা জানুন” থেকে দেখুন।','After submitting, save the reference number. Print / save the application as PDF (or collect the form from school), get it signed by guardian and student, then deposit it as one bunch with the documents and the applicable fee at the school office. Check approval under “Check application status” on this page.']];
  const li=a=>a.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('');
  return '<div class="box"><div class="hd"><h2>ছাত্রাবাসে ভর্তির আবেদন — শিক্ষাবর্ষ '+YEAR+'</h2><p>Taldangra Fulmati High School [H.S.] · Hostel admission '+YEAR+'</p></div>'+
   '<div class="bd"><p style="margin:2px 0 6px;font-weight:700">অনুগ্রহ করে নির্দেশাবলী মন দিয়ে পড়ুন।</p><ol>'+li(L)+'</ol>'+guideHTML('')+
@@ -504,8 +524,8 @@ function ackHTML(d){
   '<div class="decl" style="text-align:left">'+esc(DECL)+'</div>'+
   '<div class="sigrow"><span>………………………………<br>অভিভাবক / অভিভাবিকার স্বাক্ষর</span><span>………………………<br>ছাত্রের স্বাক্ষর</span></div>'+
   '<div class="office">ক্রমিক নং: ………… &nbsp; ছাত্রের নাম: '+esc(d.name)+'<br>ভর্তির / মিটিং এর তারিখ ও সময় : ……………………………… <span style="float:right">প্রধান শিক্ষকের স্বাক্ষর</span></div>'+
-  '<p style="font-size:13.5px">Please keep this reference number. The school will <b>verify</b> your application and then it will be <b>approved</b> by the Headmaster. <b>Print this page, sign it</b> (guardian and student) and deposit it at the school office with the documents.</p>'+
-  '<p style="font-size:13.5px;font-family:\'Noto Sans Bengali\',Arial">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে রাখুন। এই পাতাটি প্রিন্ট করে অভিভাবক ও ছাত্র সই করে নথিসহ স্কুল অফিসে জমা দিন।</p>'+
+  '<p style="font-size:13.5px">Please keep this reference number. The school will <b>verify</b> your application and then it will be <b>approved</b> by the Headmaster. <b>Print this page / save as PDF, sign it</b> (guardian and student) and deposit it at the school office <b>as one bunch with the documents and the applicable fee</b>. Then check approval under “Check application status” above.</p>'+
+  '<p style="font-size:13.5px;font-family:\'Noto Sans Bengali\',Arial">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে রাখুন। অনলাইন আবেদনের পর ফর্ম প্রিন্ট করুন (বা স্কুল থেকে ফর্ম সংগ্রহ করুন), অভিভাবক ও ছাত্র সই করে নথিপত্র ও প্রযোজ্য ফি-সহ সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। অনুমোদন হয়েছে কিনা এই পাতার “আবেদনের অবস্থা জানুন” অংশে দেখুন।</p>'+
   guideHTML(d.ref)+'<p class="no-print" style="margin-top:14px"><button class="sec" onclick="window.print()">🖨 Print / Save application (PDF)</button></p></div>'}
 $('f').addEventListener('submit',async ev=>{
  ev.preventDefault();$('err').textContent='';
@@ -525,6 +545,7 @@ $('f').addEventListener('submit',async ev=>{
  try{
   /* one document per Aadhaar + session: a 2nd attempt is an "update", which the public rules refuse */
   await db.collection('hostelApps').doc('H'+d.aadhaar+'_'+YEAR).set(d);
+  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'hostel',year:YEAR,name:d.name,cls:d.cls,m4:String(d.mobile).slice(-4),at:Date.now()})}catch(x){}
   $('f').classList.add('hide');$('done').innerHTML=ackHTML(d);window.scrollTo(0,0)}
  catch(e){$('btn').disabled=false;$('btn').textContent='আবেদন জমা দিন / Submit application';
   if(e.code==='permission-denied'){$('aadhaar').classList.add('bad');$('err').textContent='A hostel application with Aadhaar '+d.aadhaar+' has already been submitted for session '+YEAR+' (or the form has just been closed). Duplicate applications are not allowed.\nIf you think this is a mistake, please contact the school.'}
@@ -541,6 +562,33 @@ $('f').addEventListener('submit',async ev=>{
  $('ifsc').addEventListener('input',function(){this.value=this.value.toUpperCase()});
 })();
 paint();loadGate();
+</script>
+<script>
+/* ===== Application status check (public): admStatus/{ref} is written by the school when it verifies / approves / rejects ===== */
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var KIND='hostel';
+ function box(bg,col,h){$('stRes').innerHTML='<div class="res" style="background:'+bg+';color:'+col+';border:1px solid '+col+'">'+h+'</div>'}
+ $('stGo').addEventListener('click',async function(){
+  var ref=($('stRef').value||'').trim().toUpperCase(),mob=($('stMob').value||'').replace(/\D/g,'');
+  if(ref.length<6||mob.length!==10){box('#fde0e0','#b00020','Enter the reference number and the 10-digit mobile number. <i>রেফারেন্স নম্বর ও ১০ সংখ্যার মোবাইল নম্বর লিখুন।</i>');return}
+  if(typeof db==='undefined'||!db){box('#fde0e0','#b00020','Cannot connect to the school server.');return}
+  $('stGo').disabled=true;$('stGo').textContent='…';
+  try{
+   var sn=await db.collection('admStatus').doc(ref).get(),d=sn.exists?sn.data():null;
+   if(!d||String(d.m4)!==mob.slice(-4)||(d.kind&&d.kind!==KIND)){box('#fff3c4','#8a5600','No record found for this reference number and mobile number yet. Check them again. If your application is old, the school office will update its status when it is processed. <i>এই তথ্যে কোনো রেকর্ড পাওয়া যায়নি। রেফারেন্স ও মোবাইল নম্বর মিলিয়ে দেখুন; প্রয়োজনে স্কুল অফিসে যোগাযোগ করুন।</i>')}
+   else{
+    var nm='<b>'+E(d.name)+'</b> · '+E(d.ref)+'<br>',st=d.status;
+    if(st==='approved'||st==='admitted')box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+'Please come to the school office with the original documents and complete the remaining formalities (fee receipt'+(KIND==='hostel'?' / hostel joining':'')+'). <i>আপনার আবেদন অনুমোদিত হয়েছে। মূল নথিপত্র নিয়ে স্কুল অফিসে এসে বাকি প্রক্রিয়া (ফি জমা ও রসিদ'+(KIND==='hostel'?' / ছাত্রাবাসে যোগদান':'')+') সম্পূর্ণ করুন।</i>');
+    else if(st==='verified')box('#e3e7ff','#1b2370','✔ Verified by school staff — '+nm+'Waiting for the Headmaster / Admin approval. <i>স্কুলের যাচাই সম্পন্ন — প্রধান শিক্ষক / প্রশাসকের অনুমোদনের অপেক্ষায়।</i>');
+    else if(st==='rejected')box('#fde0e0','#b00020','✖ <b>Not approved</b> — '+nm+(d.rej?'Reason: '+E(d.rej)+'<br>':'')+'Please contact the school office. <i>আবেদন অনুমোদিত হয়নি। স্কুল অফিসে যোগাযোগ করুন।</i>');
+    else box('#fff3c4','#8a5600','🕒 Application received — '+nm+'Waiting for verification. Have you deposited the <b>signed form + documents + applicable fee</b> at the school office? Verification starts after that. <i>আবেদন গৃহীত — যাচাইয়ের অপেক্ষায়। সই করা ফর্ম, নথিপত্র ও প্রযোজ্য ফি স্কুল অফিসে জমা দিয়েছেন তো?</i>')}
+  }catch(e){box('#fde0e0','#b00020','Could not check ('+E(e.code||e.message)+'). Try again later.')}
+  $('stGo').disabled=false;$('stGo').textContent='Check status / অবস্থা দেখুন'});
+ $('stRef').addEventListener('input',function(){this.value=this.value.toUpperCase()});
+ $('stMob').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,10)});
+})();
 </script>
 </body>
 </html>

@@ -2954,7 +2954,16 @@ match /hostelApps/{id} {
         &amp;&amp; request.resource.data.status != 'approved');
   allow delete: if isAdmin();
 }
-// 6) publish. (admConfig already allows public read + admin write, so the hostel ON/OFF switch needs nothing else.)
+// 6) STATUS LOOKUP for all three public forms (applicant checks approval with ref no. + mobile) — add this block too
+match /admStatus/{id} {
+  allow get: if true;
+  allow list: if isAdmin() || isMarksStaff();
+  allow create: if isAdmin() || isMarksStaff()
+    || (request.resource.data.status == 'pending' &amp;&amp; request.resource.data.keys().size() &lt; 12);
+  allow update: if isAdmin() || isMarksStaff();
+  allow delete: if isAdmin();
+}
+// 7) publish. (admConfig already allows public read + admin write, so the ON/OFF switches need nothing else.)
 </pre></details>
   </div>
   <div class="dv-c u-ok"><h3>3 · Online admission applications (Classes V – XI) — verify → approve → admit</h3>
@@ -3411,7 +3420,12 @@ const ADM=(function(){
    if(isAdmin())act+=' <button class="dv-b g" style="color:#b00020" title="Permanently delete (test data)" onclick="ADM.delApp(\''+a._id+'\')">🗑 Delete</button>';
    return '<tr><td><small>'+esc(a.ref||'')+'</small></td><td>'+(a.photo?'<img src="'+a.photo+'" style="width:34px;height:42px;object-fit:cover;border-radius:4px">':'')+'</td><td class="l"><b>'+esc(a.name)+'</b><br><small>'+esc(a.father)+' · '+esc(a.village)+'</small></td><td><b>'+esc(a.cls)+'</b>'+(a.stream?'<br><small>'+esc(a.stream)+'</small>':'')+(a.medium?'<br><small>'+esc(a.medium)+'</small>':'')+'</td><td>'+esc(a.mobile)+'</td><td>'+chip(a.staffOk,'—')+'</td><td>'+chip(a.adminOk,'—')+'</td><td>'+act+'</td></tr>'}).join('')+'</table>':'<p style="padding:10px;font-size:13px">No applications in this view.</p>'}
  function _a(id,k,v){const a=A(id);if(a)a[k]=v}
- async function upd(id,patch){await db.collection('admApps').doc(id).update(patch);Object.assign(A(id),patch)}
+ async function upd(id,patch){await db.collection('admApps').doc(id).update(patch);Object.assign(A(id),patch);stSync(A(id),patch)}
+ /* public status lookup: admStatus/{ref} (read by applicants with ref + mobile on admission.html / admission-xi.html) */
+ function stSync(a,patch){try{if(!a||!a.ref||!patch||!patch.status)return;const o={ref:a.ref,status:patch.status,kind:String(a.cls||'').trim().toUpperCase()==='XI'?'xi':'school',year:+a.year||0,name:a.name||'',cls:a.cls||'',m4:String(a.mobile||'').slice(-4),at:Date.now()};
+  if(patch.status==='rejected')o.rej=String(patch.rejectReason||'').slice(0,160);
+  if(patch.status==='admitted'&&patch.admitted)o.adm={cls:patch.admitted.cls||'',sec:patch.admitted.sec||'',roll:patch.admitted.roll||''};
+  db.collection('admStatus').doc(a.ref).set(o,{merge:true}).catch(()=>{})}catch(e){}}
  async function verify(id){
   if(!need('amAMsg'))return;const a=A(id);if(a.status!=='pending'){msg('Already verified.',true,'amAMsg');return}
   const n=prompt('Staff verification of '+a.name+'.\nOriginal documents checked? Add a short note (optional):','Documents checked');if(n===null)return;
@@ -6229,7 +6243,7 @@ const HOSTEL=(function(){
   if(st==='approved'){patch.adminOk=now}
   if(st==='rejected'){const r=prompt('Reason for rejection (shown in the list):','');if(r===null)return;patch.rejectReason=r.trim()}
   if(st==='pending'){patch.rejectReason=''}
-  try{await c.db.collection('hostelApps').doc(id).update(patch);Object.assign(a,patch);draw();msg('Updated: '+a.name+' → '+st+' ✔')}
+  try{await c.db.collection('hostelApps').doc(id).update(patch);Object.assign(a,patch);try{c.db.collection('admStatus').doc(a.ref).set({ref:a.ref,status:st,kind:'hostel',year:+a.year||0,name:a.name||'',cls:a.cls||'',m4:String(a.mobile||'').slice(-4),rej:st==='rejected'?String(patch.rejectReason||'').slice(0,160):'',at:Date.now()},{merge:true}).catch(()=>{})}catch(x){}draw();msg('Updated: '+a.name+' → '+st+' ✔')}
   catch(e){msg('Update failed: '+(e.code||e.message),true)}}
  async function del(id){
   const c=ctx();await c.roleP;if(!c.isAdmin())return;const a=apps.find(x=>x._id===id);
