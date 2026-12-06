@@ -2636,7 +2636,7 @@ const TFDB=(function(){
  const T={xiimarks:['Class XII Project / Practical Marks','Registration No., subjects and project (FM-20) / practical (FM-30) marks'],idc:['Student ID Cards','Class-wise or individual identity cards — stamp-size photo, A4 bulk colour print'],k2:['Kanyashree K2','Girls aged 18+ as on date — one-time grant (K2) list'],lists:['Student Lists','Medium-wise lists for higher authority and book / uniform / tab distribution'],cert:['Certificate','Find a student and print the A4 certificate'],reports:['Student Reports','Class, sex and caste-wise reports'],wifs:['WIFS Data Entry','Monthly Annex-3 report and A4 print'],fees:['Fee Receipts','Next-year admission receipts, class-wise (promoted to next class)'],adm:['Admission','Promote old students, admit new ones, online form, auto roll no.'],data:['Data & Year','Student database by year, live from Firebase'],prom:['Promotion','Draft, finalize & lock roll lists for the new session, class-teacher logins'],home:['Dashboard','Taldangra Fulmati H.S.'],marks:['Marks Entry','Final exam % of marks — save draft, finalise & lock'],setup:['Approvals & Setup','Class-teacher approvals, marks unlock, new-session sections'],merit:['Merit List','Combined class merit list, medium-wise, with new section & roll']};
  const BUILTIN=STUDENT_DB.slice(),CH=300,ok=typeof firebase!=='undefined';let db,auth,year=String(new Date().getFullYear()),src='built-in';
  function msg(m,bad){const e=$('dvMsg');e.textContent=m;e.className=bad?'bad':''}
- function chips(){$('tfYr').textContent='Year '+year+' · '+STUDENT_DB.length+' students';const u=auth&&auth.currentUser;$('tfOn').textContent=u?'● Online':'Offline';$('tfOn').className='tf-chip'+(u?' on':'');$('tfMode').textContent=u?u.email:'Offline mode';$('tfSign').querySelector('.l').textContent=u?'Account':'Sign in'}
+ function chips(){const _ex=STUDENT_DB.filter(s=>String(s.tcDate||'').trim()).length;$('tfYr').textContent='Year '+year+' · '+(STUDENT_DB.length-_ex)+' students'+(_ex?' · '+_ex+' ex (TC)':'');const u=auth&&auth.currentUser;$('tfOn').textContent=u?'● Online':'Offline';$('tfOn').className='tf-chip'+(u?' on':'');$('tfMode').textContent=u?u.email:'Offline mode';$('tfSign').querySelector('.l').textContent=u?'Account':'Sign in'}
  function summary(){const m={};CLS.forEach(c=>m[c]=[0,0]);STUDENT_DB.forEach(s=>{if(s.tcDate)return;const c=String(s.cls).trim().toUpperCase();if(m[c])m[c][/^(f|female|girl)/i.test(String(s.sex).trim())?1:0]++});
   let b=0,g=0;$('dvCls').innerHTML='<table class="dv-t"><tr><th>Class</th><th>Boys</th><th>Girls</th><th>Total</th></tr>'+CLS.map(c=>{b+=m[c][0];g+=m[c][1];return '<tr><td><b>'+c+'</b></td><td>'+m[c][0]+'</td><td>'+m[c][1]+'</td><td>'+(m[c][0]+m[c][1])+'</td></tr>'}).join('')+'<tr><th>Total</th><th>'+b+'</th><th>'+g+'</th><th>'+(b+g)+'</th></tr></table>'}
  function apply(rows,label){STUDENT_DB.length=0;rows.forEach(r=>{if(r&&r.sikshaId!=null)r.sikshaId=(function(v){const d=String(v==null?'':v).replace(/\D/g,'');return d?d.slice(-14).padStart(14,'0'):''})(r.sikshaId);STUDENT_DB.push(r)});Object.keys(STUDENT_INDEX).forEach(k=>delete STUDENT_INDEX[k]);STUDENT_DB.forEach(s=>{STUDENT_INDEX[s.cls+'|'+s.sec+'|'+s.roll]=s});
@@ -2793,7 +2793,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
  </div>
  <div class="dv-c" style="border-top:5px solid #9b5de5"><h3>✏️ Student profile — find, edit &amp; save <small style="color:#b00020">(admin only)</small></h3>
   <div class="am-grid">
-   <label>Which students <select id="pfSrc" onchange="ADM.profDraw()"><option value="cur">Current year — Data &amp; Year database</option><option value="new">New session — placed / admitted</option></select></label>
+   <label>Which students <select id="pfSrc" onchange="ADM.profDraw()"><option value="cur">Current year — Data &amp; Year database</option><option value="ex">Ex-students — TC issued (current year)</option><option value="new">New session — placed / admitted</option></select></label>
    <label>Class <select id="pfCls" onchange="ADM.profDraw()"><option value="">All</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option><option>XI</option><option>XII</option></select></label>
    <label>Search <input id="pfQ" oninput="ADM.profDraw()" placeholder="name / father / mobile / Portal ID / roll"></label>
   </div>
@@ -3245,7 +3245,7 @@ const ADM=(function(){
   await refresh(true);
   const c=$('amFrom').value,s=$('amFSec').value;
   const done={};placed.forEach(p=>{if(p.from)done[p.from]=p});
-  prom=STUDENT_DB.filter(x=>String(x.cls).trim().toUpperCase()===c&&(s===''||(s==='__'?!String(x.sec||'').trim():String(x.sec||'').trim().toUpperCase()===s)))
+  prom=STUDENT_DB.filter(x=>!String(x.tcDate||'').trim()&&String(x.cls).trim().toUpperCase()===c&&(s===''||(s==='__'?!String(x.sec||'').trim():String(x.sec||'').trim().toUpperCase()===s)))
    .sort((a,b)=>secOf(a).localeCompare(secOf(b))||(parseInt(a.roll,10)||0)-(parseInt(b.roll,10)||0))
    .map(x=>{const k=c+'|'+secOf(x)+'|'+x.roll;return{src:x,key:k,done:done[k]||null,on:!done[k],sec:secOf(x),roll:done[k]?done[k].roll:''}});
   drawProm();
@@ -3482,11 +3482,11 @@ const ADM=(function(){
   const rs=prompt('TC no. / reason (optional):','');if(rs===null)return;
   if(!confirm(rec.name+' ('+rec.cls+' '+(rec.sec||'')+' roll '+rec.roll+') took TC?\nThe student is removed from the class strength counts; the record stays in the database.'))return;
   Object.assign(rec,{tcDate:dt.trim(),tcReason:rs.trim(),tcBy:meMail()});TFDB.touch();msg('Saving online…',false,'pfMsg');
-  const ok=await TFDB.saveOnline();summary();profDraw();msg(ok?'TC recorded for '+rec.name+' \u2714 \u2014 counts updated.':'Changed on this screen only \u2014 online save FAILED (admin sign-in needed).',!ok,'pfMsg')}
+  const ok=await TFDB.saveOnline();summary();chips();profDraw();msg(ok?'TC recorded for '+rec.name+' \u2714 \u2014 counts updated.':'Changed on this screen only \u2014 online save FAILED (admin sign-in needed).',!ok,'pfMsg')}
  async function tcUndo(kind,id){
   if(kind==='s'){await roleP;if(!isAdmin())return;const p=placed.find(x=>x._id===id);if(!p||!confirm('Undo TC for '+p.name+'?'))return;try{const o={tcDate:'',tcReason:'',tcBy:''};await db.collection('admStudents').doc(id).update(o);Object.assign(p,o);summary();drawPlaced();profDraw();dash()}catch(e){msg('Failed: '+(e.code||e.message),true,'pfMsg')}return}
   await roleP;if(!isAdmin()){msg('Only admin can undo a TC.',true,'pfMsg');return}const rec=pfRows[id];if(!rec||!confirm('Undo TC for '+rec.name+'?'))return;
-  delete rec.tcDate;delete rec.tcReason;delete rec.tcBy;TFDB.touch();const ok=await TFDB.saveOnline();summary();profDraw();msg(ok?'TC undone \u2714':'Online save FAILED.',!ok,'pfMsg')}
+  delete rec.tcDate;delete rec.tcReason;delete rec.tcBy;TFDB.touch();const ok=await TFDB.saveOnline();summary();chips();profDraw();msg(ok?'TC undone \u2714':'Online save FAILED.',!ok,'pfMsg')}
  async function tcPlaced(id){
   if(!need('amAMsg'))return;await roleP;if(!isAdmin()){msg('Only admin can record a TC.',true,'amAMsg');return}const p=placed.find(x=>x._id===id);if(!p)return;
   const dt=prompt('Date of TC issue (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(dt===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(dt.trim())){msg('Enter the date as YYYY-MM-DD.',true,'amAMsg');return}
@@ -3605,10 +3605,10 @@ const ADM=(function(){
  function pop(){document.getElementById('admPop').classList.toggle('show')}
  document.addEventListener('click',e=>{const p=document.getElementById('admPop'),s=document.getElementById('admStrip');if(p&&p.classList.contains('show')&&!p.contains(e.target)&&!s.contains(e.target))p.classList.remove('show')});
  function profDraw(){
-  const box=$('pfBox');if(!box)return;const src=$('pfSrc').value,c=$('pfCls').value,q=up($('pfQ').value),cur=src==='cur';
-  let rows=(cur?STUDENT_DB.slice():placed.slice()).filter(s=>(!c||String(s.cls).toUpperCase()===c)&&(!q||up([s.name,s.father,s.mother,s.mobile,s.sikshaId,s.cls+' '+(s.sec||'')+' '+s.roll,s.cls+(s.sec||'')+s.roll].join(' ')).indexOf(q)>=0));
+  const box=$('pfBox');if(!box)return;const src=$('pfSrc').value,c=$('pfCls').value,q=up($('pfQ').value),cur=src!=='new';
+  let rows=(cur?STUDENT_DB.slice():placed.slice()).filter(s=>(src==='ex'?!!String(s.tcDate||'').trim():src==='cur'?!String(s.tcDate||'').trim():true)&&(!c||String(s.cls).toUpperCase()===c)&&(!q||up([s.name,s.father,s.mother,s.mobile,s.sikshaId,s.cls+' '+(s.sec||'')+' '+s.roll,s.cls+(s.sec||'')+s.roll].join(' ')).indexOf(q)>=0));
   rows.sort(sorter);const tot=rows.length;rows=rows.slice(0,80);pfRows=rows;
-  $('pfInfo').textContent=(cur?'Current database · Year '+TFDB.getYear()+' · '+STUDENT_DB.length+' students':'New session '+ses(yr())+' · '+placed.length+' placed students'+((db&&auth&&auth.currentUser)?'':' (sign in to load)'))+' · '+(tot>rows.length?'showing first '+rows.length+' of '+tot+' — type in Search to narrow':tot+' match(es)');
+  $('pfInfo').textContent=(cur?(src==='ex'?'Ex-students (TC issued) · Year '+TFDB.getYear()+' · '+tot+' ex-students':'Current database · Year '+TFDB.getYear()+' · '+STUDENT_DB.filter(s=>!String(s.tcDate||'').trim()).length+' students'):'New session '+ses(yr())+' · '+placed.length+' placed students'+((db&&auth&&auth.currentUser)?'':' (sign in to load)'))+' · '+(tot>rows.length?'showing first '+rows.length+' of '+tot+' — type in Search to narrow':tot+' match(es)');
   box.innerHTML=rows.length?'<table class="am-t"><tr><th>Class</th><th>Sec</th><th>Roll</th><th>Name</th><th>Father</th><th>Mobile</th><th></th></tr>'+rows.map((s,i)=>'<tr><td>'+esc(s.cls)+'</td><td>'+esc(secOf(s))+'</td><td><b>'+esc(s.roll)+'</b></td><td class="l"><b>'+esc(s.name)+'</b></td><td class="l">'+esc(s.father)+'</td><td>'+esc(s.mobile)+'</td><td style="white-space:nowrap"><button class="dv-b" onclick="ADM.edit(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">✎ Edit</button>'+(s.tcDate?' <button class="dv-b g" title="Undo TC" onclick="ADM.tcUndo(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">↩ TC '+esc(s.tcDate)+'</button>':' <button class="dv-b g" style="color:#b00020" title="Student took TC" onclick="ADM.tcMark(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">📄 TC</button>')+'</td></tr>').join('')+'</table>':'<p style="padding:10px;font-size:13px">No student found.'+(cur?' <button class="dv-b" type="button" onclick="ADM.addCur()">➕ Add this student to current year</button>':'')+'</p>';
   const ar=$('pfAddRow');if(ar)ar.style.display=cur?'flex':'none'}
 
@@ -3694,7 +3694,7 @@ const ADM=(function(){
    if(!(parseInt(nr,10)>0)){msg('Roll no. must be a positive number.',true,'edMsg');return}
    if(STUDENT_DB.some(s=>s!==rec&&String(s.cls)===nc&&String(s.sec||'')===ns&&String(s.roll)===nr)){msg('Roll '+nr+' already exists in class '+nc+(ns?'-'+ns:'')+'.',true,'edMsg');return}
    Object.assign(rec,patch);TFDB.touch();msg('Saving online…',false,'edMsg');
-   const ok=await TFDB.saveOnline();closeEdit();profDraw();
+   const ok=await TFDB.saveOnline();closeEdit();summary();chips();profDraw();
    msg(ok?'Saved ✔ — profile updated in the online database (year '+TFDB.getYear()+').':'Changed on this screen only — online save FAILED (admin sign-in needed). Reloading will lose it.',!ok,'pfMsg');return}
   patch.editedBy=meMail();patch.editedAt=Date.now();
   try{
@@ -4727,9 +4727,9 @@ R.home=()=>{
  const tl=(i,v,l)=>`<div class="tile"><i>${i}</i><b>${v}</b><span>${l}</span></div>`;let tiles,qa;
  if(me=='admin'){tiles=tl('👩‍🏫',T.filter(x=>x[1].status=='approved').length,'Class teachers approved')+tl('⏳',T.filter(x=>x[1].status=='pending').length,'Teacher requests pending')+tl('🔒',fin+' / '+allSecs().length,'Sections finalised (marks)')+tl('📒',Object.values(D.plock||{}).filter(Boolean).length+' / 7','Class registers locked');
   qa=[['lists','📋 Student Lists'],['setup','✅ Approvals & Setup'],['merit','🔁 Merit List'],['adm','🎓 Admission'],['cert','📜 Certificate'],['k2','🌸 Kanyashree K2']]}
- else if(me=='user'){tiles=tl('🎓',STUDENT_DB.length,'Students in database')+tl('📅',(D.session||2027),'Working session');
+ else if(me=='user'){tiles=tl('🎓',STUDENT_DB.filter(s=>!s.tcDate).length,'Students in database')+tl('📅',(D.session||2027),'Working session');
   qa=[['lists','📋 Student Lists'],['cert','📜 Issue Certificate'],['reports','📊 Reports'],['k2','🌸 Kanyashree K2']]}
- else{const k=ME.cls+'-'+ME.sec,m=M[k];tiles=tl('🏫',ME.cls+' – '+ME.sec,'Your allotted class'+(ME.med?' · '+ME.med+' medium':''))+tl(m&&m.st=='final'?'🔒':'✏️',m?(m.st=='final'?'Locked':'Draft'):'Not started','Final exam % status')+tl('🎓',STUDENT_DB.filter(s=>s.cls==ME.cls&&s.sec==ME.sec&&(!ME.med||medN(s.medium)==ME.med)).length,'Students in class');qa=[['marks','✏️ Enter % of Marks']]}
+ else{const k=ME.cls+'-'+ME.sec,m=M[k];tiles=tl('🏫',ME.cls+' – '+ME.sec,'Your allotted class'+(ME.med?' · '+ME.med+' medium':''))+tl(m&&m.st=='final'?'🔒':'✏️',m?(m.st=='final'?'Locked':'Draft'):'Not started','Final exam % status')+tl('🎓',STUDENT_DB.filter(s=>!s.tcDate&&s.cls==ME.cls&&s.sec==ME.sec&&(!ME.med||medN(s.medium)==ME.med)).length,'Students in class');qa=[['marks','✏️ Enter % of Marks']]}
  $('homeBody').innerHTML=`<div class="banner"><div><h3>Dashboard</h3><p>${esc(ME.email)} · Session ${D.session||2027}</p></div><span class="bn-role">${({admin:'Admin',user:'User',teacher:'Class Teacher'})[me]||''}</span></div><div class="tiles">${tiles}</div><div class="qa">${qa.map(([v,t])=>`<button class="dv-b" onclick="pt_go('${v}')">${t}</button>`).join('')}</div>`;
 };
 
@@ -4738,7 +4738,7 @@ R.setup=()=>{
  const T=Object.entries(D.teachers||{}),M=D.marks||{},TB='<div class="tw"><table class="marks-table">';
  let h=`<h2>👩‍🏫 Class Teacher Requests</h2>`+(T.length?TB+'<tr><th>Name / Email</th><th>Class</th><th>Sec</th><th>Subject (XI/XII)</th><th>Status</th><th>Action</th></tr>'+T.map(([u,t])=>`<tr><td><b>${esc(t.name)}</b><br><small>${esc(t.email)}</small></td><td><select id="tc_${u}">${opt(CL,t.cls)}</select></td><td><select id="ts_${u}">${opt(['A','B','C','D','-'],t.sec)}</select></td><td><select id="tsb_${u}"><option value="">—</option>${xsOpt(t.sub)}</select></td><td>${B(t.status,t.status=='approved'?'ok':t.status=='pending'?'wa':'er')}</td><td><button class="dv-b" onclick="pt_tAct('${u}','approved')">Approve</button> <button class="dv-b g" onclick="pt_tAct('${u}','rejected')">Reject</button> <button class="dv-b er" onclick="pt_tDel('${u}')">✕</button></td></tr>`).join('')+'</table></div>':'<p class="mut">No requests yet.</p>');
  h+=`<h2>🔒 Marks Status — Final Exam</h2>${TB}<tr><th>Class-Sec</th><th>Students</th><th>Teacher</th><th>Status</th><th></th></tr>`+allSecs().map(k=>{const [c,s]=k.split('-'),m=M[k],tc=T.find(([,t])=>t.cls==c&&t.sec==s&&t.status=='approved');
-  return `<tr><td><b>${k}</b></td><td>${STUDENT_DB.filter(x=>x.cls==c&&secOfS(x)==s).length}</td><td>${tc?esc(tc[1].email):'—'}</td><td>${m&&m.st=='final'?B('FINAL · LOCKED','ok'):m?B('Draft','wa'):B('Not started','er')}${m&&m.ms&&lastSec(c)==s?'<br><small>Bengali: '+(m.ms.Bengali||'—')+' · Santali: '+(m.ms.Santali||'—')+'</small>':''}</td><td>${m&&m.st=='final'?`<button class="dv-b g" onclick="pt_unlockM('${k}')">🔓 Unlock</button>`:''}</td></tr>`}).join('')+'</table></div>';
+  return `<tr><td><b>${k}</b></td><td>${STUDENT_DB.filter(x=>!x.tcDate&&x.cls==c&&secOfS(x)==s).length}</td><td>${tc?esc(tc[1].email):'—'}</td><td>${m&&m.st=='final'?B('FINAL · LOCKED','ok'):m?B('Draft','wa'):B('Not started','er')}${m&&m.ms&&lastSec(c)==s?'<br><small>Bengali: '+(m.ms.Bengali||'—')+' · Santali: '+(m.ms.Santali||'—')+'</small>':''}</td><td>${m&&m.st=='final'?`<button class="dv-b g" onclick="pt_unlockM('${k}')">🔓 Unlock</button>`:''}</td></tr>`}).join('')+'</table></div>';
  h+=`<h2>🏫 New Session — Sections (Class V–X)</h2><div class="row">Session <input id="sess" type="number" value="${D.session||2027}" style="width:90px;padding:6px"> <button class="dv-b g" onclick="pt_saveSess()">Save</button></div><p class="mut">If <b>more than one medium</b> exists in the student data, the <b>last section holds the non-Bengali medium</b> (e.g. Santali: 3 sections → C, 2 → B); with a single medium all students are spread over all sections. Create and lock before promotion.</p>${TB}<tr><th>Class</th><th>No. of sections</th><th>Sections</th><th></th></tr>`+C6.map(c=>{const S=(D.secs||{})[c]||{},n=S.n||2,L=S.list||'ABCD'.slice(0,n).split('');
   return `<tr><td><b>${c}</b></td><td><select id="sn_${c}" ${S.lock?'disabled':''}>${opt([1,2,3,4],n)}</select></td><td>${L.map((x,i)=>x+(S.lock&&L.length>1&&i==L.length-1?' (Santali)':'')).join(', ')}</td><td>${S.lock?B('LOCKED','ok')+' <button class="dv-b g" onclick="pt_secLock(\''+c+'\',0)">🔓</button>':`<button class="dv-b" onclick="pt_secLock('${c}',1)">🔒 Create & Lock</button>`}</td></tr>`}).join('')+'</table></div>';
  $('setupBody').innerHTML=h;
