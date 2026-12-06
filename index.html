@@ -1540,8 +1540,8 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
             <span class="field-underline" id="vName" style="min-width:180px;">Aritra Bhuin</span>, 
             <span id="lblParentage">son of</span> <span class="field-underline" id="vFather" style="min-width:170px;">Subhas Chandra Bhuin</span>; an inhabitant of Village : <span id="vVillage" style="font-style:normal; font-weight:900;" class="field-underline">Taldangra</span>; P.O. : <span id="vPo" style="font-style:normal; font-weight:900;" class="field-underline">Taldangra</span>; P.S. : <span id="vPs" style="font-style:normal; font-weight:900;" class="field-underline">Taldangra</span>; District : <span id="vDist" style="font-style:normal; font-weight:1100;" class="field-underline">Bankura</span>, PIN-<span id="vPin" style="font-style:normal; font-weight:900;" class="field-underline">722152</span> is a bonafide student of this school. 
             
-            <span id="lblPronounCaps">He</span> is reading now in Class: <span class="field-underline" id="vClass" style="min-width:35px;">VI</span> 
-            [Sec-<span class="field-underline" id="vSec" style="min-width:35px;">A</span>; Roll No-<span class="field-underline" id="vRoll" style="min-width:35px;">6</span>]; Medium of reading : <span class="field-underline" id="vMedium" style="min-width:55px;">Bengali</span>. <span id="vPrevRes"></span> 
+            <span id="lblPronounCaps">He</span> <span id="lblReading">is reading now in Class:</span> <span class="field-underline" id="vClass" style="min-width:35px;">VI</span> 
+            [Sec-<span class="field-underline" id="vSec" style="min-width:35px;">A</span>; Roll No-<span class="field-underline" id="vRoll" style="min-width:35px;">6</span>]; Medium of reading : <span class="field-underline" id="vMedium" style="min-width:55px;">Bengali</span>. <span id="vPrevRes"></span> <span id="vTcNote" style="font-weight:700"></span> 
             
             <span id="lblPossessiveCaps">His</span> date of birth recorded in the Admission Register is 
             <span class="field-underline" id="vDob" style="min-width:90px;">07-12-2014</span> 
@@ -1887,6 +1887,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
 
         function lookupStudent() {
             if (document.getElementById('manualMode')?.checked) {
+                window.CERT_TC = null;
                 syncData();
                 setLookupStatus('MANUAL ENTRY MODE — all student fields are editable.', true);
                 return;
@@ -1914,6 +1915,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
                 document.getElementById('sikshaId').value = '';
                 document.getElementById('mobileNo').value = '';
                 setLookupStatus(`No student found for ${cls} / ${sec} / Roll ${roll}.`, false);
+                window.CERT_TC = null;
                 syncData();
                 return;
             }
@@ -1933,9 +1935,12 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
             document.getElementById('sec').value = student.sec;
             document.getElementById('rollNo').value = student.roll;
 
+            const _tcd = String(student.tcDate || '').trim();
+            window.CERT_TC = _tcd ? { date: _tcd } : null;
             setLookupStatus(
-                `FOUND: ${student.name} | ${student.cls}-${student.sec} | Roll ${student.roll} | ID ${normalizeStudentId(student.sikshaId)}`,
-                true
+                `FOUND: ${student.name} | ${student.cls}-${student.sec} | Roll ${student.roll} | ID ${normalizeStudentId(student.sikshaId)}` +
+                (_tcd ? ` | EX-STUDENT (TC issued ${_tcd}) — certificate will be issued as EX-STUDENT, not bonafide` : ''),
+                !_tcd
             );
             syncData();
             prr_load();
@@ -2016,6 +2021,15 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
                 document.getElementById('vDob').innerText = '__________';
                 document.getElementById('vDobWords').innerText = '[________________________________________]';
             }
+            { const tc = window.CERT_TC, lr = document.getElementById('lblReading'), tn = document.getElementById('vTcNote');
+              if (lr) lr.innerText = tc ? 'was a student of this school and last read in Class:' : 'is reading now in Class:';
+              if (tn) {
+                  if (tc) {
+                      const q = String(tc.date).split('-');
+                      const dd = q.length === 3 ? `${q[2]}-${q[1]}-${q[0]}` : tc.date;
+                      tn.innerText = `${sex === 'Female' ? 'She' : 'He'} left this school on ${dd} on taking Transfer Certificate and is now an EX-STUDENT of this school.`;
+                  } else tn.innerText = '';
+              } }
             if (typeof prr_apply === 'function') prr_apply();
         }
 
