@@ -2785,7 +2785,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
  <div class="dv-c" style="border-top:5px solid #3a47c9"><h3>🔗 Online application links</h3><p class="am-msg" style="margin:0 0 8px">Share these with parents (WhatsApp / SMS / notice). The year follows “Admission year” in the download card above.</p><div class="am-row"><div style="min-width:120px"><b>Classes V – IX</b></div><span class="am-link" id="offLinkVX"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(false)">Copy link</button><a class="dv-b g" id="offOpenVX" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Class XI</b></div><span class="am-link" id="offLinkXI"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(true)">Copy link</button><a class="dv-b g" id="offOpenXI" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Hostel (ছাত্রাবাস)</b></div><span class="am-link" id="hsLink"></span><button class="dv-b" type="button" style="background:#8a3b00" onclick="HOSTEL.copyLink()">Copy link</button><a class="dv-b g" id="hsOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div></div>
  <div class="dv-c" style="border-top:5px solid #8a3b00" id="hsCard"><h3>🏠 Hostel applications (ছাত্রাবাস) — verify → approve</h3>
   <p class="am-msg" style="margin-top:0">Online applications from <b>admission-hostel.html</b> for the selected admission year. Staff can <b>verify</b> or reject; only the <b>Admin approves</b>. Press <b>🖨 Print</b> for a filled A4 copy in the school's paper-form layout.</p>
-  <div class="am-row" style="margin-top:0"><label style="font-size:11px;font-weight:700">Show <select id="hsFilt" onchange="HOSTEL.draw()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select></label>
+  <div class="am-row" style="margin-top:0"><label style="font-size:11px;font-weight:700">Show <select id="hsFilt" onchange="HOSTEL.draw()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="tc">TC taken</option><option value="all">All</option></select></label>
    <label style="font-size:11px;font-weight:700">Search <input id="hsQ" type="search" oninput="HOSTEL.draw()" placeholder="name / ref / mobile / Aadhaar" style="padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc;min-width:190px"></label>
    <button class="dv-b g" type="button" onclick="HOSTEL.load()">⟳ Load applications</button><button class="dv-b g" type="button" onclick="HOSTEL.csv()">⬇ CSV</button></div>
   <p id="hsMsg" class="am-msg"></p>
@@ -2979,7 +2979,7 @@ match /admStatus/{id} {
   <div class="am-row" style="margin-top:0"><span class="am-link" id="amLink"></span><button class="dv-b" type="button" onclick="ADM.copyLink()">Copy link</button><a class="dv-b g" id="amOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div>
   <div class="am-row" style="margin-top:6px"><span class="am-link" id="amLinkXI"></span><button class="dv-b" type="button" onclick="ADM.copyLink(true)">Copy Class XI link</button><a class="dv-b g" id="amOpenXI" target="_blank" style="text-decoration:none">Open XI form ↗</a></div>
   <p class="am-msg" id="amAMsg">Admission QR codes and links are now on the main page (open to everyone, no sign-in). Staff can <b>verify</b> an application; the <b>admin approves and finalizes</b> it (class, section, auto roll no. and admission-register Sl. No.). Admin can correct any profile with ✎ before or after admission.</p>
-  <div class="am-row"><label style="font-size:11px;font-weight:700">Show <select id="apFilt" onchange="ADM.drawApps()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved — ready to admit</option><option value="admitted">Admitted</option><option value="rejected">Rejected</option><option value="all">All</option></select></label>
+  <div class="am-row"><label style="font-size:11px;font-weight:700">Show <select id="apFilt" onchange="ADM.drawApps()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved — ready to admit</option><option value="admitted">Admitted</option><option value="rejected">Rejected</option><option value="tc">TC taken</option><option value="all">All</option></select></label>
    <button class="dv-b g" type="button" onclick="ADM.loadApps()">⟳ Load applications</button><span id="amRole" class="am-msg" style="margin:0"></span></div>
   <div id="amApps" class="am-box" style="display:none"></div>
   <div class="am-box" style="margin-top:12px;border:1px solid #c9d6cc;border-radius:10px;padding:10px 12px">
@@ -3231,12 +3231,12 @@ const ADM=(function(){
    summary();drawPlaced();drawRegister();dash();preview();if(!quiet)msg('Loaded '+placed.length+' placed students for '+ses(yr())+'.');return true}
   catch(e){msg('Load failed: '+(e.code||e.message),true);return false}}
  function summary(){
-  trialInfo();const g={};placed.forEach(p=>{const k=p.cls+(secOf(p)?'-'+secOf(p):'');g[k]=g[k]||{n:0,max:0,pro:0,nw:0};g[k].n++;g[k].max=Math.max(g[k].max,parseInt(p.roll,10)||0);if(p.type==='new')g[k].nw++;else g[k].pro++});
+  trialInfo();const g={};placed.forEach(p=>{const k=p.cls+(secOf(p)?'-'+secOf(p):'');g[k]=g[k]||{n:0,max:0,pro:0,nw:0,tc:0};g[k].max=Math.max(g[k].max,parseInt(p.roll,10)||0);if(p.tcDate){g[k].tc++;return}g[k].n++;if(p.type==='new')g[k].nw++;else g[k].pro++});
   const ks=Object.keys(g).sort((a,b)=>ci(a.split('-')[0])-ci(b.split('-')[0])||a.localeCompare(b));
-  $('amSum').innerHTML=ks.length?'<div class="am-box"><table class="am-t"><tr><th>Class-Sec</th><th>Promoted</th><th>New</th><th>Total</th><th>Last roll</th><th>Next roll</th></tr>'+ks.map(k=>'<tr><td><b>'+k+'</b></td><td>'+g[k].pro+'</td><td>'+g[k].nw+'</td><td>'+g[k].n+'</td><td>'+g[k].max+'</td><td><b>'+(g[k].max+1)+'</b></td></tr>').join('')+'</table></div>':'<p class="am-msg">No student placed for this year yet. Start with step 1 (promote old students).</p>'}
+  $('amSum').innerHTML=ks.length?'<div class="am-box"><table class="am-t"><tr><th>Class-Sec</th><th>Promoted</th><th>New</th><th>Total (on roll)</th><th>TC taken</th><th>Last roll</th><th>Next roll</th></tr>'+ks.map(k=>'<tr><td><b>'+k+'</b></td><td>'+g[k].pro+'</td><td>'+g[k].nw+'</td><td><b>'+g[k].n+'</b></td><td>'+(g[k].tc||'')+'</td><td>'+g[k].max+'</td><td><b>'+(g[k].max+1)+'</b></td></tr>').join('')+'</table></div>':'<p class="am-msg">No student placed for this year yet. Start with step 1 (promote old students).</p>'}
  function drawPlaced(){
   const c=$('plCls').value,s=$('plSec').value;const rows=placed.filter(p=>(!c||p.cls===c)&&(!s||secOf(p)===s));
-  $('amPlaced').innerHTML=rows.length?'<table class="am-t"><tr><th>Reg. Sl.</th><th>Class</th><th>Sec</th><th>Roll</th><th>Name</th><th>Medium</th><th>Type</th><th>Father</th><th>Mobile</th><th></th></tr>'+rows.map(p=>'<tr><td>'+(p.regNo?'<span class="rg-sl">'+esc(regText(p))+'</span>':'')+'</td><td>'+p.cls+'</td><td>'+esc(secOf(p))+'</td><td><b>'+esc(p.roll)+'</b></td><td class="l">'+esc(p.name)+'</td><td>'+esc(p.medium||'')+'</td><td>'+(p.type==='new'?'New':'Promoted')+(p.trial?' <b style="color:#b00020">(TRIAL)</b>':'')+(p.feeFree?' <b style="color:#0b5a2b">· FREE</b>':'')+'</td><td class="l">'+esc(p.father)+'</td><td>'+esc(p.mobile)+'</td><td><button class="dv-b g" title="Free admission on / off (admin)" onclick="ADM.toggleFree(\''+p._id+'\')">'+(p.feeFree?'₹':'🆓')+'</button> <button class="dv-b g" onclick="ADM.receipt(\''+p._id+'\')">🧾</button> '+'<button class="dv-b g" onclick="ADM.edit(\'s\',\''+p._id+'\')">✎</button> '+'<button class="dv-b g" style="color:#b00020" onclick="ADM.del(\''+p._id+'\')">✕</button></td></tr>').join('')+'</table>':'<p style="padding:10px;font-size:13px">Nothing to show.</p>'}
+  $('amPlaced').innerHTML=rows.length?'<table class="am-t"><tr><th>Reg. Sl.</th><th>Class</th><th>Sec</th><th>Roll</th><th>Name</th><th>Medium</th><th>Type</th><th>Father</th><th>Mobile</th><th></th></tr>'+rows.map(p=>'<tr><td>'+(p.regNo?'<span class="rg-sl">'+esc(regText(p))+'</span>':'')+'</td><td>'+p.cls+'</td><td>'+esc(secOf(p))+'</td><td><b>'+esc(p.roll)+'</b></td><td class="l">'+esc(p.name)+'</td><td>'+esc(p.medium||'')+'</td><td>'+(p.type==='new'?'New':'Promoted')+(p.tcDate?' <b style="color:#b00020">· TC '+esc(p.tcDate)+'</b>':'')+(p.trial?' <b style="color:#b00020">(TRIAL)</b>':'')+(p.feeFree?' <b style="color:#0b5a2b">· FREE</b>':'')+'</td><td class="l">'+esc(p.father)+'</td><td>'+esc(p.mobile)+'</td><td><button class="dv-b g" title="Free admission on / off (admin)" onclick="ADM.toggleFree(\''+p._id+'\')">'+(p.feeFree?'₹':'🆓')+'</button> <button class="dv-b g" onclick="ADM.receipt(\''+p._id+'\')">🧾</button> '+'<button class="dv-b g" onclick="ADM.edit(\'s\',\''+p._id+'\')">✎</button> '+(isAdmin()&&!p.tcDate?'<button class="dv-b g" title="Student took TC" style="color:#b00020" onclick="ADM.tcPlaced(\''+p._id+'\')">📄 TC</button> ':'')+'<button class="dv-b g" style="color:#b00020" onclick="ADM.del(\''+p._id+'\')">✕</button></td></tr>').join('')+'</table>':'<p style="padding:10px;font-size:13px">Nothing to show.</p>'}
  async function del(id){if(!need())return;const p=placed.find(x=>x._id===id);if(!p||!confirm('Remove '+p.name+' ('+p.cls+' '+secOf(p)+' roll '+p.roll+') from the admission list?'))return;
   try{await db.collection('admStudents').doc(id).delete();placed=placed.filter(x=>x._id!==id);summary();drawPlaced();msg('Removed.')}catch(e){msg('Failed: '+(e.code||e.message),true)}}
 
@@ -3412,7 +3412,7 @@ const ADM=(function(){
   ['Previous school',[['prevSchool','School'],['prevAddr','Address'],['prevClass','Last class'],['prevBoard','Board'],['prevYear','Year'],['prevMarks','Marks / %'],['tcNo','TC no.'],['tcDate','TC date'],['sibling','Sibling in school']]],
   ['Bank (scholarship)',[['accName','Account holder'],['bank','Bank & branch'],['accNo','A/C no.'],['ifsc','IFSC']]]];
  const when=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';
- const stText={pending:'Waiting for staff verification',verified:'Verified by staff — waiting for admin',approved:'Approved — ready to admit',admitted:'Admitted',rejected:'Rejected'};
+ const stText={pending:'Waiting for staff verification',verified:'Verified by staff — waiting for admin',approved:'Approved — ready to admit',admitted:'Admitted',rejected:'Rejected',tc:'TC taken \u2014 seat vacated'};
  function link(xi){return new URL(xi==='h'?'admission-hostel.html':xi?'admission-xi.html':'admission.html',location.href.split('#')[0].split('?')[0]).href+'?y='+yr()}
  function copyLink(xi){const t=link(xi);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Link copied. Upload admission.html and admission-xi.html next to index.html first.',false,'amAMsg')).catch(()=>{const r=document.createRange();r.selectNodeContents($(xi?'amLinkXI':'amLink'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('Select-copy the link shown.',false,'amAMsg')})}
  async function loadApps(){
@@ -3431,6 +3431,8 @@ const ADM=(function(){
    else if(a.status==='approved')act+=!isAdmin()?'<small>waiting for admin to admit</small>':'<select onchange="ADM._a(\''+a._id+'\',\'_cls\',this.value)">'+CLS.map(c=>'<option'+(c===a._cls?' selected':'')+'>'+c+'</option>').join('')+'</select>'+(STREAM(a._cls)?'<select onchange="ADM._a(\''+a._id+'\',\'_sec\',this.value)">'+['A','B','C'].map(x=>'<option value="'+x+'"'+(x===a._sec?' selected':'')+'>'+x+'</option>').join('')+'</select>':'<small>Sec: auto</small>')+' <button class="dv-b" onclick="ADM.admit(\''+a._id+'\')">Admit</button>';
    else if(a.status==='admitted'&&a.admitted)act+='<b>'+esc(a.admitted.cls)+(a.admitted.sec?'-'+esc(a.admitted.sec):'')+' / Roll '+esc(a.admitted.roll)+'</b>';
    else if(a.status==='rejected')act+='<small>'+esc(a.rejectReason||'')+'</small>';
+   else if(a.status==='tc')act+='<b style="color:#b00020">TC taken '+esc(a.tcDate||'')+'</b><br><small>'+esc(a.tcReason||'')+'</small>';
+   if(isAdmin()&&(a.status==='approved'||a.status==='admitted'))act+=' <button class="dv-b g" style="color:#b00020" title="Student took TC \u2014 free the seat" onclick="ADM.tc(\''+a._id+'\')">\ud83d\udcc4 TC taken</button>';
    if(a.status!=='admitted')act+=' <button class="dv-b g" onclick="ADM.edit(\'a\',\''+a._id+'\')">✎ Edit</button>';
    if(['pending','verified','approved'].indexOf(a.status)>=0)act+=' <button class="dv-b g" style="color:#b00020" onclick="ADM.reject(\''+a._id+'\')">✕</button>';
    if(isAdmin())act+=' <button class="dv-b g" style="color:#b00020" title="Permanently delete (test data)" onclick="ADM.delApp(\''+a._id+'\')">🗑 Delete</button>';
@@ -3473,6 +3475,24 @@ const ADM=(function(){
    apps=apps.filter(x=>x._id!==id);placed=left;summary();drawPlaced();drawRegister();drawApps();drawApproved();dash();
    msg('Deleted ✔ '+a.name+(links.length?' (application + admitted record; roll / register counters reset)':''),false,'amAMsg')}
   catch(e){msg('Delete failed: '+(e.code||e.message),true,'amAMsg')}}
+ async function tcPlaced(id){
+  if(!need('amAMsg'))return;await roleP;if(!isAdmin()){msg('Only admin can record a TC.',true,'amAMsg');return}const p=placed.find(x=>x._id===id);if(!p)return;
+  const dt=prompt('Date of TC issue (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(dt===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(dt.trim())){msg('Enter the date as YYYY-MM-DD.',true,'amAMsg');return}
+  const rs=prompt('TC no. / reason (optional):','');if(rs===null)return;
+  if(!confirm(p.name+' ('+p.cls+' '+secOf(p)+' roll '+p.roll+') took TC?\nThe student is removed from the class strength / counts. The roll number is kept (never reused).'))return;
+  try{const o={tcDate:dt.trim(),tcReason:rs.trim(),tcBy:meMail()};await db.collection('admStudents').doc(id).update(o);Object.assign(p,o);
+   const a=p.appId&&A(p.appId);if(a&&a.status!=='tc')try{await upd(a._id,{status:'tc',tcDate:o.tcDate,tcReason:o.tcReason,tcBy:o.tcBy,tcFrom:a.status})}catch(x){}
+   summary();drawPlaced();drawApps();drawApproved();dash();msg('TC recorded for '+p.name+' \u2714 \u2014 counts updated.',false,'amAMsg')}
+  catch(e){msg('Failed: '+(e.code||e.message),true,'amAMsg')}}
+ async function tc(id){
+  if(!need('amAMsg'))return;await roleP;if(!isAdmin()){msg('Only admin can record a TC.',true,'amAMsg');return}const a=A(id);if(!a)return;
+  const dt=prompt('Date of TC issue (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(dt===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(dt.trim())){msg('Enter the date as YYYY-MM-DD.',true,'amAMsg');return}
+  const rs=prompt('TC no. / reason (optional):','');if(rs===null)return;
+  if(!confirm('Mark '+a.name+' as TC taken?\nThe seat becomes vacant for session '+ses(yr())+' and the student is removed from the merit / seat counts. The record is kept.'))return;
+  try{await upd(id,{status:'tc',tcDate:dt.trim(),tcReason:rs.trim(),tcBy:meMail(),tcFrom:a.status});
+   if(a.admitted){const st=placed.find(x=>x.appId===a._id);if(st)try{await db.collection('admStudents').doc(st._id).update({tcDate:dt.trim(),tcReason:rs.trim(),tcBy:meMail()});Object.assign(st,{tcDate:dt.trim(),tcReason:rs.trim()})}catch(x){}}
+   summary();drawPlaced();drawApps();drawApproved();dash();msg('TC recorded for '+a.name+' \u2014 seat vacated and counts updated \u2714',false,'amAMsg')}
+  catch(e){msg('Failed: '+(e.code||e.message),true,'amAMsg')}}
  async function admit(id){
   if(!need('amAMsg'))return;await roleP;if(!isAdmin()){msg('Only admin can finalize an admission (class, section, roll no. and register Sl. No.).',true,'amAMsg');return}const a=A(id);
   if(!(a.staffOk&&a.adminOk&&a.status==='approved')){msg('Needs BOTH staff verification and admin approval first.',true,'amAMsg');return}
@@ -3508,7 +3528,7 @@ const ADM=(function(){
  function dash(){
   const el=document.getElementById('admLiveDash');if(!el)return;const y=(typeof yr==='function')?yr():'';const st=document.getElementById('admStrip');
   if(!(db&&auth&&auth.currentUser)){if(st)st.innerHTML='<span class="sc c9"><span class="e">🔒</span>Sign in — live admissions</span>';el.innerHTML='<div class="ad-lock"><span class="ic">🔒</span>Sign in (sidebar 👤) to see live new admissions</div>';return}
-  const nw=placed.filter(p=>p.type==='new'),by={};
+  const nw=placed.filter(p=>p.type==='new'&&!p.tcDate),by={};
   nw.forEach(p=>{const b=by[p.cls]=by[p.cls]||{n:0,m:0,f:0};b.n++;/^f/i.test(p.sex||'')?b.f++:(/^m/i.test(p.sex||'')?b.m++:0)});
   let tn=0,tm=0,tf=0;CLS.forEach(c=>{if(by[c]){tn+=by[c].n;tm+=by[c].m;tf+=by[c].f}});
   const last={};nw.forEach(p=>{const k=p.regSeries||serOf(p.cls);last[k]=Math.max(last[k]||0,+p.regNo||0)});
@@ -3939,7 +3959,7 @@ h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
   w.document.write('<html><head><title>XI merit list</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Arial,sans-serif;font-size:11px;color:#000}h2{text-align:center;margin:0}h3{margin:12px 0 2px}table{width:100%;border-collapse:collapse;margin-top:4px}th,td{border:1px solid #000;padding:2px 4px;text-align:left}th{background:#eee}p{margin:2px 0}</style></head><body><h2>TALDANGRA FULMATI HIGH SCHOOL [H.S.]</h2><p style="text-align:center"><b>Class XI admission &mdash; merit / selection list on Madhyamik %, session '+ses(yr())+'</b></p>'+xiHtml(xiRes,true).replace(/class="am-t"/g,'').replace(/ style="color:#[0-9a-f]+;font-weight:700"/g,' style="font-weight:700"')+'<p style="margin-top:26px">Headmaster: ______________</p></body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300)}
- return{hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave}
+ return{tc,tcPlaced,hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave}
 })();
 </script>
 
@@ -6243,7 +6263,7 @@ const OFFF=(function(){
 const HOSTEL=(function(){
  const $=id=>document.getElementById(id);
  let C=null,apps=[],SEAT={SC:20,ST:59};
- function seatBar(){const n=(cat,f)=>apps.filter(a=>a.caste===cat&&f(a)).length,row=cat=>{const ap=n(cat,a=>a.status==='approved');return '<b>'+cat+'</b>: seats '+SEAT[cat]+' · approved '+ap+' · balance '+(SEAT[cat]-ap)+' · live applications '+n(cat,a=>a.status!=='rejected')};return '<p class="am-msg" style="font-weight:700">'+row('SC')+' &nbsp;|&nbsp; '+row('ST')+'</p>'}
+ function seatBar(){const n=(cat,f)=>apps.filter(a=>a.caste===cat&&f(a)).length,row=cat=>{const ap=n(cat,a=>a.status==='approved');return '<b>'+cat+'</b>: seats '+SEAT[cat]+' · approved '+ap+' · balance '+(SEAT[cat]-ap)+' · TC taken '+n(cat,a=>a.status==='tc')+' · live applications '+n(cat,a=>a.status!=='rejected'&&a.status!=='tc')};return '<p class="am-msg" style="font-weight:700">'+row('SC')+' &nbsp;|&nbsp; '+row('ST')+'</p>'}
  const ctx=()=>{try{return C=ADM.hostelCtx()}catch(e){return C={}}};
  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const msg=(t,bad)=>{const e=$('hsMsg');if(e){e.textContent=t;e.className='am-msg'+(bad?' bad':'')}};
@@ -6259,10 +6279,10 @@ const HOSTEL=(function(){
    try{const sn=await c.db.collection('admConfig').doc('main').get(),hc=sn.exists?(sn.data().hostel||{}):{};SEAT={SC:+hc.seatSC||20,ST:+hc.seatST||59}}catch(x){}
    draw();msg('Loaded '+apps.length+' hostel application(s) for '+yr()+'.')}
   catch(e){msg('Load failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the hostelApps rule first (see the setup note under Admission link control).':''),true)}}
- const ST={pending:['Waiting for verification','#8a5600','#fff3c4'],verified:['Verified — waiting for admin','#3a47c9','#e3e7ff'],approved:['Approved','#145828','#dff3e3'],rejected:['Rejected','#b00020','#fde0e0']};
+ const ST={pending:['Waiting for verification','#8a5600','#fff3c4'],verified:['Verified — waiting for admin','#3a47c9','#e3e7ff'],approved:['Approved','#145828','#dff3e3'],rejected:['Rejected','#b00020','#fde0e0'],tc:['TC taken \u2014 seat vacated','#555','#e8e8e8']};
  function draw(){
   const f=$('hsFilt').value,q=($('hsQ').value||'').toLowerCase().trim(),box=$('hsList');
-  const list=apps.filter(a=>(f==='all'||(f==='open'?a.status!=='rejected':a.status===f))&&(!q||[a.name,a.nameBn,a.father,a.ref,a.mobile,a.aadhaar,a.village].join(' ').toLowerCase().indexOf(q)>=0));
+  const list=apps.filter(a=>(f==='all'||(f==='open'?(a.status!=='rejected'&&a.status!=='tc'):a.status===f))&&(!q||[a.name,a.nameBn,a.father,a.ref,a.mobile,a.aadhaar,a.village].join(' ').toLowerCase().indexOf(q)>=0));
   box.style.display='block';
   if(!list.length){box.innerHTML=seatBar()+'<p class="am-msg">No hostel applications to show.</p>';return}
   box.innerHTML=seatBar()+'<div style="overflow-x:auto"><table class="am-t"><tr><th>Photo</th><th>Ref</th><th>Student</th><th>Class · Cat.</th><th>Village · km</th><th>Mobile</th><th>Last year</th><th>Status</th><th>Action</th></tr>'+
@@ -6272,12 +6292,13 @@ const HOSTEL=(function(){
     '<td class="l"><b>'+esc(a.name)+'</b><br><small>'+esc(a.nameBn)+' · S/o D/o '+esc(a.father)+'</small></td><td>'+esc(a.cls)+'<br><small>'+esc(a.caste||'-')+' · '+esc(a.gender||'-')+'</small></td>'+
     '<td class="l">'+esc(a.village)+' · '+esc(a.distKm)+' km'+(parseFloat(a.distKm)<4?' <b style="color:#b00020">(under 4 km)</b>':'')+(a.gender&&a.gender!=='Boy'?' <b style="color:#b00020">(not a boy)</b>':'')+'</td><td>'+esc(a.mobile)+'</td>'+
     '<td class="l">'+esc(a.prevSchool)+' ('+esc(a.prevClass)+')<br><small>Hostel last year: '+esc(a.stayed||'-')+'</small>'+due+'</td>'+
-    '<td><span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:'+st[2]+';color:'+st[1]+'">'+st[0]+'</span>'+(a.rejectReason?'<br><small>'+esc(a.rejectReason)+'</small>':'')+'</td>'+
+    '<td><span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:'+st[2]+';color:'+st[1]+'">'+st[0]+'</span>'+(a.rejectReason?'<br><small>'+esc(a.rejectReason)+'</small>':'')+(a.status==='tc'?'<br><small>'+esc(a.tcDate||'')+' '+esc(a.tcReason||'')+'</small>':'')+'</td>'+
     '<td style="white-space:nowrap"><button class="dv-b g" type="button" onclick="HOSTEL.print(\''+esc(a._id)+'\')">🖨 Print</button>'+
     (a.status==='pending'?' <button class="dv-b" type="button" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'verified\')">✔ Verify</button>':'')+
     (ad&&(a.status==='verified'||a.status==='pending')?' <button class="dv-b" type="button" style="background:#145828" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'approved\')">✅ Approve</button>':'')+
-    (a.status!=='approved'&&a.status!=='rejected'?' <button class="dv-b" type="button" style="background:#b00020" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'rejected\')">✖ Reject</button>':'')+
-    (ad&&a.status==='rejected'?' <button class="dv-b g" type="button" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'pending\')">↩ Reopen</button>':'')+
+    (ad&&a.status==='approved'?' <button class="dv-b g" type="button" style="color:#b00020" title="Student took TC / left hostel \u2014 free the seat" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'tc\')">\ud83d\udcc4 TC taken</button>':'')+
+    (a.status!=='approved'&&a.status!=='rejected'&&a.status!=='tc'?' <button class="dv-b" type="button" style="background:#b00020" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'rejected\')">✖ Reject</button>':'')+
+    (ad&&(a.status==='rejected'||a.status==='tc')?' <button class="dv-b g" type="button" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'pending\')">↩ Reopen</button>':'')+
     (ad?' <button class="dv-b g" type="button" onclick="HOSTEL.del(\''+esc(a._id)+'\')">🗑</button>':'')+'</td></tr>'}).join('')+'</table></div>'}
  async function setStatus(id,st){
   const c=ctx();await c.roleP;const a=apps.find(x=>x._id===id);if(!a)return;
@@ -6287,6 +6308,7 @@ const HOSTEL=(function(){
   if(st==='verified'){patch.staffOk=now;patch.staffNote='Documents checked (hostel)'}
   if(st==='approved'){patch.adminOk=now}
   if(st==='rejected'){const r=prompt('Reason for rejection (shown in the list):','');if(r===null)return;patch.rejectReason=r.trim()}
+  if(st==='tc'){if(!c.isAdmin()){msg('Only the Admin can record a TC.',true);return}const dt=prompt('Date of TC issue (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(dt===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(dt.trim())){msg('Enter the date as YYYY-MM-DD.',true);return}const r=prompt('TC no. / reason (optional):','');if(r===null)return;if(!confirm('Mark '+a.name+' as TC taken? The '+(a.caste||'')+' hostel seat becomes vacant.'))return;patch.tcDate=dt.trim();patch.tcReason=r.trim();patch.tcBy=now.by}
   if(st==='pending'){patch.rejectReason=''}
   try{await c.db.collection('hostelApps').doc(id).update(patch);Object.assign(a,patch);try{c.db.collection('admStatus').doc(a.ref).set({ref:a.ref,status:st,kind:'hostel',year:+a.year||0,name:a.name||'',cls:a.cls||'',m4:String(a.mobile||'').slice(-4),rej:st==='rejected'?String(patch.rejectReason||'').slice(0,160):'',at:Date.now()},{merge:true}).catch(()=>{})}catch(x){}draw();msg('Updated: '+a.name+' → '+st+' ✔')}
   catch(e){msg('Update failed: '+(e.code||e.message),true)}}
