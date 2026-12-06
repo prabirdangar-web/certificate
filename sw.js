@@ -1,5 +1,5 @@
 /* TFHS Smart School Portal - service worker. Bump VERSION to force an update. */
-const VERSION = 'tfhs-v7';
+const VERSION = 'tfhs-v8';
 const SHELL = ['./', './index.html', './sem4.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const WAIT_MS = 4000;   // slow network: show the saved copy after this long, still refresh it in the background
 
