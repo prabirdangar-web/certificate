@@ -2780,7 +2780,15 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
 </style>
 <div id="admView">
  <div class="dv-c u-ok" style="border-top:5px solid #145828"><h3>📥 Download — admission forms (blank · A4 · 1 page)</h3><p class="am-msg" style="margin:0 0 8px">Same fields as the online forms, for parents who cannot apply online. <b>Download</b> saves a file that opens and prints without internet; <b>Print</b> opens the print dialog (choose “Save as PDF” if needed). Submitted online applications can be viewed / printed as a filled copy from the applications list below.</p><div class="am-row"><label style="font-size:11px;font-weight:700">Admission year <select id="offYear" onchange="OFFF.lab()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></select></label><span class="am-msg" style="margin:0">Classes V–IX run <b>January – December</b> of the year; Class XI runs <b>June – May</b> (e.g. 2027-28).</span></div><div class="am-row"><div style="min-width:190px"><b>Classes V – IX</b><br><small id="offSesVX"></small></div><button class="dv-b" type="button" onclick="OFFF.download(false)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(false)">🖨 Print</button></div><div class="am-row"><div style="min-width:190px"><b>Class XI</b><br><small id="offSesXI"></small></div><button class="dv-b" type="button" style="background:#3a47c9" onclick="OFFF.download(true)">⬇ Download</button><button class="dv-b g" type="button" onclick="OFFF.print(true)">🖨 Print</button></div><p id="offMsg" class="am-msg"></p></div>
- <div class="dv-c" style="border-top:5px solid #3a47c9"><h3>🔗 Online application links</h3><p class="am-msg" style="margin:0 0 8px">Share these with parents (WhatsApp / SMS / notice). The year follows “Admission year” in the download card above.</p><div class="am-row"><div style="min-width:120px"><b>Classes V – IX</b></div><span class="am-link" id="offLinkVX"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(false)">Copy link</button><a class="dv-b g" id="offOpenVX" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Class XI</b></div><span class="am-link" id="offLinkXI"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(true)">Copy link</button><a class="dv-b g" id="offOpenXI" target="_blank" style="text-decoration:none">Open form ↗</a></div></div>
+ <div class="dv-c" style="border-top:5px solid #3a47c9"><h3>🔗 Online application links</h3><p class="am-msg" style="margin:0 0 8px">Share these with parents (WhatsApp / SMS / notice). The year follows “Admission year” in the download card above.</p><div class="am-row"><div style="min-width:120px"><b>Classes V – IX</b></div><span class="am-link" id="offLinkVX"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(false)">Copy link</button><a class="dv-b g" id="offOpenVX" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Class XI</b></div><span class="am-link" id="offLinkXI"></span><button class="dv-b" type="button" onclick="OFFF.copyLink(true)">Copy link</button><a class="dv-b g" id="offOpenXI" target="_blank" style="text-decoration:none">Open form ↗</a></div><div class="am-row"><div style="min-width:120px"><b>Hostel (ছাত্রাবাস)</b></div><span class="am-link" id="hsLink"></span><button class="dv-b" type="button" style="background:#8a3b00" onclick="HOSTEL.copyLink()">Copy link</button><a class="dv-b g" id="hsOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div></div>
+ <div class="dv-c" style="border-top:5px solid #8a3b00" id="hsCard"><h3>🏠 Hostel applications (ছাত্রাবাস) — verify → approve</h3>
+  <p class="am-msg" style="margin-top:0">Online applications from <b>admission-hostel.html</b> for the selected admission year. Staff can <b>verify</b> or reject; only the <b>Admin approves</b>. Press <b>🖨 Print</b> for a filled A4 copy in the school's paper-form layout.</p>
+  <div class="am-row" style="margin-top:0"><label style="font-size:11px;font-weight:700">Show <select id="hsFilt" onchange="HOSTEL.draw()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select></label>
+   <label style="font-size:11px;font-weight:700">Search <input id="hsQ" type="search" oninput="HOSTEL.draw()" placeholder="name / ref / mobile / Aadhaar" style="padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc;min-width:190px"></label>
+   <button class="dv-b g" type="button" onclick="HOSTEL.load()">⟳ Load applications</button><button class="dv-b g" type="button" onclick="HOSTEL.csv()">⬇ CSV</button></div>
+  <p id="hsMsg" class="am-msg"></p>
+  <div id="hsList" class="am-box" style="display:none"></div>
+ </div>
  <div class="dv-c" style="border-top:5px solid #9b5de5"><h3>✏️ Student profile — find, edit &amp; save <small style="color:#b00020">(admin only)</small></h3>
   <div class="am-grid">
    <label>Which students <select id="pfSrc" onchange="ADM.profDraw()"><option value="cur">Current year — Data &amp; Year database</option><option value="new">New session — placed / admitted</option></select></label>
@@ -2860,7 +2868,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
     <button class="dv-b g" type="button" onclick="ADM.loadApps()">⟳ Refresh</button></div>
    <div id="amApproved" class="am-box"></div></div>
   <div class="dv-c" id="amCtl" style="border-top:4px solid #b00020"><h3>&#128274; Admission link control &mdash; ACTIVE / INACTIVE (Admin only)</h3>
-  <p class="am-msg" style="margin-top:0">Both public forms stay <b>CLOSED</b> until you set them <b>ACTIVE</b> here. Switch a link INACTIVE any time to stop fake or unwanted submissions &mdash; the Firestore rule also refuses new applications while it is inactive. Session = the year chosen in <b>Admission year</b> above (<b id="ctlSes"></b>).</p>
+  <p class="am-msg" style="margin-top:0">All public forms (V–IX, XI, Hostel) stay <b>CLOSED</b> until you set them <b>ACTIVE</b> here. Switch a link INACTIVE any time to stop fake or unwanted submissions &mdash; the Firestore rule also refuses new applications while it is inactive. Session = the year chosen in <b>Admission year</b> above (<b id="ctlSes"></b>).</p>
   <div class="am-row" style="margin-top:0"><button class="dv-b g" type="button" onclick="ADM.ctlLoad()">&#10227; Load status</button><span id="amCtlMsg" class="am-msg" style="margin:0"></span></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:8px">
   <div style="border:1px solid #c9d6cc;border-radius:12px;padding:10px 12px">
@@ -2882,6 +2890,15 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
    <label style="font-size:11px;font-weight:700">Close at (optional) <input type="datetime-local" id="ctlXTo" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700;flex:1;min-width:220px">Notice shown to visitors (optional, Bengali / English) <input id="ctlXNote" maxlength="160" style="width:100%;padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
    <button class="dv-b" type="button" onclick="ADM.ctlSave('xi')">&#128190; Save &amp; apply</button>
+  </div>
+  <div style="border:1px solid #c9d6cc;border-radius:12px;padding:10px 12px">
+   <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>Form 3 &middot; Hostel (ছাত্রাবাস)</b><span id="ctlHPill" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#eee">—</span></div>
+   <p class="am-msg" style="margin:4px 0 6px">Link: admission-hostel.html. Applications are saved in <b>hostelApps</b>.</p>
+   <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700">Link status <select id="ctlHOn" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="0">INACTIVE — closed</option><option value="1">ACTIVE — accepting applications</option></select></label></div>
+   <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700">Open from (optional) <input type="datetime-local" id="ctlHFrom" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label>
+   <label style="font-size:11px;font-weight:700">Close at (optional) <input type="datetime-local" id="ctlHTo" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
+   <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700;flex:1;min-width:220px">Notice shown to visitors (optional, Bengali / English) <input id="ctlHNote" maxlength="160" style="width:100%;padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
+   <button class="dv-b" type="button" onclick="ADM.ctlSave('hostel')">&#128190; Save &amp; apply</button>
   </div>
   </div>
   <details class="am-d"><summary><b>One-time Firebase setup &mdash; rules for this switch (publish once)</b></summary><pre>// ===== EASIEST: paste the complete ready file "firestore.rules" (only 3 additive changes vs yours) =====
@@ -2906,6 +2923,36 @@ match /admConfig/{id} {
   allow read: if true;
   allow write: if isAdmin();
 }
+// ===== HOSTEL form (admission-hostel.html) — 3 more additive changes =====
+// 4) add these two helper functions next to admOkFor / admIsOpen
+function hostelOkFor(d, c) {
+  let k = c.get('hostel', {});
+  return k.get('open', false) == true
+    &amp;&amp; k.get('year', 0) == d.year
+    &amp;&amp; (k.get('from', 0) == 0 || request.time.toMillis() &gt;= k.get('from', 0))
+    &amp;&amp; (k.get('to', 0) == 0 || request.time.toMillis() &lt;= k.get('to', 0));
+}
+function hostelIsOpen(d) {
+  return exists(/databases/$(database)/documents/admConfig/main)
+    &amp;&amp; hostelOkFor(d, get(/databases/$(database)/documents/admConfig/main).data);
+}
+// 5) add this block next to the admApps block
+match /hostelApps/{id} {
+  allow create: if request.resource.data.status == 'pending'
+    &amp;&amp; request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &lt; 120
+    &amp;&amp; request.resource.data.keys().size() &lt; 60
+    &amp;&amp; request.resource.data.get('photo', '').size() &lt; 150000
+    &amp;&amp; !('staffOk' in request.resource.data) &amp;&amp; !('adminOk' in request.resource.data)
+    &amp;&amp; (isAdmin() || isMarksStaff() || hostelIsOpen(request.resource.data));
+  allow read: if isAdmin() || isMarksStaff();
+  allow update: if isAdmin()
+    || (isMarksStaff()
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['staffOk', 'staffNote', 'status', 'rejectReason'])
+        &amp;&amp; request.resource.data.status != 'approved');
+  allow delete: if isAdmin();
+}
+// 6) publish. (admConfig already allows public read + admin write, so the hostel ON/OFF switch needs nothing else.)
 </pre></details>
   </div>
   <div class="dv-c u-ok"><h3>3 · Online admission applications (Classes V – XI) — verify → approve → admit</h3>
@@ -3112,11 +3159,11 @@ const ADM=(function(){
  function need(id){if(!db){msg('Firebase is not available (check internet).',true,id);return false}
   if(!(auth&&auth.currentUser)){msg('Sign in first (sidebar → Sign in).',true,id);return false}return true}
 
- /* ---------- Admission link control: admConfig/main {gen:{open,year,classes,from,to,note}, xi:{open,year,from,to,note}} ---------- */
- const CTLP={gen:'ctlG',xi:'ctlX'},CTLCL=['V','VI','VII','VIII','IX','X'];let ctlData={};
+ /* ---------- Admission link control: admConfig/main {gen:{open,year,classes,from,to,note}, xi:{open,year,from,to,note}, hostel:{open,year,from,to,note}} ---------- */
+ const CTLP={gen:'ctlG',xi:'ctlX',hostel:'ctlH'},CTLCL=['V','VI','VII','VIII','IX','X'];let ctlData={};
  const ms2dt=m=>{if(!m)return '';const d=new Date(m),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())};
  function ctlPaint(){$('ctlSes').textContent=ses(yr());
-  ['gen','xi'].forEach(k=>{const c=ctlData[k]||{},p=CTLP[k],n=Date.now();
+  ['gen','xi','hostel'].forEach(k=>{const c=ctlData[k]||{},p=CTLP[k],n=Date.now();
    $(p+'On').value=c.open===true?'1':'0';$(p+'From').value=ms2dt(c.from);$(p+'To').value=ms2dt(c.to);$(p+'Note').value=c.note||'';
    if(k==='gen'){const cl=c.classes||['V','VI','VII','VIII','IX'];CTLCL.forEach(x=>{$('ctlGc_'+x).checked=cl.indexOf(x)>=0})}
    let t='INACTIVE',bg='#fde0e0',fg='#b00020';
@@ -3138,10 +3185,10 @@ const ADM=(function(){
   if(from&&to&&to<=from){msg('Close time must be after the open time.',true,'amCtlMsg');return}
   const o={open:on,year:yr(),from:from,to:to,note:$(p+'Note').value.trim()};
   if(k==='gen'){o.classes=CTLCL.filter(x=>$('ctlGc_'+x).checked);if(on&&!o.classes.length){msg('Tick at least one class to accept.',true,'amCtlMsg');return}}
-  if(on&&!confirm('Make the '+(k==='xi'?'Class XI':'Classes '+(o.classes||[]).join(', '))+' form ACTIVE for session '+ses(yr())+'?\nAnyone with the link can then submit an application.'))return;
+  if(on&&!confirm('Make the '+(k==='xi'?'Class XI':k==='hostel'?'HOSTEL':'Classes '+(o.classes||[]).join(', '))+' form ACTIVE for session '+ses(yr())+'?\nAnyone with the link can then submit an application.'))return;
   try{await db.collection('admConfig').doc('main').set({[k]:o,updated:{by:meMail(),at:Date.now()}},{merge:true});
    ctlData=Object.assign({},ctlData,{[k]:o});ctlPaint();
-   msg((k==='xi'?'Class XI':'Classes V–IX')+' form is now '+(on?'ACTIVE':'INACTIVE')+' ✔',false,'amCtlMsg')}
+   msg((k==='xi'?'Class XI':k==='hostel'?'Hostel':'Classes V–IX')+' form is now '+(on?'ACTIVE':'INACTIVE')+' ✔',false,'amCtlMsg')}
   catch(e){msg('Save failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the admConfig rule first (see setup below).':''),true,'amCtlMsg')}}
  const docId=(y,c,s,r)=>y+'_'+c+'_'+(s||'-')+'_'+r;
  const cntId=(y,c,s)=>y+'_'+c+'_'+(s||'-');
@@ -3852,7 +3899,7 @@ h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
   w.document.write('<html><head><title>XI merit list</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Arial,sans-serif;font-size:11px;color:#000}h2{text-align:center;margin:0}h3{margin:12px 0 2px}table{width:100%;border-collapse:collapse;margin-top:4px}th,td{border:1px solid #000;padding:2px 4px;text-align:left}th{background:#eee}p{margin:2px 0}</style></head><body><h2>TALDANGRA FULMATI HIGH SCHOOL [H.S.]</h2><p style="text-align:center"><b>Class XI admission &mdash; merit / selection list on Madhyamik %, session '+ses(yr())+'</b></p>'+xiHtml(xiRes,true).replace(/class="am-t"/g,'').replace(/ style="color:#[0-9a-f]+;font-weight:700"/g,' style="font-weight:700"')+'<p style="margin-top:26px">Headmaster: ______________</p></body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300)}
- return{xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave}
+ return{hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave}
 })();
 </script>
 
@@ -6124,6 +6171,94 @@ const OFFF=(function(){
  return{build,fill,print,download,openPrint,initYear,lab,copyLink,link};
 })();
 
+</script>
+
+<script>
+/* ===== HOSTEL (ছাত্রাবাস) applications — admission-hostel.html → Firestore hostelApps ===== */
+const HOSTEL=(function(){
+ const $=id=>document.getElementById(id);
+ let C=null,apps=[];
+ const ctx=()=>{try{return C=ADM.hostelCtx()}catch(e){return C={}}};
+ const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const msg=(t,bad)=>{const e=$('hsMsg');if(e){e.textContent=t;e.className='am-msg'+(bad?' bad':'')}};
+ const yr=()=>{const e=$('amYear');return +(e&&e.value)||new Date().getFullYear()+1};
+ function link(){return new URL('admission-hostel.html',location.href.split('#')[0].split('?')[0]).href+'?y='+yr()}
+ function lab(){const a=$('hsLink');if(a)a.textContent=link();const o=$('hsOpen');if(o)o.href=link()}
+ function copyLink(){const t=link();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Hostel link copied. (admission-hostel.html must sit next to index.html.)')).catch(()=>{const r=document.createRange();r.selectNodeContents($('hsLink'));const g=getSelection();g.removeAllRanges();g.addRange(r);msg('Select-copy the link shown.')})}
+ async function load(){
+  const c=ctx();if(!c.db||!(c.auth&&c.auth.currentUser)){msg('Sign in first (sidebar → Sign in).',true);return}
+  await c.roleP;
+  try{const q=await c.db.collection('hostelApps').where('year','==',yr()).get();
+   apps=q.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0));
+   draw();msg('Loaded '+apps.length+' hostel application(s) for '+yr()+'.')}
+  catch(e){msg('Load failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the hostelApps rule first (see the setup note under Admission link control).':''),true)}}
+ const ST={pending:['Waiting for verification','#8a5600','#fff3c4'],verified:['Verified — waiting for admin','#3a47c9','#e3e7ff'],approved:['Approved','#145828','#dff3e3'],rejected:['Rejected','#b00020','#fde0e0']};
+ function draw(){
+  const f=$('hsFilt').value,q=($('hsQ').value||'').toLowerCase().trim(),box=$('hsList');
+  const list=apps.filter(a=>(f==='all'||(f==='open'?a.status!=='rejected':a.status===f))&&(!q||[a.name,a.nameBn,a.father,a.ref,a.mobile,a.aadhaar,a.village].join(' ').toLowerCase().indexOf(q)>=0));
+  box.style.display='block';
+  if(!list.length){box.innerHTML='<p class="am-msg">No hostel applications to show.</p>';return}
+  box.innerHTML='<div style="overflow-x:auto"><table class="am-t"><tr><th>Photo</th><th>Ref</th><th>Student</th><th>Class</th><th>Village · km</th><th>Mobile</th><th>Last year</th><th>Status</th><th>Action</th></tr>'+
+   list.map(a=>{const st=ST[a.status]||[a.status,'#555','#eee'],ad=C&&C.isAdmin&&C.isAdmin();
+    const due=a.stayed==='Yes'&&a.feesPaid==='No'?'<br><b style="color:#b00020">Fees due: </b><small>'+esc(a.dueDetails)+'</small>':'';
+    return '<tr><td>'+(a.photo?'<img src="'+esc(a.photo)+'" style="width:42px;height:52px;object-fit:cover;border-radius:5px">':'')+'</td><td><small>'+esc(a.ref)+'</small></td>'+
+    '<td class="l"><b>'+esc(a.name)+'</b><br><small>'+esc(a.nameBn)+' · S/o D/o '+esc(a.father)+'</small></td><td>'+esc(a.cls)+'</td>'+
+    '<td class="l">'+esc(a.village)+' · '+esc(a.distKm)+' km</td><td>'+esc(a.mobile)+'</td>'+
+    '<td class="l">'+esc(a.prevSchool)+' ('+esc(a.prevClass)+')<br><small>Hostel last year: '+esc(a.stayed||'-')+'</small>'+due+'</td>'+
+    '<td><span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:'+st[2]+';color:'+st[1]+'">'+st[0]+'</span>'+(a.rejectReason?'<br><small>'+esc(a.rejectReason)+'</small>':'')+'</td>'+
+    '<td style="white-space:nowrap"><button class="dv-b g" type="button" onclick="HOSTEL.print(\''+esc(a._id)+'\')">🖨 Print</button>'+
+    (a.status==='pending'?' <button class="dv-b" type="button" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'verified\')">✔ Verify</button>':'')+
+    (ad&&(a.status==='verified'||a.status==='pending')?' <button class="dv-b" type="button" style="background:#145828" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'approved\')">✅ Approve</button>':'')+
+    (a.status!=='approved'&&a.status!=='rejected'?' <button class="dv-b" type="button" style="background:#b00020" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'rejected\')">✖ Reject</button>':'')+
+    (ad&&a.status==='rejected'?' <button class="dv-b g" type="button" onclick="HOSTEL.setStatus(\''+esc(a._id)+'\',\'pending\')">↩ Reopen</button>':'')+
+    (ad?' <button class="dv-b g" type="button" onclick="HOSTEL.del(\''+esc(a._id)+'\')">🗑</button>':'')+'</td></tr>'}).join('')+'</table></div>'}
+ async function setStatus(id,st){
+  const c=ctx();await c.roleP;const a=apps.find(x=>x._id===id);if(!a)return;
+  if(st==='approved'&&!c.isAdmin()){msg('Only the Admin can approve.',true);return}
+  const patch={status:st},now={by:c.meMail(),at:Date.now()};
+  if(st==='verified'){patch.staffOk=now;patch.staffNote='Documents checked (hostel)'}
+  if(st==='approved'){patch.adminOk=now}
+  if(st==='rejected'){const r=prompt('Reason for rejection (shown in the list):','');if(r===null)return;patch.rejectReason=r.trim()}
+  if(st==='pending'){patch.rejectReason=''}
+  try{await c.db.collection('hostelApps').doc(id).update(patch);Object.assign(a,patch);draw();msg('Updated: '+a.name+' → '+st+' ✔')}
+  catch(e){msg('Update failed: '+(e.code||e.message),true)}}
+ async function del(id){
+  const c=ctx();await c.roleP;if(!c.isAdmin())return;const a=apps.find(x=>x._id===id);
+  if(!a||!confirm('Delete the hostel application of '+a.name+' ('+a.ref+') permanently?'))return;
+  try{await c.db.collection('hostelApps').doc(id).delete();apps=apps.filter(x=>x._id!==id);draw();msg('Deleted.')}catch(e){msg('Delete failed: '+(e.code||e.message),true)}}
+ function csv(){
+  if(!apps.length){msg('Load applications first.',true);return}
+  const cols=['ref','status','name','nameBn','father','fatherBn','mother','motherBn','fatherOcc','motherOcc','dob','aadhaar','caste','mobile','village','po','block','dist','pin','distKm','cls','prevSchool','prevClass','stayed','feesPaid','dueDetails','prevAdmDate','prevReceipt','prevHsClass','prevSec','prevRoll','accNo','ifsc'];
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const t='\ufeff'+cols.join(',')+'\n'+apps.map(a=>cols.map(k=>q(['aadhaar','accNo','mobile'].indexOf(k)>=0?'\t'+(a[k]||''):a[k])).join(',')).join('\n');
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));l.download='TFHS_Hostel_Applications_'+yr()+'.csv';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},500)}
+ const DECL='আমি প্রতিজ্ঞা পূর্বক বলিতেছি যে আমার সম্বন্ধে সম্পূর্ণ দেওয়া তথ্য সঠিক এবং নির্ভুল | কোন তথ্য মিথ্যা প্রমাণিত হইলে এই আবেদন পত্র বাতিল হইয়া যাইবে | আমি ছাত্রাবাসে ভর্তির সুযোগ পেলে ছাত্রাবাসে নিয়মিতভাবে থাকবো ও ছাত্রাবাসের নিয়মাবলী মেনে চলতে বাধ্য থাকব। এবং সরকার প্রদত্ত হোস্টেল চার্জ আমার ব্যাংক অ্যাকাউন্টে জমা মাত্রই বিদ্যালয়ের কর্তৃপক্ষের হাতে জমা দিতে বাধ্য থাকব। এবং বিদ্যালয়ের পঠন-পাঠনে নিয়মিতভাবে অংশগ্রহণ করব |';
+ const DOCS=['পূরণ করা নির্ধারিত ফরম','শুধুমাত্র স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি।','ব্যাঙ্ক পাস বইয়ের ১ম পৃষ্ঠার জেরক্স','আধার কার্ডের জেরক্স','কাস্ট সার্টিফিকেট','ভর্তির রশিদের জেরক্স','মার্কশিট জেরক্স','মোবাইল নম্বর ( হোয়াটসঅ্যাপ )','বিপিএল ডকুমেন্টস / রেশন কার্ড জেরক্স','বিডিও বা পঞ্চায়েত সমিতির কাছ থেকে পারিবারিক আয়ের শংসাপত্র'];
+ function printApp(id){
+  const a=apps.find(x=>x._id===id);if(!a)return;const y=+a.year||yr(),pv=y-1;
+  const L=(k,v)=>'<tr><td class="k">'+k+'</td><td>'+(v==null||v===''?'&nbsp;':esc(v))+'</td></tr>';
+  const stay=a.stayed==='Yes'?'হ্যাঁ':(a.stayed==='No'?'না':'');
+  const paid=a.stayed!=='Yes'?'':(a.feesPaid==='Yes'?'হ্যাঁ':'না');
+  const dob=a.dob?a.dob.split('-').reverse().join(' / '):'';
+  const html='<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>Hostel application '+esc(a.ref)+'</title><style>@page{size:A4;margin:10mm}body{font-family:"Noto Sans Bengali","Nirmala UI","Vrinda",Arial,sans-serif;font-size:12px;color:#000;margin:0}h2,h3{text-align:center;margin:2px 0}h3{font-size:13px}.top{display:flex;justify-content:space-between;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:6px}td{border:1px solid #444;padding:3px 6px;vertical-align:top}td.k{width:46%;background:#f3f3f3;font-weight:600}.ph{float:right;width:84px;height:106px;border:1px solid #000;margin:0 0 4px 8px;object-fit:cover}.dc{margin-top:8px;line-height:1.65;text-align:justify}.sg{display:flex;justify-content:space-between;margin-top:34px}.of{border:1px solid #000;padding:6px 10px;margin-top:14px;line-height:1.9}.dl{margin:8px 0 0;padding-left:18px;columns:2;font-size:11px}.cut{border-top:1px dashed #000;margin-top:12px;padding-top:4px;font-size:11px}</style></head><body>'+
+  '<div class="top"><span>ক্রমিক নং: '+esc(a.ref)+'</span><span>9434654678(HM)/8918372091(Ramprasad)</span></div>'+
+  '<h2>তালডাংরা ফুলমতি উচ্চ বিদ্যালয় [উঃ মাঃ]</h2><h3>পোস্ট অফিস : তালডাংরা &nbsp; জেলা : বাঁকুড়া &nbsp; পিন : 722152</h3>'+
+  '<h3 style="text-decoration:underline">~ '+y+' শিক্ষাবর্ষে ছাত্রাবাসে ভর্তির আবেদন পত্র ~</h3>'+
+  (a.photo?'<img class="ph" src="'+esc(a.photo)+'">':'')+
+  '<table>'+L('ছাত্রের নাম (বাংলা)',a.nameBn)+L('ছাত্রের নাম (ইংরেজি)',a.name)+L('পিতার নাম (বাংলা)',a.fatherBn)+L('পিতার নাম (ইংরেজি)',a.father)+L('মায়ের নাম (বাংলা)',a.motherBn)+L('মায়ের নাম (ইংরেজি)',a.mother)+L('পিতার পেশা',a.fatherOcc)+L('মায়ের পেশা',a.motherOcc)+L('অভিভাবকের মোবাইল নম্বর',a.mobile)+
+  L('গ্রামের নাম',a.village)+L('পোস্ট অফিস',a.po)+L('ব্লক',a.block)+L('জেলা',a.dist)+L('পিন নং',a.pin)+L('আধার নম্বর',a.aadhaar)+L('জন্ম তারিখ',dob)+L('শ্রেণি ('+y+')',a.cls)+L('ব্যাঙ্ক অ্যাকাউন্ট নম্বর',a.accNo)+L('IFSC কোড',a.ifsc)+
+  L('বিগত বছরে পঠিত বিদ্যালয়ের নাম',a.prevSchool)+L('বিগত বছরে পঠিত শ্রেণী',a.prevClass)+L('আগের বছর ['+pv+'] বিদ্যালয়ের ছাত্রাবাসে থাকত কিনা',stay)+
+  L(pv+' সালের ছাত্রাবাসের সমস্ত ফি বিদ্যালয়ে জমা দেওয়া হয়েছে কিনা',paid)+L('জমা দেওয়া না হয়ে থাকলে বিবরণ ও কারণ',a.dueDetails)+
+  L(pv+' শিক্ষাবর্ষে ভর্তির তারিখ / রসিদ নং',(a.prevAdmDate?a.prevAdmDate.split('-').reverse().join('/'):'')+(a.prevReceipt?' / '+a.prevReceipt:''))+
+  L(pv+' শিক্ষাবর্ষে ক্লাস / বিভাগ / রোল',[a.prevHsClass,a.prevSec,a.prevRoll].filter(Boolean).join(' / '))+L('স্কুল থেকে বাড়ির দূরত্ব',a.distKm+' কিমি')+'</table>'+
+  '<div class="dc">'+esc(DECL)+'</div>'+
+  '<div class="sg"><span>…………………………………………<br>অভিভাবক / অভিভাবিকার স্বাক্ষর</span><span>………………………………<br>ছাত্রের স্বাক্ষর'+(a.sign?'<br><img src="'+esc(a.sign)+'" style="height:30px">':'')+'</span></div>'+
+  '<div class="of"><b>অফিস ব্যবহারের জন্য</b><br>ক্রমিক নং: '+esc(a.ref)+' &nbsp;&nbsp; ছাত্রের নাম: '+esc(a.name)+'<br>ভর্তির / মিটিং এর তারিখ ও সময় : ……………………………………………… <span style="float:right">প্রধান শিক্ষকের স্বাক্ষর ……………………………</span></div>'+
+  '<div class="cut"><b>ভর্তির সময় প্রয়োজনীয় কাগজপত্র</b><ul class="dl">'+DOCS.map(d=>'<li>'+d+'</li>').join('')+'</ul></div></body></html>';
+  const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}w.document.write(html);w.document.close();w.focus();setTimeout(()=>w.print(),500)}
+ setTimeout(lab,0);document.addEventListener('change',e=>{if(e.target&&e.target.id==='amYear')lab()});
+ return{link,copyLink,load,draw,setStatus,del,csv,print:printApp,lab};
+})();
 </script>
 
 <script>

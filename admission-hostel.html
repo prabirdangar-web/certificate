@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hostel Admission Application — TFHS</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#145828;--g2:#0b3319;--y:#FFC61A;--ink:#1d2b22;--mut:#5a6b60;--line:#c9d6cc;--bg:#eef3ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:'Segoe UI','Noto Sans Bengali','Nirmala UI',system-ui,Arial,sans-serif;color:var(--ink);line-height:1.4}
+.wrap{max-width:820px;margin:0 auto;padding:14px 16px 60px}
+.hero{background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:14px;overflow:hidden}
+.hero h1{margin:0 0 2px;font-size:21px}.hero p{margin:0;opacity:.9;font-size:13.5px}
+.hero .ses{display:inline-block;margin-top:10px;background:var(--y);color:var(--g2);font-weight:800;border-radius:999px;padding:3px 12px;font-size:12.5px}
+.card{background:#fff;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.08);padding:16px 18px;margin-bottom:14px;border-top:4px solid var(--g)}
+.card h2{margin:0 0 12px;font-size:15.5px;color:var(--g);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card h2 b{background:var(--g);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+label{display:flex;flex-direction:column;font-size:12px;font-weight:700;gap:4px;margin-bottom:11px;color:#2c3d33}
+label small{font-weight:500;color:var(--mut)}
+input,select,textarea{padding:10px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(20,88,40,.25);border-color:var(--g)}
+.key{background:#FFF3C4;border:2px solid #b78600;font-weight:700}
+.req::after{content:" *";color:#b00020}
+.chk{flex-direction:row;align-items:flex-start;gap:9px;font-weight:600;font-size:13.5px}
+.chk input{width:20px;height:20px;margin-top:1px;flex:none}
+.note{font-size:12px;color:var(--mut);margin:-4px 0 10px}
+.hide{display:none!important}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.bn{display:block;font-weight:700;color:#8a3b00;font-size:11.5px;font-family:'Noto Sans Bengali','Vrinda','Nirmala UI','Segoe UI',Arial,sans-serif;line-height:1.35}
+.bnh{font-weight:700;color:#5a6b60;font-size:12px;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.photo img{width:92px;height:116px;object-fit:cover;border:2px dashed var(--line);border-radius:8px;background:#f4f7f4}
+.photo img.sig{width:200px;height:80px;object-fit:contain;background:#fff}
+.sigbox{border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:14px 0 6px;background:#fafcfa}
+.sigbox h3{margin:0 0 4px;font-size:14px;color:var(--g)}
+.sigrule{font-size:12.5px;margin:6px 0 10px;padding-left:18px;color:#34473b}.sigrule li{margin:2px 0}
+#addrMsg{min-height:16px;font-weight:600;font-size:12.5px}
+button.submit{width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+button.submit:disabled{opacity:.6}
+button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;color:var(--g);font-weight:700;cursor:pointer}
+.err{color:#b00020;font-weight:700;font-size:13.5px;margin:10px 0 0;white-space:pre-line}
+.docs{font-size:13px;margin:0;padding-left:18px;color:#34473b}.docs li{margin:3px 0}
+.docs li i{display:block;font-style:normal;color:#8a3b00;font-weight:600;font-size:12px;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.decl{background:#fafcfa;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13.5px;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif;line-height:1.7;margin-bottom:10px}
+.ack{text-align:center}.ack .ref{display:inline-block;margin:10px 0;background:var(--y);color:var(--g2);font-size:22px;font-weight:900;letter-spacing:1px;padding:8px 18px;border-radius:12px;border:2px solid #b78600}
+.ack table{margin:12px auto;border-collapse:collapse;text-align:left;font-size:13.5px}.ack td{padding:3px 10px;border-bottom:1px solid #e6eee8}
+.bad{outline:3px solid #b00020!important;border-color:#b00020!important}
+.fh{font-size:11px;font-weight:600;min-height:13px;color:#778}.fh.ok{color:#2b8a3e}.fh.no{color:#c92a2a}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;justify-content:center;overflow:auto;padding:14px}
+.mdl .box{background:#fff;border-radius:16px;max-width:720px;width:100%;margin:auto;box-shadow:0 12px 44px rgba(0,0,0,.45);overflow:hidden}
+.mdl .hd{background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;padding:14px 18px}
+.mdl .hd h2{margin:0;font-size:18px}.mdl .hd p{margin:3px 0 0;font-size:12.5px;opacity:.92}
+.mdl .bd{padding:12px 18px;font-size:14px;max-height:62vh;overflow:auto;font-family:'Noto Sans Bengali','Nirmala UI','Segoe UI',Arial,sans-serif}
+.mdl ol{padding-left:20px;margin:4px 0}.mdl li{margin:7px 0;line-height:1.5}.mdl li i{display:block;color:#5a6b60;font-style:normal;font-size:12px;font-family:'Segoe UI',Arial,sans-serif}
+.mdl .warn{background:#fff3c4;border:1px solid #b78600;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px}
+.mdl .ft{padding:12px 18px;border-top:1px solid var(--line);background:#fafcfa}
+.mdl .ft label{flex-direction:row;align-items:flex-start;gap:9px;font-size:13px;font-weight:700;margin-bottom:10px}
+.mdl .ft input{width:20px;height:20px;flex:none}
+.gate{text-align:center;padding:26px 18px}.gate h2{justify-content:center;font-size:19px;color:#b00020}.gate.chk h2{color:var(--g)}
+.gate p{margin:6px 0;font-size:14px}.gate .bnb{font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif;font-weight:700;color:#8a3b00;font-size:15px}
+.gd{margin:16px 0 4px;text-align:left;border:2px solid var(--g);border-radius:12px;overflow:hidden}
+.gd h3{margin:0;background:var(--g);color:#fff;padding:9px 14px;font-size:14.5px}
+.gd h3 small{display:block;font-weight:500;opacity:.9;font-size:12px;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.gd ol{margin:0;padding:12px 16px 6px 34px;font-size:13.5px}.gd ol li{margin:0 0 9px}
+.gd ol li i{display:block;font-style:normal;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif;font-size:12.5px;color:#8a3b00;font-weight:600}
+.gd .mine{background:#FFF3C4;border-top:1px dashed #b78600;padding:7px 14px;font-size:13px}
+.sigrow{display:none;justify-content:space-between;margin-top:46px;font-size:13px;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+.office{display:none;border:1px solid #000;padding:8px 12px;margin-top:22px;font-size:13px;font-family:'Noto Sans Bengali','Nirmala UI',Arial,sans-serif}
+@media print{body{background:#fff}.no-print{display:none!important}.card{box-shadow:none;border:1px solid #999}.hero{background:#fff;color:#000;border:1px solid #000}.hero .ses{border:1px solid #000;background:#fff}.gd{border:1px solid #000;break-inside:avoid}.gd h3{background:#fff;color:#000;border-bottom:1px solid #000}.gd .mine{background:#fff}.sigrow,.office{display:block}.sigrow{display:flex}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="hero">
+  <h1>তালডাংরা ফুলমতি উচ্চ বিদ্যালয় [উঃ মাঃ]</h1>
+  <p>Taldangra Fulmati High School [H.S.] · P.O. Taldangra, Dist. Bankura, PIN 722152 · Ph: 03243-265114</p>
+  <button type="button" class="sec no-print" id="insBtn" style="float:right;padding:6px 12px;font-size:12.5px">ℹ নির্দেশাবলী / Instructions</button><span class="ses" id="ses">ছাত্রাবাসে ভর্তির আবেদন / Hostel admission application</span>
+ </div>
+ <div id="gate" class="hide"></div>
+ <div id="ins" class="mdl hide"></div>
+ <form id="f" class="hide" autocomplete="off" novalidate>
+
+ <div class="card"><h2><b>1</b> ছাত্রের তথ্য <span class="bnh">Student details — fields marked * are compulsory</span></h2>
+  <div class="grid">
+   <label class="full">Student's name in English <small>(as in birth certificate / Aadhaar)</small><span class="bn">ছাত্রের নাম ইংরেজিতে</span><input id="name" class="key req" maxlength="80"></label>
+   <label class="full">Student's name in Bengali<span class="bn">ছাত্রের নাম বাংলায়</span><input id="nameBn" class="req" maxlength="80"></label>
+   <label class="full">Father's name in English<span class="bn">পিতার নাম ইংরেজিতে</span><input id="father" class="req" maxlength="80"></label>
+   <label class="full">Father's name in Bengali<span class="bn">পিতার নাম বাংলায়</span><input id="fatherBn" class="req" maxlength="80"></label>
+   <label class="full">Mother's name in English<span class="bn">মায়ের নাম ইংরেজিতে</span><input id="mother" class="req" maxlength="80"></label>
+   <label class="full">Mother's name in Bengali<span class="bn">মায়ের নাম বাংলায়</span><input id="motherBn" class="req" maxlength="80"></label>
+   <label>Father's occupation<span class="bn">পিতার পেশা</span><select id="fatherOcc" class="req"></select></label>
+   <label class="hide" id="wFOccO">Father's occupation — specify<input id="fatherOccO" maxlength="60"></label>
+   <label>Mother's occupation<span class="bn">মায়ের পেশা</span><select id="motherOcc" class="req"></select></label>
+   <label class="hide" id="wMOccO">Mother's occupation — specify<input id="motherOccO" maxlength="60"></label>
+   <label>Date of birth<span class="bn">জন্ম তারিখ</span><input id="dob" type="date" class="req"></label>
+   <label>Student's Aadhaar no. <small>(12 digits)</small><span class="bn">ছাত্রের আধার নম্বর</span><input id="aadhaar" class="key req" maxlength="12" inputmode="numeric" placeholder="12 digits"></label>
+   <label>Caste / category<span class="bn">জাতি / শ্রেণি</span><select id="caste"><option value="">— select / বাছুন —</option><option>GENERAL</option><option>OBC-A</option><option>OBC-B</option><option>SC</option><option>ST</option></select></label>
+   <label>Guardian's mobile (WhatsApp preferred) <small>(10 digits)</small><span class="bn">অভিভাবকের মোবাইল নম্বর (হোয়াটসঅ্যাপ)</span><input id="mobile" class="key req" maxlength="10" inputmode="numeric" placeholder="10 digits"></label>
+  </div>
+ </div>
+
+ <div class="card"><h2><b>2</b> ঠিকানা <span class="bnh">Address — type PIN code or village name</span></h2>
+  <div class="grid">
+   <label>PIN code<span class="bn">পিন নং</span><input id="pin" class="req" maxlength="6" inputmode="numeric"></label>
+   <label>Village / Town<span class="bn">গ্রামের নাম</span><input id="village" class="key req" maxlength="60" list="vl"></label><datalist id="vl"></datalist>
+   <label>Post Office<span class="bn">পোস্ট অফিস</span><input id="po" class="req" maxlength="60" list="pol"></label><datalist id="pol"></datalist>
+   <label>Block<span class="bn">ব্লক</span><input id="block" class="req" maxlength="60"></label>
+   <label>District<span class="bn">জেলা</span><input id="dist" class="req" maxlength="40"></label>
+   <label>State<span class="bn">রাজ্য</span><input id="state" maxlength="40" value="West Bengal"></label>
+   <label>Police Station<span class="bn">থানা</span><input id="ps" maxlength="60"></label>
+   <label>Distance from home to school (km)<span class="bn">স্কুল থেকে বাড়ির দূরত্ব (কিমি)</span><input id="distKm" class="req" inputmode="decimal" maxlength="5"></label>
+   <div class="full note" id="addrMsg"></div>
+  </div>
+ </div>
+
+ <div class="card"><h2><b>3</b> বিদ্যালয় ও ছাত্রাবাস <span class="bnh">School &amp; hostel history</span></h2>
+  <div class="grid">
+   <label>Class in the new session <small id="newClsLab"></small><span class="bn">নতুন শিক্ষাবর্ষে কোন শ্রেণিতে পড়বে</span><select id="cls" class="key req"></select></label>
+   <label>Name of the school attended last year<span class="bn">বিগত বছরে পঠিত বিদ্যালয়ের নাম</span><input id="prevSchool" class="req" maxlength="100"></label>
+   <label>Class studied last year<span class="bn">বিগত বছরে পঠিত শ্রেণি</span><select id="prevClass" class="req"></select></label>
+   <label class="full">Did the student stay in this school's hostel last year?<span class="bn" id="lblStayed"></span><select id="stayed" class="req"><option value="">— select / বাছুন —</option><option value="Yes">হ্যাঁ / Yes</option><option value="No">না / No</option></select></label>
+   <label class="full hide" id="wPaid">If yes — were ALL hostel fees of last year deposited to the school?<span class="bn" id="lblPaid"></span><select id="feesPaid"><option value="">— select / বাছুন —</option><option value="Yes">হ্যাঁ / Yes</option><option value="No">না / No</option></select></label>
+   <label class="full hide" id="wDue">If not deposited — details and reason<span class="bn" id="lblDue"></span><textarea id="dueDetails" rows="2" maxlength="300"></textarea></label>
+   <label>Date of admission last year <small>(optional)</small><span class="bn" id="lblAdmDt"></span><input id="prevAdmDate" type="date"></label>
+   <label>Admission receipt no. <small>(optional)</small><span class="bn">রসিদ নং</span><input id="prevReceipt" maxlength="30"></label>
+   <label>Class studied in this school last year <small>(optional)</small><span class="bn">গত বছর এই স্কুলে ক্লাস</span><input id="prevHsClass" maxlength="10"></label>
+   <label>Section <small>(optional)</small><span class="bn">বিভাগ</span><input id="prevSec" maxlength="5"></label>
+   <label>Roll no. <small>(optional)</small><span class="bn">রোল</span><input id="prevRoll" inputmode="numeric" maxlength="4"></label>
+  </div>
+ </div>
+
+ <div class="card"><h2><b>4</b> ব্যাংক অ্যাকাউন্ট <span class="bnh">Bank account (hostel charge is paid here)</span></h2>
+  <p class="note">Student's own / joint account with parent. Government hostel charge is credited to this account.</p>
+  <div class="grid">
+   <label>Bank account number<span class="bn">ব্যাঙ্ক অ্যাকাউন্ট নম্বর</span><input id="accNo" class="req" inputmode="numeric" maxlength="20"></label>
+   <label>IFSC code<span class="bn">IFSC কোড</span><input id="ifsc" class="req" maxlength="11" style="text-transform:uppercase"></label>
+  </div>
+ </div>
+
+ <div class="card"><h2><b>5</b> ছবি ও অঙ্গীকার <span class="bnh">Photo &amp; declaration</span></h2>
+  <div class="photo">
+   <img id="pv" alt="photo preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='116'%3E%3Crect width='92' height='116' fill='%23f4f7f4'/%3E%3Ctext x='46' y='62' font-size='11' text-anchor='middle' fill='%23888'%3EPhoto%3C/text%3E%3C/svg%3E">
+   <label style="flex:1;min-width:200px">Passport-size colour photo of student in SCHOOL UNIFORM <small>(compulsory – JPG/PNG, auto-resized)</small><span class="bn">স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি (আবশ্যিক)</span><input id="photo" type="file" accept="image/*"></label>
+  </div>
+  <div class="sigbox">
+   <h3>Student's signature <small style="font-weight:500;color:var(--mut)">(optional upload)</small></h3>
+   <ul class="sigrule"><li>Sign on <b>plain white paper</b> with a <b>black ink ball pen</b> — full signature, not block letters.</li><li>Take a clear, well-lit photo, crop close to the signature and upload.</li></ul>
+   <div class="photo">
+    <img id="sv" class="sig" alt="signature preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Crect width='200' height='80' fill='%23fff'/%3E%3Ctext x='100' y='45' font-size='12' text-anchor='middle' fill='%23888'%3ESignature%3C/text%3E%3C/svg%3E">
+    <div style="flex:1;min-width:200px"><label style="margin-bottom:8px">Upload signature <small>(JPG/PNG)</small><input id="sign" type="file" accept="image/*"></label><button type="button" class="sec" id="signClr">Remove signature</button></div>
+   </div>
+  </div>
+  <div class="decl" id="declTxt"></div>
+  <label class="chk"><input type="checkbox" id="decl"> <span>আমি উপরের অঙ্গীকার পড়েছি ও মেনে নিলাম। / I have read and agree to the above declaration.</span></label>
+  <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="submit" id="btn" type="submit" style="margin-top:6px">আবেদন জমা দিন / Submit application</button>
+  <p class="err" id="err"></p>
+ </div>
+ </form>
+ <div id="done"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyCiqQFsnbSi6eCgUI_W3NTybzIkRmCI_54",authDomain:"tfhs-portal.firebaseapp.com",projectId:"tfhs-portal",storageBucket:"tfhs-portal.firebasestorage.app",messagingSenderId:"316041012204",appId:"1:316041012204:web:04ee8b19374c60f63716c9"};
+/* Same village list as admission.html / index.html */
+const VILLAGES=[
+ {v:'Adgargara',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Adhkara',po:'Panchmura',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Agaya',po:'Fulmati',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Akandboni',po:'Lauda',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Asanboni',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Asna',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Aulia',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bagdoba',po:'Pukuriya',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722160',state:'West Bengal'},
+ {v:'Bagisha',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bahara',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bairagibandh',po:'Nachna',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Baktore',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Balarampur',po:'Prardanga',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Balibandh',po:'Harmasra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bamun Para',po:'Nutangram',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722101',state:'West Bengal'},
+ {v:'Bankata',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Banktore',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Barakura',po:'Baital',ps:'Jaypur',block:'',dist:'Bankura',pin:'722138',state:'West Bengal'},
+ {v:'Baramehshya',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Barameshya',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Belatikri',po:'Moukura',ps:'Sarenga',block:'Sarenga',dist:'Bankura',pin:'722150',state:'West Bengal'},
+ {v:'Belsula',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Belsulia',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Benagari',po:'Chhagulia',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Besulia',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bhallickchira',po:'Sukhidali',ps:'Sarenga',block:'Sarenga',dist:'Bankura',pin:'722150',state:'West Bengal'},
+ {v:'Bhaluka',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bhalukchira',po:'Sukhadhali',ps:'Sarenga',block:'Sarenga',dist:'Bankura',pin:'722150',state:'West Bengal'},
+ {v:'Bhatmara',po:'Gopalsole',ps:'Garhbeta',block:'',dist:'Bankura',pin:'721127',state:'West Bengal'},
+ {v:'Bhedua',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bhelara',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bhutama',po:'Nachna',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Bonsarenga',po:'Bonsarenga',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722160',state:'West Bengal'},
+ {v:'Boserdanga',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Brahamandanga',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Brahmandanga',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Brindabanpur',po:'Murakata',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722144',state:'West Bengal'},
+ {v:'Chakshyampur',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Chenchurya',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Chhatrakhanda',po:'Dighalgram',ps:'Indas',block:'',dist:'Bankura',pin:'722201',state:'West Bengal'},
+ {v:'Chingani',po:'Chingani',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Dahala',po:'Dahala',ps:'Khatra',block:'Khatra',dist:'Bankura',pin:'722151',state:'West Bengal'},
+ {v:'Dakshinsole',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Deuli',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Dhabani',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Dhanara',po:'Arkama',ps:'Khatra',block:'Khatra',dist:'Bankura',pin:'722140',state:'West Bengal'},
+ {v:'Dulalpur',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Dumuria',po:'Gholkunda',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Dunduria',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Fulmati',po:'Fulmati',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Gengari',po:'Khulyamuri',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Gopalnagar',po:'Hetyagora',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722151',state:'West Bengal'},
+ {v:'Gopalpur',po:'Palashboni',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722144',state:'West Bengal'},
+ {v:'Harakona',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Harulia',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Jafala',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Jhenja',po:'Shyamsundarpur',ps:'Barikul',block:'',dist:'Bankura',pin:'722134',state:'West Bengal'},
+ {v:'Joypur',po:'Panchmura',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722156',state:'West Bengal'},
+ {v:'Kadagote',po:'Ratanpur',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Kadamara',po:'Harmasra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Kajla',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Kalindipur',po:'Sandhipur',ps:'Garhbeta',block:'',dist:'Bankura',pin:'721127',state:'West Bengal'},
+ {v:'Karakanali',po:'Pathardoba',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722151',state:'West Bengal'},
+ {v:'Kashibani',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Kasidanga',po:'Douni',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722149',state:'West Bengal'},
+ {v:'Kendbuda',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Kendubuda',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Khalgram',po:'Khalgram',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Khamarberia',po:'Onda',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722144',state:'West Bengal'},
+ {v:'Khatbanda',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Khayergeria',po:'Bandubrajpur',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722151',state:'West Bengal'},
+ {v:'Khiraisole',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Khulimuri',po:'Khuilamuri',ps:'Khatra',block:'Khatra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Khulyamuri',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Kuldiha',po:'Sarenga',ps:'Sarenga',block:'Sarenga',dist:'Bankura',pin:'722150',state:'West Bengal'},
+ {v:'Laltyagora',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Laltyagra',po:'Chechurya',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Laltyagura',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Latyagora',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Laxmanpur',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Machhrakhi',po:'Ratanpur',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Machla',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Majir Danga',po:'Manjir Danga',ps:'Sonamukhi',block:'',dist:'Bankura',pin:'722207',state:'West Bengal'},
+ {v:'Malatore',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Mallickdanga',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Manderboni',po:'Manderboni',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Masatkhal',po:'Pathardoba',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722151',state:'West Bengal'},
+ {v:'Molboni',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Molebani',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Mugai',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Napitbandh',po:'Jamjuri',ps:'Jamjuri',block:'',dist:'Bankura',pin:'722144',state:'West Bengal'},
+ {v:'Natungram',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Nayabasat',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Nibra',po:'Gargariya',ps:'Sarenga',block:'Sarenga',dist:'Bankura',pin:'722150',state:'West Bengal'},
+ {v:'Nutangara',po:'Pratappur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Nutangram',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Pakurdiha',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Palashboni',po:'Palashboni',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Pararbandh',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Parulia',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Pathardoba',po:'Pathardoba',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722151',state:'West Bengal'},
+ {v:'Patharjal',po:'Dangordih',ps:'Boro',block:'',dist:'Bankura',pin:'723131',state:'West Bengal'},
+ {v:'Patrabandh',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Petyakana',po:'Gholkunda',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Pratappur',po:'Palashbani',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Punesa',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Puneshya',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Punisole',po:'Punisole',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722101',state:'West Bengal'},
+ {v:'Radamohanpur',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Radhamohanpur',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Raniara',po:'Vedua',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722151',state:'West Bengal'},
+ {v:'Ratanpur',po:'Ratanpur',ps:'Onda',block:'Onda',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Rengta Khulia',po:'Fulmati',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Rengtakhula',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Rengtakhulia',po:'Fulmoti',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Rengtatakhulia',po:'Fulmati',ps:'Bankura',block:'',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Saharghati',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Salboni',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Sankaria',po:'Choutar',ps:'Sarenga',block:'Sarenga',dist:'Bankura',pin:'722150',state:'West Bengal'},
+ {v:'Saralia',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Shyampur',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Sialbathan',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Sidabad',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Simlapal',po:'Simlapal',ps:'Simlapal',block:'Simlapal',dist:'Bankura',pin:'722151',state:'West Bengal'},
+ {v:'Sukhanibas',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Suraldangaq',po:'Sukhadali',ps:'Sarenga',block:'Sarenga',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Taldangra',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Taldiha',po:'Saralia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Tangrasole',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Tantidanga',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Telanbandi',po:'Khulymuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Tengrasole',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Tengrosole',po:'Chhagulia',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Tentuliadanga',po:'Pirrabani',ps:'Beliatore',block:'',dist:'Bankura',pin:'722203',state:'West Bengal'},
+ {v:'Tilaghagri',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Tiring',po:'Tiring',ps:'Khatra',block:'Khatra',dist:'Bankura',pin:'722140',state:'West Bengal'},
+ {v:'Tring',po:'Khatra',ps:'Tiring',block:'',dist:'Bankura',pin:'722140',state:'West Bengal'},
+ {v:'Tulderia',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Tulderya',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Tuldetya',po:'Khulyamuri',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Udayanpalli',po:'Taldangra',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'},
+ {v:'Velara',po:'Chakshyampur',ps:'Taldangra',block:'Taldangra',dist:'Bankura',pin:'722152',state:'West Bengal'}
+];
+const SCHOOL_PHONE='03243-265114',HM_PHONE='9434654678',OFFICE2='8918372091';
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);let YEAR=+qs.get('y')||new Date().getFullYear()+1;
+const up=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
+const val=id=>String($(id).value||'').trim();
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let db=null;try{if(typeof firebase!=='undefined'){const a=firebase.apps.find(x=>x.name==='hst')||firebase.initializeApp(CFG,'hst');db=a.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(x){}}}catch(e){}
+let photo='',signImg='',T0=0,OPENED=false,CFGV={};
+const PREV=()=>YEAR-1;
+function paint(){
+ $('ses').textContent='ছাত্রাবাসে ভর্তির আবেদন · শিক্ষাবর্ষ '+YEAR+' / Hostel admission '+YEAR;
+ document.title='Hostel Admission '+YEAR+' — TFHS';
+ $('newClsLab').textContent='(session '+YEAR+')';
+ $('lblStayed').textContent='আগের বছর ['+PREV()+'] বিদ্যালয়ের ছাত্রাবাসে থাকত কিনা';
+ $('lblPaid').textContent='থাকলে '+PREV()+' সালের ছাত্রাবাসের সমস্ত ফি বিদ্যালয়ে জমা দেওয়া হয়েছে কিনা';
+ $('lblDue').textContent='জমা দেওয়া না হয়ে থাকলে তার বিবরণ এবং তার কারণ';
+ $('lblAdmDt').textContent=PREV()+' শিক্ষাবর্ষে ভর্তির তারিখ';
+ $('declTxt').textContent=DECL;
+ const yo=[];for(let i=0;i<4;i++)yo.push(YEAR-i);}
+const DECL='আমি প্রতিজ্ঞা পূর্বক বলিতেছি যে আমার সম্বন্ধে সম্পূর্ণ দেওয়া তথ্য সঠিক এবং নির্ভুল | কোন তথ্য মিথ্যা প্রমাণিত হইলে এই আবেদন পত্র বাতিল হইয়া যাইবে | আমি ছাত্রাবাসে ভর্তির সুযোগ পেলে ছাত্রাবাসে নিয়মিতভাবে থাকবো ও ছাত্রাবাসের নিয়মাবলী মেনে চলতে বাধ্য থাকব। এবং সরকার প্রদত্ত হোস্টেল চার্জ আমার ব্যাংক অ্যাকাউন্টে জমা মাত্রই বিদ্যালয়ের কর্তৃপক্ষের হাতে জমা দিতে বাধ্য থাকব। এবং বিদ্যালয়ের পঠন-পাঠনে নিয়মিতভাবে অংশগ্রহণ করব |';
+const OCCB=[['NA','প্রযোজ্য নয় / নেই'],['Farmer / Agriculture','কৃষক / চাষি'],['Agricultural labourer','কৃষি শ্রমিক'],['Daily wage labourer','দিনমজুর'],['Migrant worker','পরিযায়ী শ্রমিক'],['Business / Shop','ব্যবসা / দোকান'],['Small trader / Hawker','ছোট ব্যবসায়ী / ফেরিওয়ালা'],['Private service','বেসরকারি চাকরি'],['Government service','সরকারি চাকরি'],['Teacher','শিক্ষক / শিক্ষিকা'],['Doctor / Health worker','চিকিৎসক / স্বাস্থ্যকর্মী'],['Police / Army / Security','পুলিশ / সেনা / নিরাপত্তাকর্মী'],['Driver','চালক'],['Mechanic / Electrician / Mason','মিস্ত্রি / ইলেকট্রিশিয়ান / রাজমিস্ত্রি'],['Artisan / Craftsman / Tailor','কারিগর / দর্জি'],['Anganwadi / ASHA / Cook / Helper','অঙ্গনওয়াড়ি / আশা / রাঁধুনি / সহায়িকা'],['Home-based work (bidi, etc.)','বাড়িতে কাজ (বিড়ি ইত্যাদি)'],['Retired / Pensioner','অবসরপ্রাপ্ত / পেনশনভোগী'],['Homemaker / Housewife','গৃহিণী'],['Unemployed','বেকার'],['Deceased','প্রয়াত'],['Other','অন্যান্য (লিখুন)']];
+function fillB(id,arr){$(id).innerHTML='<option value="">— select / বাছুন —</option>'+arr.map(x=>{const a=Array.isArray(x)?x:[x,''];return '<option value="'+a[0]+'">'+a[0]+(a[1]?' — '+a[1]:'')+'</option>'}).join('')}
+fillB('fatherOcc',OCCB);fillB('motherOcc',OCCB);
+fillB('cls',['V','VI','VII','VIII','IX','X','XI','XII']);
+fillB('prevClass',['IV','V','VI','VII','VIII','IX','X','XI','Other']);
+$('vl').innerHTML=VILLAGES.map(x=>'<option value="'+x.v+'">').join('');
+[['fatherOcc','wFOccO'],['motherOcc','wMOccO']].forEach(p=>$(p[0]).addEventListener('change',()=>$(p[1]).classList.toggle('hide',$(p[0]).value!=='Other')));
+function cond(){const st=$('stayed').value,pd=$('feesPaid').value;
+ $('wPaid').classList.toggle('hide',st!=='Yes');$('wDue').classList.toggle('hide',!(st==='Yes'&&pd==='No'))}
+['stayed','feesPaid'].forEach(i=>$(i).addEventListener('change',cond));
+
+/* ===== Address autofill: school village list -> PIN (India Post directory) ===== */
+const ADDR={};let vTimer=0,pTimer=0;
+const uniq=a=>a.filter((x,i)=>x&&a.indexOf(x)===i);
+const cleanPO=n=>String(n||'').replace(/\s+(B\.?\s?O|S\.?\s?O|H\.?\s?O|G\.?\s?P\.?\s?O)\.?$/i,'').trim();
+const blk=o=>o.Block&&o.Block!=='NA'?o.Block:'';
+function say(m,warn){const e=$('addrMsg');e.textContent=m||'';e.style.color=warn?'#8a5600':'#145828'}
+function offer(id,list){const d=$(id);d.innerHTML='';uniq(list).forEach(x=>{const o=document.createElement('option');o.value=x;d.appendChild(o)})}
+function pick(id,list){const l=uniq(list);if(!l.length)return;const el=$(id),cur=el.value.trim().toLowerCase();if(cur&&l.some(x=>x.toLowerCase()===cur))return;if(l.length===1){el.value=l[0];el.classList.remove('bad')}}
+async function jget(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('http');return await r.json()}finally{clearTimeout(t)}}
+async function ipost(kind,q){const k=kind+q.toLowerCase();if(ADDR[k])return ADDR[k];try{const j=await jget('https://api.postalpincode.in/'+kind+'/'+encodeURIComponent(q));const o=j&&j[0]&&j[0].Status==='Success'?j[0].PostOffice:null;if(o&&o.length){ADDR[k]=o;return o}}catch(e){}return null}
+async function fromPin(){
+ const pin=val('pin');if(!/^\d{6}$/.test(pin))return;
+ const loc=VILLAGES.filter(x=>x.pin===pin);
+ if(loc.length){pick('dist',loc.map(x=>x.dist));pick('state',loc.map(x=>x.state));pick('block',loc.map(x=>x.block));pick('ps',loc.map(x=>x.ps));pick('po',loc.map(x=>x.po));offer('pol',loc.map(x=>x.po));offer('vl',loc.map(x=>x.v).concat(VILLAGES.map(x=>x.v)))}
+ say('PIN '+pin+' খোঁজা হচ্ছে…');
+ const pos=await ipost('pincode',pin);if(val('pin')!==pin)return;
+ if(!pos){say(loc.length?'স্কুলের তালিকা থেকে ঠিকানা ভরা হয়েছে ✔ — মিলিয়ে নিন।':'PIN পাওয়া যায়নি (বা ইন্টারনেট নেই) — ঠিকানা নিজে লিখুন।',!loc.length);return}
+ const names=uniq(pos.map(x=>cleanPO(x.Name)));
+ pick('dist',pos.map(x=>x.District));pick('state',pos.map(x=>x.State));pick('block',pos.map(blk));pick('po',names);
+ offer('pol',names.concat(loc.map(x=>x.po)));offer('vl',loc.map(x=>x.v).concat(names,VILLAGES.map(x=>x.v)));
+ say('PIN '+pin+' থেকে ঠিকানা ভরা হয়েছে ✔ — ঠিক আছে কিনা মিলিয়ে নিন, ডাকঘর তালিকা থেকে বাছুন।')}
+function fromVillage(){
+ const k=val('village').toLowerCase(),m=VILLAGES.find(x=>x.v.toLowerCase()===k);clearTimeout(vTimer);
+ if(m){['po','ps','block','dist','pin','state'].forEach(f=>{$(f).value=m[f]||'';$(f).classList.remove('bad')});say('স্কুলের গ্রাম-তালিকা থেকে ঠিকানা ভরা হয়েছে ✔ — মিলিয়ে নিন।');fromPin();return}
+ if(k.length<3)return;
+ vTimer=setTimeout(async()=>{const name=val('village');if(name.toLowerCase()!==k)return;
+  const pos=await ipost('postoffice',name);if(val('village').toLowerCase()!==k)return;
+  let c=(pos||[]).filter(x=>cleanPO(x.Name).toLowerCase()===k);if(!c.length){say('');return}
+  const wb=c.filter(x=>x.State==='West Bengal');if(wb.length)c=wb;
+  const bk=c.filter(x=>x.District===(val('dist')||'Bankura'));if(bk.length)c=bk;
+  if(uniq(c.map(x=>x.Pincode)).length!==1){say('একই নামে একাধিক স্থান আছে — PIN কোড লিখুন।',true);return}
+  const o=c[0];$('po').value=cleanPO(o.Name);$('pin').value=o.Pincode;$('dist').value=o.District;$('state').value=o.State;if(blk(o))$('block').value=blk(o);fromPin()},700)}
+$('village').addEventListener('input',fromVillage);$('village').addEventListener('change',fromVillage);
+$('pin').addEventListener('input',()=>{const p=$('pin'),c=p.value.replace(/\D/g,'').slice(0,6);if(c!==p.value)p.value=c;clearTimeout(pTimer);if(c.length===6)pTimer=setTimeout(fromPin,250);else say('')});
+
+/* ===== Photo + optional signature ===== */
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{const im=new Image();im.onload=()=>{const m=300,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.8);$('pv').src=photo;$('photo').classList.remove('bad')};im.onerror=()=>{$('err').textContent='Could not read that image.'};im.src=r.result};r.readAsDataURL(f)});
+const SIGN_BLANK=$('sv').src;
+function cleanSign(im){const k=Math.min(1,420/im.width,170/im.height),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+ let q=.85,o=c.toDataURL('image/jpeg',q);while(o.length>60000&&q>.4){q-=.1;o=c.toDataURL('image/jpeg',q)}return o}
+$('sign').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{const im=new Image();im.onload=()=>{signImg=cleanSign(im);$('sv').src=signImg};im.onerror=()=>{$('err').textContent='Could not read that signature image.'};im.src=r.result};r.readAsDataURL(f)});
+$('signClr').addEventListener('click',()=>{signImg='';$('sign').value='';$('sv').src=SIGN_BLANK});
+
+/* ===== Required documents (from the school's paper form) + next steps ===== */
+const DOCS=[
+ ['Filled & signed application form','পূরণ করা নির্ধারিত ফরম'],
+ ['Passport-size colour photo in SCHOOL UNIFORM only','শুধুমাত্র স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি'],
+ ['Photocopy of 1st page of bank passbook','ব্যাঙ্ক পাস বইয়ের ১ম পৃষ্ঠার জেরক্স'],
+ ['Photocopy of Aadhaar card','আধার কার্ডের জেরক্স'],
+ ['Caste certificate','কাস্ট সার্টিফিকেট'],
+ ['Photocopy of admission receipt','ভর্তির রশিদের জেরক্স'],
+ ['Photocopy of mark-sheet [last year]','মার্কশিট জেরক্স'],
+ ['Mobile number (WhatsApp)','মোবাইল নম্বর (হোয়াটসঅ্যাপ)'],
+ ['BPL documents / ration card photocopy','বিপিএল ডকুমেন্টস / রেশন কার্ড জেরক্স'],
+ ['Family income certificate from BDO or Panchayat Samiti','বিডিও বা পঞ্চায়েত সমিতির কাছ থেকে পারিবারিক আয়ের শংসাপত্র']];
+const docsLi=()=>DOCS.map(d=>'<li>'+d[0]+'<i>'+d[1]+'</i></li>').join('');
+function guideHTML(ref){const R=ref?' (Ref: <b>'+esc(ref)+'</b>)':'';
+ const S=[
+  ['<b>Collect the printed hostel application form</b> from the school office'+R+', or print the page shown after submit.','স্কুল অফিস থেকে ছাপানো ছাত্রাবাসের আবেদন ফর্ম সংগ্রহ করুন, অথবা জমা দেওয়ার পর দেখানো পাতাটি প্রিন্ট করুন।'],
+  ['<b>Sign the form</b>: guardian and student must both sign in the marked places (full signature in ink).','অভিভাবক ও ছাত্র উভয়ে নির্দিষ্ট স্থানে কালিতে পূর্ণ সই করুন।'],
+  ['<b>Attach photocopies / documents</b> listed below.','নিচের তালিকা অনুযায়ী নথিপত্রের জেরক্স যুক্ত করুন।'],
+  ['<b>Deposit everything at the school office</b> and keep the receipt. Hostel seat is confirmed only after verification and Headmaster approval.','সব নথিসহ স্কুল অফিসে জমা দিন ও রসিদ রাখুন। যাচাই ও প্রধান শিক্ষকের অনুমোদনের পরই ছাত্রাবাসের আসন নিশ্চিত হবে।']];
+ return '<div class="gd"><h3>What to do next<small>পরবর্তী করণীয়</small></h3><ol>'+S.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('')+'</ol>'+
+  '<h3 style="border-top:2px solid var(--g)">Documents required<small>ভর্তির সময় প্রয়োজনীয় কাগজপত্র</small></h3><ul class="docs" style="padding:12px 16px 8px 34px">'+docsLi()+'</ul>'+
+  '<div class="mine">📞 <b>The school cannot phone every applicant.</b> Please contact the school office regularly. Office: <a href="tel:'+SCHOOL_PHONE.replace(/[^0-9+]/g,'')+'"><b>'+SCHOOL_PHONE+'</b></a> · HM: <b>'+HM_PHONE+'</b> · <b>'+OFFICE2+'</b><br><span class="bnh">স্কুলের পক্ষে সবাইকে ফোন করা সম্ভব নয়। আবেদনের অবস্থা ও ফর্ম জমার তারিখ জানতে নিয়মিত স্কুল অফিসে যোগাযোগ করুন।</span></div></div>'}
+
+/* ===== Instructions popup ===== */
+function insHTML(){
+ const L=[
+  ['নিচের ফর্মে ছাত্রের সব তথ্য সঠিকভাবে পূরণ করুন। * চিহ্নিত ঘর আবশ্যিক। নাম বাংলা ও ইংরেজি — দুই ভাষাতেই লিখতে হবে।','Fill every detail carefully. Fields marked * are compulsory. Names must be written in both Bengali and English.'],
+  ['ঠিকানার জন্য পিন কোড বা গ্রামের নাম লিখুন — বাকি ঘর নিজে থেকে ভরবে; ঠিক আছে কিনা দেখে নিন।','Type the PIN code or village; other address boxes fill automatically — please check them.'],
+  ['ব্যাংক অ্যাকাউন্ট নম্বর ও IFSC কোড পাসবইয়ের প্রথম পাতা দেখে হুবহু লিখুন।','Copy the bank account number and IFSC exactly from the first page of the passbook.'],
+  ['আগের বছর ছাত্রাবাসে থাকলে সেই বছরের সব ফি জমা দেওয়া হয়েছে কিনা সঠিক জানান।','If the student stayed in the hostel last year, state correctly whether all hostel fees were deposited.'],
+  ['স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি আপলোড করুন।','Upload a passport-size colour photo in school uniform.'],
+  ['একই আধার নম্বর দিয়ে দ্বিতীয়বার আবেদন করা যাবে না।','The same Aadhaar number cannot apply twice for the same session.'],
+  ['ভুল বা মিথ্যা তথ্য দিলে আবেদন বাতিল হবে। এটি কেবল আবেদন — যাচাই ও প্রধান শিক্ষকের অনুমোদনের পরই ছাত্রাবাসে ভর্তি নিশ্চিত হবে।','False information leads to rejection. This is only an application — hostel admission is confirmed after verification and Headmaster approval.'],
+  ['জমা দেওয়ার পর রেফারেন্স নম্বর লিখে/ছবি তুলে রাখুন এবং আবেদনপত্র প্রিন্ট করে সই করে নথিসহ স্কুলে জমা দিন।','After submitting, save the reference number, print the application, sign it and deposit it at school with the documents.']];
+ const li=a=>a.map(x=>'<li>'+x[0]+'<i>'+x[1]+'</i></li>').join('');
+ return '<div class="box"><div class="hd"><h2>ছাত্রাবাসে ভর্তির আবেদন — শিক্ষাবর্ষ '+YEAR+'</h2><p>Taldangra Fulmati High School [H.S.] · Hostel admission '+YEAR+'</p></div>'+
+  '<div class="bd"><p style="margin:2px 0 6px;font-weight:700">অনুগ্রহ করে নির্দেশাবলী মন দিয়ে পড়ুন।</p><ol>'+li(L)+'</ol>'+guideHTML('')+
+  '<div class="warn">⚠ <b>সতর্কতা:</b> ভুয়া বা অন্যের তথ্য দিয়ে আবেদন করলে তা বাতিল হবে।<br><small style="font-family:Segoe UI,Arial">Fake or someone else\'s details will be rejected.</small></div></div>'+
+  '<div class="ft"><label><input type="checkbox" id="insOk"><span>আমি নির্দেশাবলী পড়েছি ও বুঝেছি।<br><small style="font-weight:500;color:#5a6b60;font-family:Segoe UI,Arial">I have read and understood the instructions.</small></span></label>'+
+  '<button class="submit" id="insGo" type="button" disabled>ফর্ম পূরণ শুরু করুন / Start the form</button></div></div>'}
+function showIns(first){const m=$('ins');m.innerHTML=insHTML();m.classList.remove('hide');document.body.style.overflow='hidden';
+ const ok=$('insOk'),go=$('insGo');ok.addEventListener('change',()=>go.disabled=!ok.checked);
+ go.addEventListener('click',()=>{m.classList.add('hide');m.innerHTML='';document.body.style.overflow='';if(first)T0=Date.now()})}
+$('insBtn').addEventListener('click',()=>showIns(false));
+
+/* ===== Admin ON / OFF gate: admConfig/main.hostel {open,year,from,to,note} (set from the portal) ===== */
+const fdt=m=>new Date(m).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+function whyClosed(c){const n=Date.now();if(c.open!==true)return 'off';if(+c.year!==YEAR)return 'year';if(c.from&&n<c.from)return 'early';if(c.to&&n>c.to)return 'late';return ''}
+function gateShow(h){$('f').classList.add('hide');$('done').innerHTML='';const g=$('gate');g.classList.remove('hide');g.innerHTML=h}
+function showClosed(why,c){
+ const T={off:['ছাত্রাবাসে ভর্তির অনলাইন আবেদন বর্তমানে বন্ধ আছে।','Hostel admission applications are currently CLOSED.'],
+  year:['এই লিংকটি অন্য শিক্ষাবর্ষের। বিদ্যালয়ের সর্বশেষ লিংক ব্যবহার করুন।','This link is for a different session. Please use the latest link from the school.'],
+  early:['আবেদন শুরু হবে: '+(c.from?fdt(c.from):''),'Applications will open on '+(c.from?fdt(c.from):'')],
+  late:['আবেদনের সময়সীমা শেষ হয়েছে ('+(c.to?fdt(c.to):'')+')।','The application window closed on '+(c.to?fdt(c.to):'')+'.']}[why];
+ gateShow('<div class="card gate"><h2>🔒 '+T[0]+'</h2><p>'+T[1]+'</p>'+(c.note?'<p class="warn" style="background:#fff3c4;border:1px solid #b78600;border-radius:10px;padding:8px 12px"><b>'+esc(c.note)+'</b></p>':'')+'<p class="bnb">বিস্তারিত জানতে স্কুল অফিসে যোগাযোগ করুন — ফোন: '+SCHOOL_PHONE+'</p><p style="font-size:12.5px;color:#5a6b60">For details contact the school office: '+SCHOOL_PHONE+'</p></div>')}
+function gateErr(m){gateShow('<div class="card gate"><h2>⚠ '+m+'</h2><p class="bnb">ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p><p><button class="sec" type="button" id="gRetry">↻ আবার চেষ্টা করুন / Retry</button></p></div>');$('gRetry').onclick=loadGate}
+window.addEventListener('online',()=>{if(!OPENED)loadGate()});
+async function fetchCfg(){const sn=await Promise.race([db.collection('admConfig').doc('main').get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);return sn.exists?(sn.data().hostel||{}):{}}
+async function loadGate(){
+ gateShow('<div class="card gate chk"><h2>⏳ যাচাই করা হচ্ছে… / Checking…</h2></div>');
+ if(!db){gateErr('Cannot connect to the school server');return}
+ let c;try{c=await fetchCfg()}catch(e){gateErr(navigator.onLine===false?'ইন্টারনেট সংযোগ নেই / No internet connection':'Could not check whether hostel admission is open ('+(e&&(e.code||e.message)||'error')+')');return}
+ CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint()}
+ const w=whyClosed(c);if(w){showClosed(w,c);return}
+ $('gate').classList.add('hide');$('gate').innerHTML='';$('f').classList.remove('hide');OPENED=true;showIns(true)}
+
+/* ===== Validation ===== */
+const VD=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const VP=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+function aadhaarOK(s){if(!/^[2-9]\d{11}$/.test(s))return false;let c=0;s.split('').reverse().forEach((ch,i)=>{c=VD[c][VP[i%8][+ch]]});return c===0}
+const IDS=['cls','name','nameBn','father','fatherBn','mother','motherBn','fatherOcc','motherOcc','dob','aadhaar','caste','mobile','village','po','ps','block','dist','pin','state','distKm','prevSchool','prevClass','stayed','feesPaid','dueDetails','prevAdmDate','prevReceipt','prevHsClass','prevSec','prevRoll','accNo','ifsc'];
+function check(){
+ const e=[],bad=[];const E=(id,m)=>{e.push(m);bad.push(id)};
+ document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
+ if(!val('cls'))E('cls','Select the class for the new session.');
+ if(val('name').length<3)E('name','Enter the student\'s name in English.');
+ if(val('nameBn').length<2)E('nameBn','Enter the student\'s name in Bengali.');
+ if(val('father').length<2)E('father','Enter father\'s name in English.');
+ if(val('fatherBn').length<2)E('fatherBn','Enter father\'s name in Bengali.');
+ if(val('mother').length<2)E('mother','Enter mother\'s name in English.');
+ if(val('motherBn').length<2)E('motherBn','Enter mother\'s name in Bengali.');
+ if(!val('fatherOcc'))E('fatherOcc','Select father\'s occupation (NA if none).');
+ if(!val('motherOcc'))E('motherOcc','Select mother\'s occupation (NA if none).');
+ [['fatherOcc',"father's occupation"],['motherOcc',"mother's occupation"]].forEach(p=>{if(val(p[0])==='Other'&&val(p[0]+'O').length<2)E(p[0]+'O','Specify '+p[1]+'.')});
+ if(!val('dob'))E('dob','Enter date of birth.');
+ else{const a=(Date.now()-new Date(val('dob')))/31557600000;if(a<8||a>25)E('dob','Date of birth looks wrong — please check.')}
+ if(!aadhaarOK(val('aadhaar')))E('aadhaar','Student\'s Aadhaar must be a valid 12-digit number.');
+ if(!/^[6-9]\d{9}$/.test(val('mobile')))E('mobile','Guardian\'s mobile must be a valid 10-digit number.');
+ [['village','village / town'],['po','post office'],['block','block'],['dist','district']].forEach(p=>{if(val(p[0]).length<2)E(p[0],'Enter '+p[1]+'.')});
+ if(!/^\d{6}$/.test(val('pin')))E('pin','PIN code must be 6 digits.');
+ if(!/^\d{1,3}(\.\d)?$/.test(val('distKm'))||+val('distKm')>300)E('distKm','Enter the distance from home to school in km (number).');
+ if(val('prevSchool').length<2)E('prevSchool','Enter the name of the school attended last year.');
+ if(!val('prevClass'))E('prevClass','Select the class studied last year.');
+ if(!val('stayed'))E('stayed','Select whether the student stayed in the hostel last year.');
+ if(val('stayed')==='Yes'){
+  if(!val('feesPaid'))E('feesPaid','Select whether all hostel fees of last year were deposited.');
+  else if(val('feesPaid')==='No'&&val('dueDetails').length<5)E('dueDetails','Give details and the reason for the unpaid hostel fees.')}
+ if(!/^\d{6,20}$/.test(val('accNo')))E('accNo','Bank account number should be digits only (6–20 digits).');
+ if(!/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/.test(val('ifsc')))E('ifsc','IFSC code looks wrong (example: SBIN0001234).');
+ if(!photo)E('photo','Upload the student\'s passport-size photo (in school uniform).');
+ if(!$('decl').checked)E('decl','Please tick the declaration.');
+ bad.forEach(i=>{const x=$(i);if(x)x.classList.add('bad')});
+ return e}
+document.querySelectorAll('input,select,textarea').forEach(x=>{x.addEventListener('input',()=>x.classList.remove('bad'));x.addEventListener('change',()=>x.classList.remove('bad'))});
+
+/* ===== Submit ===== */
+function ackHTML(d){
+ const row=(a,b)=>'<tr><td>'+a+'</td><td><b>'+esc(b)+'</b></td></tr>';
+ const addr=[d.village,d.po,d.block,d.dist,d.state,d.pin].filter(Boolean).join(', ');
+ return '<div class="card ack"><h2 style="justify-content:center">✔ আবেদন গৃহীত / Application received</h2><div>Your application reference number</div><div class="ref">'+esc(d.ref)+'</div>'+
+  '<table>'+row('Student / ছাত্র',d.name+' ('+d.nameBn+')')+row('Father / পিতা',d.father+' ('+d.fatherBn+')')+row('Mother / মাতা',d.mother+' ('+d.motherBn+')')+row('Class / শ্রেণি',d.cls)+row('Date of birth',d.dob)+row('Aadhaar',d.aadhaar)+row('Guardian mobile',d.mobile)+row('Address',addr)+row('Distance to school',d.distKm+' km')+row('Last school / class',d.prevSchool+' / '+d.prevClass)+row('Hostel last year',d.stayed==='Yes'?'Yes — fees deposited: '+d.feesPaid+(d.dueDetails?' ('+d.dueDetails+')':''):'No')+row('Bank A/C · IFSC',d.accNo+' · '+d.ifsc)+row('Session',String(d.year))+'</table>'+
+  '<div class="decl" style="text-align:left">'+esc(DECL)+'</div>'+
+  '<div class="sigrow"><span>………………………………<br>অভিভাবক / অভিভাবিকার স্বাক্ষর</span><span>………………………<br>ছাত্রের স্বাক্ষর</span></div>'+
+  '<div class="office">ক্রমিক নং: ………… &nbsp; ছাত্রের নাম: '+esc(d.name)+'<br>ভর্তির / মিটিং এর তারিখ ও সময় : ……………………………… <span style="float:right">প্রধান শিক্ষকের স্বাক্ষর</span></div>'+
+  '<p style="font-size:13.5px">Please keep this reference number. The school will <b>verify</b> your application and then it will be <b>approved</b> by the Headmaster. <b>Print this page, sign it</b> (guardian and student) and deposit it at the school office with the documents.</p>'+
+  '<p style="font-size:13.5px;font-family:\'Noto Sans Bengali\',Arial">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে রাখুন। এই পাতাটি প্রিন্ট করে অভিভাবক ও ছাত্র সই করে নথিসহ স্কুল অফিসে জমা দিন।</p>'+
+  guideHTML(d.ref)+'<p class="no-print" style="margin-top:14px"><button class="sec" onclick="window.print()">🖨 Print / Save application (PDF)</button></p></div>'}
+$('f').addEventListener('submit',async ev=>{
+ ev.preventDefault();$('err').textContent='';
+ if($('hp').value)return;
+ const er=check();if(er.length){$('err').textContent='Please fix:\n• '+er.join('\n• ');const b=document.querySelector('.bad');if(b)b.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(!db){$('err').textContent='Cannot connect to the school server. Check your internet and try again.';return}
+ if(!OPENED||(Date.now()-T0)<45000){$('err').textContent='সব তথ্য আরেকবার মিলিয়ে নিয়ে তারপর জমা দিন। / Please re-check all details once more, then press Submit.';return}
+ try{const fc=await fetchCfg();const w=whyClosed(fc);if(w){showClosed(w,fc);return}}catch(e){$('err').textContent='Could not confirm that hostel admission is open. Please try again.';return}
+ const d={year:YEAR,status:'pending',kind:'hostel'};IDS.forEach(i=>{d[i]=val(i)});
+ ['fatherOcc','motherOcc'].forEach(k=>{if(d[k]==='Other')d[k]='Other: '+val(k+'O')});
+ ['name','father','mother'].forEach(k=>d[k]=up(d[k]));d.ifsc=up(d.ifsc);
+ if(d.stayed!=='Yes'){d.feesPaid='';d.dueDetails=''}else if(d.feesPaid!=='No')d.dueDetails='';
+ d.photo=photo;d.sign=signImg;d.decl=true;
+ d.ref='HS'+String(YEAR).slice(-2)+'-'+Math.random().toString(36).slice(2,7).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
+ d.ts=firebase.firestore.FieldValue.serverTimestamp();
+ $('btn').disabled=true;$('btn').textContent='Submitting…';
+ try{
+  /* one document per Aadhaar + session: a 2nd attempt is an "update", which the public rules refuse */
+  await db.collection('hostelApps').doc('H'+d.aadhaar+'_'+YEAR).set(d);
+  $('f').classList.add('hide');$('done').innerHTML=ackHTML(d);window.scrollTo(0,0)}
+ catch(e){$('btn').disabled=false;$('btn').textContent='আবেদন জমা দিন / Submit application';
+  if(e.code==='permission-denied'){$('aadhaar').classList.add('bad');$('err').textContent='A hostel application with Aadhaar '+d.aadhaar+' has already been submitted for session '+YEAR+' (or the form has just been closed). Duplicate applications are not allowed.\nIf you think this is a mistake, please contact the school.'}
+  else $('err').textContent='Could not submit ('+(e.code||e.message)+'). Please try again later or contact the school.'}
+});
+
+/* digits-only + live counters */
+(function(){var R={aadhaar:12,mobile:10,pin:6};
+ Object.keys(R).forEach(function(id){var el=$(id);if(!el)return;var h=document.createElement('span');h.className='fh';el.parentNode.appendChild(h);
+  function chk(){var c=el.value.replace(/\D/g,'').slice(0,R[id]);if(c!==el.value)el.value=c;var n=c.length;h.textContent=n?(n===R[id]?'\u2714 valid':n+' / '+R[id]+' digits'):'';h.className='fh'+(n?(n===R[id]?' ok':' no'):'')}
+  el.addEventListener('input',chk);el.addEventListener('paste',function(){setTimeout(chk,0)})});
+ ['name','father','mother'].forEach(function(id){var e=$(id);e.setAttribute('autocapitalize','characters');e.setAttribute('spellcheck','false');e.addEventListener('blur',function(){e.value=e.value.replace(/\s+/g,' ').trim().toUpperCase()})});
+ var v=$('village');['blur','keyup','compositionend'].forEach(function(ev){v.addEventListener(ev,function(){v.dispatchEvent(new Event('input'))})});
+ $('ifsc').addEventListener('input',function(){this.value=this.value.toUpperCase()});
+})();
+paint();loadGate();
+</script>
+</body>
+</html>
