@@ -104,7 +104,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
  <form id="f" class="hide" autocomplete="off" novalidate>
  <div class="card" id="rules"></div>
 
- <div class="card"><h2><b>1</b> ছাত্রের তথ্য <span class="bnh">Student details — fields marked * are compulsory</span></h2>
+ <div class="card"><h2><b>1</b> ছাত্রের তথ্য <span class="bnh">Student details — ALL fields are compulsory</span></h2>
   <div class="grid">
    <label class="full">Student's name in English <small>(as in birth certificate / Aadhaar)</small><span class="bn">ছাত্রের নাম ইংরেজিতে</span><input id="name" class="key req" maxlength="80"></label>
    <label class="full">Student's name in Bengali<span class="bn">ছাত্রের নাম বাংলায়</span><input id="nameBn" class="req" maxlength="80"></label>
@@ -118,7 +118,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
    <label class="hide" id="wMOccO">Mother's occupation — specify<input id="motherOccO" maxlength="60"></label>
    <label>Date of birth<span class="bn">জন্ম তারিখ</span><input id="dob" type="date" class="req"></label>
    <label>Student's Aadhaar no. <small>(12 digits)</small><span class="bn">ছাত্রের আধার নম্বর</span><input id="aadhaar" class="key req" maxlength="12" inputmode="numeric" placeholder="12 digits"></label>
-   <label>Gender (boys only)<span class="bn">লিঙ্গ (শুধু ছাত্রদের জন্য)</span><select id="gender" class="req"><option value="">— select / বাছুন —</option><option value="Boy">ছেলে / Boy</option><option value="Girl">মেয়ে / Girl</option></select></label><label>Caste / category (SC / ST only)<span class="bn">জাতি / শ্রেণি (শুধু SC / ST)</span><select id="caste" class="req"><option value="">— select / বাছুন —</option><option>SC</option><option>ST</option></select></label>
+   <label>Gender (fixed — boys only)<span class="bn">লিঙ্গ (নির্ধারিত — শুধু ছাত্রদের জন্য)</span><select id="gender" class="req" disabled><option value="Boy" selected>ছেলে / Boy</option></select></label><label>Caste / category (SC / ST only)<span class="bn">জাতি / শ্রেণি (শুধু SC / ST)</span><select id="caste" class="req"><option value="">— select / বাছুন —</option><option>SC</option><option>ST</option></select></label>
    <label>Guardian's mobile (WhatsApp preferred) <small>(10 digits)</small><span class="bn">অভিভাবকের মোবাইল নম্বর (হোয়াটসঅ্যাপ)</span><input id="mobile" class="key req" maxlength="10" inputmode="numeric" placeholder="10 digits"></label>
    <div class="full note" id="gMsg"></div>
   </div>
@@ -131,8 +131,8 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
    <label>Post Office<span class="bn">পোস্ট অফিস</span><input id="po" class="req" maxlength="60" list="pol"></label><datalist id="pol"></datalist>
    <label>Block<span class="bn">ব্লক</span><input id="block" class="req" maxlength="60"></label>
    <label>District<span class="bn">জেলা</span><input id="dist" class="req" maxlength="40"></label>
-   <label>State<span class="bn">রাজ্য</span><input id="state" maxlength="40" value="West Bengal"></label>
-   <label>Police Station<span class="bn">থানা</span><input id="ps" maxlength="60"></label>
+   <label>State<span class="bn">রাজ্য</span><input id="state" class="req" maxlength="40" value="West Bengal"></label>
+   <label>Police Station<span class="bn">থানা</span><input id="ps" class="req" maxlength="60"></label>
    <label>Distance from home to school (km)<span class="bn">স্কুল থেকে বাড়ির দূরত্ব (কিমি)</span><input id="distKm" class="req" inputmode="decimal" maxlength="5"></label>
    <div class="full note" id="kmMsg" style="font-weight:700"></div>
    <div class="full note" id="addrMsg"></div>
@@ -147,11 +147,11 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
    <label class="full">Did the student stay in this school's hostel last year?<span class="bn" id="lblStayed"></span><select id="stayed" class="req"><option value="">— select / বাছুন —</option><option value="Yes">হ্যাঁ / Yes</option><option value="No">না / No</option></select></label>
    <label class="full hide" id="wPaid">If yes — were ALL hostel fees of last year deposited to the school?<span class="bn" id="lblPaid"></span><select id="feesPaid"><option value="">— select / বাছুন —</option><option value="Yes">হ্যাঁ / Yes</option><option value="No">না / No</option></select></label>
    <label class="full hide" id="wDue">If not deposited — details and reason<span class="bn" id="lblDue"></span><textarea id="dueDetails" rows="2" maxlength="300"></textarea></label>
-   <label>Date of admission last year <small>(optional)</small><span class="bn" id="lblAdmDt"></span><input id="prevAdmDate" type="date"></label>
-   <label>Admission receipt no. <small>(optional)</small><span class="bn">রসিদ নং</span><input id="prevReceipt" maxlength="30"></label>
-   <label>Class studied in this school last year <small>(optional)</small><span class="bn">গত বছর এই স্কুলে ক্লাস</span><input id="prevHsClass" maxlength="10"></label>
-   <label>Section <small>(optional)</small><span class="bn">বিভাগ</span><input id="prevSec" maxlength="5"></label>
-   <label>Roll no. <small>(optional)</small><span class="bn">রোল</span><input id="prevRoll" inputmode="numeric" maxlength="4"></label>
+   <label class="wPrev hide">Date of admission last year<span class="bn" id="lblAdmDt"></span><input class="req" id="prevAdmDate" type="date"></label>
+   <label class="wPrev hide">Admission receipt no.<span class="bn">রসিদ নং</span><input class="req" id="prevReceipt" maxlength="30"></label>
+   <label class="wPrev hide">Class studied in this school last year<span class="bn">গত বছর এই স্কুলে ক্লাস</span><input class="req" id="prevHsClass" maxlength="10"></label>
+   <label class="wPrev hide">Section<span class="bn">বিভাগ</span><input class="req" id="prevSec" maxlength="5"></label>
+   <label class="wPrev hide">Roll no.<span class="bn">রোল</span><input class="req" id="prevRoll" inputmode="numeric" maxlength="4"></label>
   </div>
  </div>
 
@@ -169,11 +169,11 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
    <label style="flex:1;min-width:200px">Passport-size colour photo of student in SCHOOL UNIFORM <small>(compulsory – JPG/PNG, auto-resized)</small><span class="bn">স্কুল ইউনিফর্ম পরা পাসপোর্ট সাইজের রঙিন ছবি (আবশ্যিক)</span><input id="photo" type="file" accept="image/*"></label>
   </div>
   <div class="sigbox">
-   <h3>Student's signature <small style="font-weight:500;color:var(--mut)">(optional upload)</small></h3>
+   <h3>Student's signature <small style="font-weight:500;color:#b00020">(compulsory)</small></h3>
    <ul class="sigrule"><li>Sign on <b>plain white paper</b> with a <b>black ink ball pen</b> — full signature, not block letters.</li><li>Take a clear, well-lit photo, crop close to the signature and upload.</li></ul>
    <div class="photo">
     <img id="sv" class="sig" alt="signature preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Crect width='200' height='80' fill='%23fff'/%3E%3Ctext x='100' y='45' font-size='12' text-anchor='middle' fill='%23888'%3ESignature%3C/text%3E%3C/svg%3E">
-    <div style="flex:1;min-width:200px"><label style="margin-bottom:8px">Upload signature <small>(JPG/PNG)</small><input id="sign" type="file" accept="image/*"></label><button type="button" class="sec" id="signClr">Remove signature</button></div>
+    <div style="flex:1;min-width:200px"><label style="margin-bottom:8px">Upload signature <small>(JPG/PNG)</small><input id="sign" class="req" type="file" accept="image/*"></label><button type="button" class="sec" id="signClr">Remove signature</button></div>
    </div>
   </div>
   <div class="decl" id="declTxt"></div>
@@ -362,7 +362,7 @@ fillB('cls',['V','VI','VII','VIII','IX','X','XI','XII']);
 fillB('prevClass',['IV','V','VI','VII','VIII','IX','X','XI','Other']);
 $('vl').innerHTML=VILLAGES.map(x=>'<option value="'+x.v+'">').join('');
 [['fatherOcc','wFOccO'],['motherOcc','wMOccO']].forEach(p=>$(p[0]).addEventListener('change',()=>$(p[1]).classList.toggle('hide',$(p[0]).value!=='Other')));
-function cond(){const st=$('stayed').value,pd=$('feesPaid').value;
+function cond(){const st=$('stayed').value,pd=$('feesPaid').value;document.querySelectorAll('.wPrev').forEach(x=>x.classList.toggle('hide',st!=='Yes'));
  $('wPaid').classList.toggle('hide',st!=='Yes');$('wDue').classList.toggle('hide',!(st==='Yes'&&pd==='No'))}
 ['stayed','feesPaid'].forEach(i=>$(i).addEventListener('change',cond));
 
@@ -439,7 +439,7 @@ function guideHTML(ref){const R=ref?' (Ref: <b>'+esc(ref)+'</b>)':'';
 /* ===== Instructions popup ===== */
 function insHTML(){
  const L=[
-  ['নিচের ফর্মে ছাত্রের সব তথ্য সঠিকভাবে পূরণ করুন। * চিহ্নিত ঘর আবশ্যিক। নাম বাংলা ও ইংরেজি — দুই ভাষাতেই লিখতে হবে।','Fill every detail carefully. Fields marked * are compulsory. Names must be written in both Bengali and English.'],
+  ['নিচের ফর্মে ছাত্রের সব তথ্য সঠিকভাবে পূরণ করুন। সব ঘরই আবশ্যিক। নাম বাংলা ও ইংরেজি — দুই ভাষাতেই লিখতে হবে।','Fill every detail carefully. ALL fields are compulsory. Names must be written in both Bengali and English.'],
   ['ঠিকানার জন্য পিন কোড বা গ্রামের নাম লিখুন — বাকি ঘর নিজে থেকে ভরবে; ঠিক আছে কিনা দেখে নিন।','Type the PIN code or village; other address boxes fill automatically — please check them.'],
   ['ব্যাংক অ্যাকাউন্ট নম্বর ও IFSC কোড পাসবইয়ের প্রথম পাতা দেখে হুবহু লিখুন।','Copy the bank account number and IFSC exactly from the first page of the passbook.'],
   ['আগের বছর ছাত্রাবাসে থাকলে সেই বছরের সব ফি জমা দেওয়া হয়েছে কিনা সঠিক জানান।','If the student stayed in the hostel last year, state correctly whether all hostel fees were deposited.'],
@@ -531,10 +531,18 @@ function check(){
  if(!val('stayed'))E('stayed','Select whether the student stayed in the hostel last year.');
  if(val('stayed')==='Yes'){
   if(!val('feesPaid'))E('feesPaid','Select whether all hostel fees of last year were deposited.');
-  else if(val('feesPaid')==='No'&&val('dueDetails').length<5)E('dueDetails','Give details and the reason for the unpaid hostel fees.')}
+  else if(val('feesPaid')==='No'&&val('dueDetails').length<5)E('dueDetails','Give details and the reason for the unpaid hostel fees.');
+  if(!val('prevAdmDate'))E('prevAdmDate','Enter last year\'s hostel admission date.');
+  if(!val('prevReceipt'))E('prevReceipt','Enter last year\'s admission receipt no.');
+  if(!val('prevHsClass'))E('prevHsClass','Enter the class studied in this school last year.');
+  if(!val('prevSec'))E('prevSec','Enter last year\'s section.');
+  if(!val('prevRoll'))E('prevRoll','Enter last year\'s roll no.')}
  if(!/^\d{6,20}$/.test(val('accNo')))E('accNo','Bank account number should be digits only (6–20 digits).');
  if(!/^[A-Za-z]{4}0[A-Za-z0-9]{6}$/.test(val('ifsc')))E('ifsc','IFSC code looks wrong (example: SBIN0001234).');
+ if(val('state').length<2)E('state','Enter the state.');
+ if(val('ps').length<2)E('ps','Enter the police station.');
  if(!photo)E('photo','Upload the student\'s passport-size photo (in school uniform).');
+ if(!signImg)E('sign','Upload the student\'s signature.');
  if(!$('decl').checked)E('decl','Please tick the declaration.');
  bad.forEach(i=>{const x=$(i);if(x)x.classList.add('bad')});
  return e}
@@ -560,7 +568,7 @@ $('f').addEventListener('submit',async ev=>{
  const d={year:YEAR,status:'pending',kind:'hostel'};IDS.forEach(i=>{d[i]=val(i)});
  ['fatherOcc','motherOcc'].forEach(k=>{if(d[k]==='Other')d[k]='Other: '+val(k+'O')});
  ['name','father','mother'].forEach(k=>d[k]=up(d[k]));d.ifsc=up(d.ifsc);
- if(d.stayed!=='Yes'){d.feesPaid='';d.dueDetails=''}else if(d.feesPaid!=='No')d.dueDetails='';
+ if(d.stayed!=='Yes'){d.feesPaid='';d.dueDetails='';['prevAdmDate','prevReceipt','prevHsClass','prevSec','prevRoll'].forEach(k=>d[k]='')}else if(d.feesPaid!=='No')d.dueDetails='';
  d.photo=photo;d.sign=signImg;d.decl=true;
  d.ref='HS'+String(YEAR).slice(-2)+'-'+Math.random().toString(36).slice(2,7).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
  d.ts=firebase.firestore.FieldValue.serverTimestamp();
