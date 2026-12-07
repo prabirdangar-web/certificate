@@ -1150,7 +1150,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
 <div class="fo"><div id="tfMode">Offline mode</div><button id="tfSign"><span class="ic">👤</span><span class="l">Sign in</span></button><button id="tfCol"><span class="ic">«</span><span class="l">Collapse</span></button></div></nav>
 <div id="tfLogin"><b style="font-size:13px">Firebase sign in</b><input type="email" id="tfE" placeholder="Email" autocomplete="username"><input type="password" id="tfP" placeholder="Password" autocomplete="current-password"><button class="dv-b" type="button" onclick="TFDB.login()">Sign in</button><button class="dv-b" type="button" onclick="pt_googleLogin()">Google</button><button class="dv-b g" type="button" onclick="TFDB.logout()">Sign out</button><span id="tfLm" style="font-size:11px;color:#b00020"></span></div>
 <!-- NEW PANELS -->
-<div id="homePanel" class="tf-new-panel"><div id="homeBody"></div><div id="homeNewAdm"></div></div>
+<div id="homePanel" class="tf-new-panel"><div id="homeBody"></div><div id="homeNewAdm"><div class="dv-c adw-launch" data-r="au" style="border-top:5px solid #3a47c9"><h3>📝 Take admission here — no link needed</h3><p class="am-msg" style="margin:0 0 8px">Opens the <b>same application form as the online links</b> (same fields, same saving, same flow: staff verify → admin approve). Use it for parents who come to the office.</p><div class="am-row"><button class="dv-b" type="button" onclick="ADW.open('vx')">📝 Classes V – IX</button><button class="dv-b" type="button" style="background:#3a47c9" onclick="ADW.open('xi')">📝 Class XI</button><button class="dv-b" type="button" style="background:#8a3b00" onclick="ADW.open('h')">📝 Hostel (ছাত্রাবাস)</button></div></div></div></div>
 <div id="setupPanel" class="tf-new-panel"><div id="setupBody"></div></div>
 
 <div id="marksPanel" class="tf-new-panel">
@@ -2895,7 +2895,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
   <div id="amProm" class="am-box" style="display:none"></div>
   <p id="amPMsg" class="am-msg"></p><p id="amTrialInfo" class="am-msg bad"></p>
  </div>
- <div id="naSlot" style="display:none"></div><div class="dv-c" id="naCard"><h3 id="naTitle">2 · New admission — one by one (roll no. &amp; register Sl. No. are automatic · admin only)</h3>
+ <div class="dv-c u-ok adw-launch" data-r="au" style="border-top:5px solid #3a47c9"><h3>📝 Take admission here — no link needed</h3><p class="am-msg" style="margin:0 0 8px">Opens the <b>same application form as the online links</b> (same fields, same saving, same flow: staff verify → admin approve). Use it for parents who come to the office.</p><div class="am-row"><button class="dv-b" type="button" onclick="ADW.open('vx')">📝 Classes V – IX</button><button class="dv-b" type="button" style="background:#3a47c9" onclick="ADW.open('xi')">📝 Class XI</button><button class="dv-b" type="button" style="background:#8a3b00" onclick="ADW.open('h')">📝 Hostel (ছাত্রাবাস)</button></div></div><div id="naSlot" style="display:none"></div><div class="dv-c" id="naCard"><h3 id="naTitle">2 · New admission — one by one (roll no. &amp; register Sl. No. are automatic · admin only)</h3>
    <div class="na-f">
     <div class="na-sec">Student</div>
     <label class="s6">Student name <input id="naName" class="am-yel na-nm" type="text" list="dlStuName" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Full name of student"></label>
@@ -6400,6 +6400,217 @@ const HOSTEL=(function(){
  const printPro=id=>{const a=apps.find(x=>x._id===id);if(a)OFFF.openPrint(OFFF.build('H',+a.year||yr(),a,false))};
  setTimeout(lab,0);document.addEventListener('change',e=>{if(e.target&&e.target.id==='amYear')lab()});
  return{link,copyLink,load,draw,setStatus,del,csv,print:printPro,lab,blankDl,blankPrint};
+})();
+</script>
+
+<style>
+/* ===== Staff application window (ADW) ===== */
+#awOv{position:fixed;inset:0;z-index:10050;background:rgba(10,24,16,.58);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto}
+#awOv.on{display:flex}
+.aw-box{background:#fff;border-radius:14px;width:min(1060px,100%);margin:auto;box-shadow:0 18px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;max-height:calc(100vh - 24px);overflow:hidden}
+.aw-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#145828;color:#fff}
+.aw-hd h3{margin:0;font-size:15px;flex:1;min-width:200px}
+.aw-hd small{display:block;font-weight:500;opacity:.85;font-size:11px}
+.aw-x{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;font-size:18px;width:36px;height:34px;cursor:pointer}
+.aw-tabs{display:flex;gap:6px;padding:8px 14px;background:#eef3ef;border-bottom:1px solid #d5e0d8;flex-wrap:wrap}
+.aw-tabs button{border:2px solid transparent;background:#fff;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:800;cursor:pointer;color:#145828}
+.aw-tabs button.on{background:#145828;color:#fff}
+.aw-tabs button[data-m=xi].on{background:#3a47c9}.aw-tabs button[data-m=h].on{background:#8a3b00}
+.aw-bd{overflow:auto;padding:12px 16px 4px;flex:1}
+.aw-f{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px 12px;align-items:start}
+.aw-f>label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#3b4a40;min-width:0}
+.aw-s2{grid-column:span 2}.aw-s3{grid-column:span 3}.aw-s4{grid-column:span 4}.aw-s6{grid-column:span 6}.aw-s8{grid-column:span 8}.aw-s12{grid-column:span 12}
+.aw-sec{grid-column:1/-1;margin-top:8px;padding-bottom:3px;border-bottom:1px solid #dfe8e1;font-size:10.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#145828}
+.aw-sec small{text-transform:none;letter-spacing:0;font-weight:500;color:#667}
+.aw-f input:not([type=checkbox]):not([type=file]),.aw-f select{height:34px;box-sizing:border-box;padding:0 9px;border:1px solid #c5d3c8;border-radius:8px;background:#fbfdfb;font-size:13.5px;color:#14231a;font-weight:500;width:100%}
+.aw-f input:focus,.aw-f select:focus{outline:0;border-color:#145828;box-shadow:0 0 0 3px rgba(20,88,40,.14);background:#fff}
+.aw-f input[readonly]{background:#f1f4f1;color:#556}
+.aw-f input.aw-up{text-transform:uppercase;font-weight:700}
+.aw-f .bad{border-color:#c92a2a!important;background:#fff5f5!important}
+.aw-r{color:#b00020}
+.aw-ck{flex-direction:row!important;align-items:center;gap:8px!important;height:34px}.aw-ck input{width:20px;height:20px}
+.aw-ph{display:flex;gap:12px;align-items:center}.aw-ph img{width:60px;height:74px;object-fit:cover;border:1px solid #999;border-radius:6px;background:#f3f3f3}
+.aw-ft{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid #d5e0d8;background:#f6f9f6}
+.aw-ft label{font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center}
+.aw-msg{padding:6px 16px;font-size:13px;font-weight:700;margin:0}.aw-msg.bad{color:#b00020}
+.aw-ok{margin:8px 16px;padding:10px 12px;border-radius:10px;background:#e6f6ea;border:1px solid #9fd4ab;font-size:13.5px}
+@media(max-width:760px){.aw-f>label{grid-column:span 12!important}.aw-f>label.aw-h2{grid-column:span 6!important}}
+@media print{#awOv{display:none!important}}
+</style>
+<script>
+/* ===== STAFF APPLICATION WINDOW — take admission inside the panel, no public link needed =====
+   Same fields, same Firestore collections (admApps / hostelApps) and same status flow
+   (pending → staff verify → admin approve) as admission.html, admission-xi.html and admission-hostel.html. */
+const ADW=(function(){
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const C=()=>{try{return ADM.hostelCtx()}catch(e){return {}}};
+ const CL5=['V','VI','VII','VIII','IX'],CL8=['V','VI','VII','VIII','IX','X','XI','XII'];
+ const CASTE=['GENERAL','OBC-A','OBC-B','SC','ST'];
+ const INC=['Below ₹1,00,000','₹1,00,000 – ₹2,50,000','₹2,50,000 – ₹5,00,000','Above ₹5,00,000'];
+ const SUB=[['Physics','S'],['Chemistry','S'],['Mathematics','SAV'],['Biology','S'],['Computer Science (COMS)','S'],['Computer Application (COMA)','SA'],['History','AV'],['Geography','AV'],['Philosophy','AV'],['Political Science','AV'],['Sanskrit','AV']];
+ const FOR={Science:'S',Arts:'A',Vocational:'V'};
+ const MK={'Physics':'mpPS','Chemistry':'mpPS','Biology':'mpLS','Mathematics':'mpMA','Computer Science (COMS)':'mpMA','Geography':'mpGE'};
+ /* field: [key,label,kind,span,options|length,required,default]
+    kinds: T caps text · t text · b Bengali text · e e-mail · d date · n digits(len) · N number · s select · x fixed · c checkbox · # section heading
+    required: 1 always · 'hs' if stayed last year · 'due' if fees not paid · 'voc' if Vocational · 'nv' if not Vocational */
+ function common(xi){const L=[['#','Admission sought']];
+  if(xi)L.push(['cls','Class applying for','x',3,['XI'],1,'XI'],['medium','Medium','s',3,['Bengali','Santali'],1],['stream','Stream','s',3,['Science','Arts','Vocational'],1]);
+  else L.push(['cls','Class applying for','s',3,CL5,1],['medium','Medium of instruction','s',3,['Bengali','Santali','English','Other'],1]);
+  L.push(['#','Student details'],
+   ['name','Student’s full name (as in birth certificate)','T',6,0,1],['nameBn','Name in Bengali','b',4],['sex','Sex','s',2,['Male','Female','Other'],1],
+   ['dob','Date of birth','d',3,0,1],['pob','Place of birth','T',3,0,1],['blood','Blood group','s',2,['A+','A-','B+','B-','AB+','AB-','O+','O-']],['nationality','Nationality','s',2,['Indian','Other'],1,'Indian'],
+   ['religion','Religion','s',3,['Hindu','Muslim','Christian','Buddhist','Sikh','Jain','Other'],1],['tongue','Mother tongue','s',3,['Bengali','Santali','Hindi','Urdu','Nepali','Odia','English','Other'],1],
+   ['caste','Caste / category','s',3,CASTE,1],['casteCert','Caste certificate no.','T',3],
+   ['sikshaId','Banglar Siksha Portal ID (14 digits)','n',4,14,1],['aadhaar','Aadhaar no. (12 digits)','n',4,12,1],['kanya','Kanyashree K-ID / application no. (girls, if any)','T',4],
+   ['disab','Differently abled?','s',3,['Yes','No']],['disabType','Type & % of disability','T',3],['bpl','Family below poverty line (BPL / AAY)?','s',3,['Yes','No']],['bplNo','BPL / ration card no.','T',3],
+   ['#','Parents / guardian'],
+   ['father','Father’s name','T',6,0,1],['fatherOcc','Occupation','T',3],['fatherEdu','Education','T',3],
+   ['mother','Mother’s name','T',6,0,1],['motherOcc','Occupation','T',3],['motherEdu','Education','T',3],
+   ['guardian','Guardian’s name','T',4],['guardianRel','Relation of primary contact person with student','T',4],['income','Annual family income','s',4,INC],
+   ['fatherMob','Father’s mobile (10 digits)','n',3,10],['motherMob','Mother’s mobile (10 digits)','n',3,10],['mobile','Primary contact mobile (10 digits)','n',3,10,1],['whatsapp','WhatsApp no. (10 digits)','n',3,10],
+   ['email','E-mail','e',6],
+   ['#','Address'],
+   ['village','Village / Town','T',4,0,1],['po','Post Office','T',4,0,1],['ps','Police Station','T',4,0,1],
+   ['block','Block','T',3],['dist','District','T',3,0,1,'BANKURA'],['pin','PIN code (6 digits)','n',3,6,1,'722152'],['state','State','T',3,0,0,'WEST BENGAL'],
+   ['transport','How student comes to school','s',4,['Walk','Cycle','Bus / Van','Other']],['permSame','Permanent address same as above','c',4],['permAddr','If different, write here','T',4],
+   ['#','Previous school <small>(for Class XI: the school where Madhyamik was passed · for Class V: the primary school)</small>'],
+   ['prevSchool','Name of last school','T',6,0,1],['prevAddr','Address of last school','T',4,0,1],['prevClass','Last class passed','T',2,0,1],
+   ['prevBoard','Board / type','s',4,['WBBPE (Primary)','WBBSE','WBCHSE','CBSE','ICSE','Madrasah','Private / Other'],1],['prevYear','Year of passing (4 digits)','n',2,4,1],['prevMarks','Marks / %','t',2,0,1],['sibling','Brother / sister already in this school?','T',4],
+   ['tcNo','Transfer Certificate (TC) no.','T',4],['tcDate','TC date','d',3],
+   ['#','Bank account for scholarships <small>(optional)</small>'],
+   ['accName','Account holder name','T',3],['bank','Bank & branch','T',3],['accNo','Account no.','n',3,18],['ifsc','IFSC code','T',3]);
+  if(xi)L.push(['#','Madhyamik (Class X) result <small>(enter marks exactly as in the mark-sheet)</small>'],
+   ['mpRoll','Madhyamik roll & number','T',3,0,1],['mpYear','Year of passing (4 digits)','n',3,4,1],['mpMarks','Total marks (out of 700)','N',3,700,1],['mpPct','M.P. percentage (auto if blank)','N',3,100],
+   ['mpMA','Mathematics (100)','N',3,100],['mpPS','Physical Science (100)','N',3,100],['mpLS','Life Science (100)','N',3,100],['mpGE','Geography (100)','N',3,100],
+   ['#','Subjects for Class XI <small>(min. 5 = 2 languages + 3 electives; 1 optional elective may be added · Vocational: 2 electives + trade)</small>'],
+   ['lang1','Language 1 (automatic from medium)','x',3,['Bengali','Santali'],1,'Bengali'],['lang2','Language 2 (automatic)','x',3,['English'],1,'English'],['trade','Vocational trade / course (Vocational only)','T',6,0,'voc'],
+   ['el1','Elective 1','s',3,[],1],['el2','Elective 2','s',3,[],1],['el3','Elective 3','s',3,[],'nv'],['opt','Optional elective','s',3,[]]);
+  return L}
+ const HOST=[['#','Admission sought'],
+  ['cls','Class applying for','s',4,CL8,1],['gender','Gender','x',4,['Boy'],1,'Boy'],['caste','Category (SC / ST only)','s',4,['SC','ST'],1],
+  ['#','Student details'],
+  ['nameBn','Student’s name in Bengali','b',6,0,1],['name','Student’s name in English (CAPITAL)','T',6,0,1],
+  ['dob','Date of birth','d',4,0,1],['aadhaar','Aadhaar no. of student (12 digits)','n',4,12,1],['mobile','Guardian’s mobile no. (WhatsApp, 10 digits)','n',4,10,1],
+  ['#','Parents / guardian'],
+  ['fatherBn','Father’s name in Bengali','b',6,0,1],['father','Father’s name in English','T',6,0,1],
+  ['motherBn','Mother’s name in Bengali','b',6,0,1],['mother','Mother’s name in English','T',6,0,1],
+  ['fatherOcc','Father’s occupation','T',6,0,1],['motherOcc','Mother’s occupation','T',6,0,1],
+  ['#','Address & distance from school'],
+  ['village','Village / Town','T',3,0,1],['po','Post Office','T',3,0,1],['ps','Police Station','T',3,0,1],['block','Block','T',3,0,1],
+  ['dist','District','T',3,0,1,'BANKURA'],['state','State','T',3,0,1,'WEST BENGAL'],['pin','PIN code (6 digits)','n',3,6,1,'722152'],['distKm','Distance home → school in km (min. 4)','N',3,500,1],
+  ['#','Previous school & hostel record'],
+  ['prevSchool','Last school attended','T',6,0,1],['prevClass','Last class passed','T',3,0,1],
+  ['stayed','Stayed in this school hostel last year?','s',4,['Yes','No'],1],['feesPaid','All hostel fees of last year deposited?','s',4,['Yes','No'],'hs'],['dueDetails','If not deposited — details and reason','T',4,0,'due'],
+  ['prevAdmDate','Last year’s hostel admission date','d',3,0,'hs'],['prevReceipt','Admission receipt no.','T',3,0,'hs'],['prevHsClass','Class','T',2,0,'hs'],['prevSec','Section','T',2,0,'hs'],['prevRoll','Roll','T',2,0,'hs'],
+  ['#','Bank account of student <small>(hostel charge is credited here)</small>'],
+  ['accNo','Bank account no.','n',6,18,1],['ifsc','IFSC code','T',6,0,1]];
+ const SPEC={vx:common(false),xi:common(true),h:HOST};
+ const META={vx:{t:'Classes V – IX',col:'admApps',pre:'ST',kind:'school'},xi:{t:'Class XI',col:'admApps',pre:'XI',kind:'xi'},h:{t:'Hostel (ছাত্রাবাস) — SC / ST boys',col:'hostelApps',pre:'HS',kind:'hostel'}};
+ const sessOf=(m,y)=>m==='xi'?y+'-'+String(y+1).slice(-2):String(y);
+ let cur='vx',built={},photo={},last=null;
+ const fid=(m,k)=>'aw_'+m+'_'+k;
+ function fld(m,f){const [k,l,t,sp,o,rq,df]=f;
+  if(k==='#')return '<div class="aw-sec">'+l+'</div>';
+  const id=fid(m,k),star=rq?' <b class="aw-r">*</b>':'',w='<label class="aw-s'+(sp||4)+'" id="'+id+'_w">';
+  if(t==='c')return '<label class="aw-s'+(sp||4)+' aw-ck" id="'+id+'_w"><input type="checkbox" id="'+id+'"> '+esc(l)+'</label>';
+  let inp;
+  if(t==='s'){inp='<select id="'+id+'">'+((df||!(o&&o.length))?'':'<option value="">— select —</option>')+(o||[]).map(v=>'<option'+(v===df?' selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select>'}
+  else if(t==='x'){inp='<input id="'+id+'" value="'+esc(df||'')+'" readonly>'}
+  else if(t==='d')inp='<input id="'+id+'" type="date">';
+  else if(t==='n')inp='<input id="'+id+'" type="text" inputmode="numeric" maxlength="'+o+'" autocomplete="off" oninput="this.value=this.value.replace(/\\D/g,\'\').slice(0,'+o+')" value="'+esc(df||'')+'">';
+  else if(t==='N')inp='<input id="'+id+'" type="text" inputmode="decimal" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9.]/g,\'\')">';
+  else if(t==='e')inp='<input id="'+id+'" type="email" autocomplete="off">';
+  else if(t==='b')inp='<input id="'+id+'" type="text" lang="bn" autocomplete="off">';
+  else inp='<input id="'+id+'" type="text" class="'+(t==='T'?'aw-up':'')+'" autocomplete="off" autocapitalize="'+(t==='T'?'characters':'off')+'" spellcheck="false" value="'+esc(df||'')+'"'+(k==='village'?' list="dlVillage"':'')+'>';
+  return w+esc(l)+star+inp+'</label>'}
+ function build(m){
+  const photoBlk='<div class="aw-sec">Photo <small>(optional — passport size, shown on the printed application)</small></div><label class="aw-s12"><span class="aw-ph"><img id="aw_'+m+'_pv" alt=""><span><input type="file" accept="image/*" onchange="ADW.pick(\''+m+'\',this)"><br><small id="aw_'+m+'_pm" style="font-weight:500;color:#667">No photo chosen</small></span></span></label>';
+  const box=$('aw_'+m);box.innerHTML='<div class="aw-f">'+SPEC[m].map(f=>fld(m,f)).join('')+photoBlk+'</div>';photo[m]='';
+  const on=(k,fn)=>{const e=$(fid(m,k));if(e)e.addEventListener('change',fn)};
+  if(m==='xi'){on('stream',()=>xiSubj());on('medium',()=>{$(fid('xi','lang1')).value=$(fid('xi','medium')).value||'Bengali'});xiSubj()}
+  if(m==='h'){on('stayed',hsToggle);on('feesPaid',hsToggle);hsToggle()}}
+ function xiSubj(){const st=$(fid('xi','stream')).value,fl=FOR[st]||'';
+  ['el1','el2','el3','opt'].forEach(k=>{const e=$(fid('xi',k)),pv=e.value;
+   e.innerHTML='<option value="">— select —</option>'+SUB.filter(s=>!fl||s[1].indexOf(fl)>=0).map(s=>'<option>'+esc(s[0])+'</option>').join('');
+   if(pv&&Array.from(e.options).some(o=>o.value===pv))e.value=pv});
+  const voc=st==='Vocational';$(fid('xi','el3')).disabled=voc;if(voc)$(fid('xi','el3')).value='';
+  const tr=$(fid('xi','trade'));tr.disabled=!voc;if(!voc)tr.value=''}
+ function hsToggle(){const y=$(fid('h','stayed')).value==='Yes',n=y&&$(fid('h','feesPaid')).value==='No';
+  const sh=(k,v)=>{const w=$(fid('h',k)+'_w');if(w)w.style.display=v?'':'none'};
+  ['feesPaid','prevAdmDate','prevReceipt','prevHsClass','prevSec','prevRoll'].forEach(k=>sh(k,y));sh('dueDetails',n)}
+ const isReq=(r,d)=>r===1||(r==='hs'&&d.stayed==='Yes')||(r==='due'&&d.feesPaid==='No'&&d.stayed==='Yes')||(r==='voc'&&d.stream==='Vocational')||(r==='nv'&&d.stream&&d.stream!=='Vocational');
+ function collect(m){const d={};
+  SPEC[m].forEach(f=>{const k=f[0];if(k==='#')return;const e=$(fid(m,k));if(!e)return;const w=$(fid(m,k)+'_w');if(w&&w.style.display==='none')return;
+   if(e.disabled)return;let v=f[2]==='c'?(e.checked?true:''):String(e.value||'').trim();
+   if(f[2]==='T')v=v.replace(/\s+/g,' ').toUpperCase();if(f[2]==='e')v=v.toLowerCase();if(v!=='')d[k]=v});
+  return d}
+ function say(t,bad){const e=$('awMsg');e.textContent=t;e.className='aw-msg'+(bad?' bad':'')}
+ function mark(m,keys){SPEC[m].forEach(f=>{const e=$(fid(m,f[0]));if(e)e.classList.remove('bad')});keys.forEach(k=>{const e=$(fid(m,k));if(e)e.classList.add('bad')})}
+ function compress(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej();r.onload=()=>{const im=new Image();im.onerror=()=>rej();im.onload=()=>{
+   let h=360,q=.82,out='';const sc=Math.min(1,h/im.height,360/im.width),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+   for(;q>.3;q-=.1){out=cv.toDataURL('image/jpeg',q);if(out.length<110000)break}res(out)};im.src=r.result};r.readAsDataURL(file)})}
+ async function pick(m,inp){const f=inp.files&&inp.files[0];if(!f)return;try{photo[m]=await compress(f);$('aw_'+m+'_pv').src=photo[m];$('aw_'+m+'_pm').textContent='Photo ready ('+Math.round(photo[m].length/1024)+' KB)'}catch(e){photo[m]='';$('aw_'+m+'_pm').textContent='Could not read that image.'}}
+ function xiCheck(d){const e=[],w=[];const el=[d.el1,d.el2,d.el3,d.opt].filter(Boolean);
+  if(new Set(el).size!==el.length)e.push('The same subject is chosen twice in electives.');
+  if(el.indexOf('Computer Science (COMS)')>=0&&el.indexOf('Computer Application (COMA)')>=0)e.push('Take only one of Computer Science (COMS) / Computer Application (COMA).');
+  if(d.stream==='Science'&&!el.some(s=>s==='Physics'||s==='Chemistry'||s==='Mathematics'||s==='Biology'))w.push('No core Science subject chosen.');
+  const mt=+d.mpMarks;if(d.mpMarks&&(isNaN(mt)||mt>700))e.push('Madhyamik total marks cannot be more than 700.');
+  ['mpMA','mpPS','mpLS','mpGE'].forEach(k=>{if(d[k]!=null&&(isNaN(+d[k])||+d[k]>100))e.push('Subject marks cannot be more than 100 ('+k+').')});
+  el.forEach(s=>{const k=MK[s];if(k&&d[k]!=null&&+d[k]<35)w.push(s+' needs minimum 35 in Madhyamik (entered '+d[k]+').')});
+  return {e,w}}
+ async function save(m){
+  const c=C();if(!c.db||!(c.auth&&c.auth.currentUser)){say('Sign in first (sidebar → Sign in).',1);return}
+  await c.roleP;const d=collect(m),meta=META[m],y=c.yr();
+  const miss=SPEC[m].filter(f=>f[0]!=='#'&&f[5]&&isReq(f[5],d)&&!d[f[0]]);
+  const inc=$('awInc').checked;mark(m,miss.map(f=>f[0]));
+  if(miss.length&&!inc){say('Fill the compulsory (*) fields: '+miss.map(f=>f[1]).join(' · ')+'  — or tick “Save even if incomplete”.',1);const e=$(fid(m,miss[0][0]));if(e)e.scrollIntoView({block:'center'});return}
+  const fmt=[];SPEC[m].forEach(f=>{const k=f[0];if(k==='#'||d[k]==null)return;
+   if(f[2]==='n'&&f[4]!==18&&String(d[k]).length!==f[4])fmt.push(f[1]+' must be exactly '+f[4]+' digits');
+   if(k==='accNo'&&!/^\d{6,18}$/.test(d[k]))fmt.push('Account no. must be 6–18 digits');
+   if(k==='ifsc'&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(d[k]))fmt.push('IFSC code looks wrong (e.g. SBIN0001234)')});
+  if(fmt.length){say(fmt.join(' · '),1);return}
+  if(m==='xi'){if(d.mpMarks&&!d.mpPct)d.mpPct=(+d.mpMarks/7).toFixed(2);
+   const x=xiCheck(d);if(x.e.length){say(x.e.join(' · '),1);return}
+   if(x.w.length&&!confirm('Please check:\n\n• '+x.w.join('\n• ')+'\n\nSave anyway?'))return;
+   d.subj=[d.el1,d.el2,d.el3].filter(Boolean).join(', ')+(d.opt?' (+ optional '+d.opt+')':'')+(d.trade?' · trade: '+d.trade:'')}
+  if(m==='h'){const km=parseFloat(d.distKm);if(!isNaN(km)&&km<4&&!confirm('Distance is under 4 km — the hostel rule needs at least 4 km.\n\nSave anyway?'))return}
+  try{if(d.aadhaar){const q=await c.db.collection(meta.col).where('year','==',y).where('aadhaar','==',d.aadhaar).limit(3).get();
+    if(!q.empty&&!confirm('An application with this Aadhaar number already exists for '+y+' ('+q.docs.map(x=>x.data().name).join(', ')+').\n\nSave another one?'))return}}catch(e){}
+  const ref=meta.pre+y+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  const doc=Object.assign({year:y,status:'pending',ref,source:'staff-entry',enteredBy:c.meMail()},d,{ts:firebase.firestore.FieldValue.serverTimestamp()});
+  if(m==='xi')doc.cls='XI';if(m==='h')doc.gender='Boy';if(photo[m])doc.photo=photo[m];
+  const ver=$('awVer').checked,lim=m==='h'?60:90;
+  if(Object.keys(doc).length>=lim){say('Too many fields filled for one record — remove some optional entries.',1);return}
+  const btn=$('awSave');btn.disabled=true;say('Saving…');
+  try{const r=await c.db.collection(meta.col).add(doc);let st='pending';
+   if(ver){await c.db.collection(meta.col).doc(r.id).update({staffOk:{by:c.meMail(),at:Date.now()},staffNote:'Documents checked (entered by staff)',status:'verified'});st='verified'}
+   try{c.db.collection('admStatus').doc(ref).set({ref,status:st,kind:meta.kind,year:y,name:doc.name||'',cls:doc.cls||'',sex:doc.sex||'',m4:String(doc.mobile||'').slice(-4),at:Date.now()},{merge:true}).catch(()=>{})}catch(e){}
+   last={m,y,doc:Object.assign({},doc,{ts:{seconds:Math.floor(Date.now()/1000)},status:st,staffOk:ver?{by:c.meMail(),at:Date.now()}:undefined})};
+   build(m);if(m!=='h'||1)mark(m,[]);
+   const o=$('awOk');o.style.display='block';o.innerHTML='✔ <b>'+esc(doc.name)+'</b> saved — Application No. <b>'+esc(ref)+'</b> · '+(ver?'documents verified, ':'waiting for staff verification, ')+'sent to <b>Admin</b> for approval. '+(m==='h'?'':'Class, section, roll no. and register Sl. No. are given by admin. ')+'<button class="dv-b" type="button" onclick="ADW.printLast()">🖨 Print filled form</button>';
+   say('');try{if(m==='h'&&$('hsList')&&$('hsList').style.display==='block'&&window.HOSTEL)HOSTEL.load()}catch(e){}}
+  catch(e){say('Failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — check the admApps / hostelApps rules (staff must be allowed to create).':''),1)}
+  btn.disabled=false}
+ function printLast(){if(!last)return;try{OFFF.openPrint(last.m==='h'?OFFF.build('H',last.y,last.doc,false):OFFF.fill(last.doc))}catch(e){alert('Could not open the print view.')}}
+ function head(){const y=(C().yr||(()=>new Date().getFullYear()+1))();$('awSes').textContent='Admission year '+y+' · session '+sessOf(cur,y)+' — change the year on the Admission page if needed'}
+ function show(m){cur=m;['vx','xi','h'].forEach(k=>{$('aw_'+k).style.display=k===m?'block':'none';const b=document.querySelector('#awOv .aw-tabs button[data-m='+k+']');if(b)b.classList.toggle('on',k===m)});
+  $('awTitle').firstChild.textContent='📝 Take admission — '+META[m].t;head();$('awOk').style.display='none';say('')}
+ function ensure(){if($('awOv'))return;const o=document.createElement('div');o.id='awOv';
+  o.innerHTML='<div class="aw-box"><div class="aw-hd"><h3 id="awTitle">x<small id="awSes"></small></h3><button class="aw-x" type="button" title="Close" onclick="ADW.close()">✕</button></div>'+
+   '<div class="aw-tabs"><button type="button" data-m="vx" onclick="ADW.open(\'vx\')">Classes V – IX</button><button type="button" data-m="xi" onclick="ADW.open(\'xi\')">Class XI</button><button type="button" data-m="h" onclick="ADW.open(\'h\')">Hostel (ছাত্রাবাস)</button></div>'+
+   '<div class="aw-bd"><div id="aw_vx"></div><div id="aw_xi" style="display:none"></div><div id="aw_h" style="display:none"></div></div>'+
+   '<div id="awOk" class="aw-ok" style="display:none"></div><p class="aw-msg" id="awMsg"></p>'+
+   '<div class="aw-ft"><button class="dv-b" id="awSave" type="button" onclick="ADW.save(ADW.cur())">✔ Submit for admin approval</button><button class="dv-b g" type="button" onclick="ADW.clear()">Clear form</button><button class="dv-b g" type="button" onclick="ADW.close()">Close</button>'+
+   '<label><input type="checkbox" id="awVer"> Original documents checked (staff verification)</label><label><input type="checkbox" id="awInc"> Save even if some * fields are blank</label></div></div>';
+  document.body.appendChild(o);o.addEventListener('mousedown',e=>{if(e.target===o)close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&o.classList.contains('on'))close()});
+  ['vx','xi','h'].forEach(build)}
+ function open(m){const c=C();if(!c.db||!(c.auth&&c.auth.currentUser)){alert('Sign in first (sidebar → Sign in).');return}
+  ensure();$('awOv').classList.add('on');document.body.style.overflow='hidden';show(m||'vx')}
+ function close(){const o=$('awOv');if(o)o.classList.remove('on');document.body.style.overflow=''}
+ function clear(){if(!confirm('Clear everything typed in this form?'))return;build(cur);$('awOk').style.display='none';say('')}
+ return{open,close,clear,save,pick,printLast,cur:()=>cur}
 })();
 </script>
 
