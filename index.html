@@ -3102,10 +3102,10 @@ const FEE=(function(){
  let fees=JSON.parse(JSON.stringify(DEF));
  try{const s=localStorage.getItem('tfhsFees2');if(s){const o=JSON.parse(s);Object.keys(o).forEach(k=>{if(fees[k]&&Array.isArray(o[k])&&o[k].length===HEADS.length)fees[k]=o[k]})}}catch(e){}
  /* Form fill-up (sent-up) fee, Class X & XII */
- const FK=['enrol','proc','conv','centre','misc'];
+ const FK=['enrol','proc','conv','centre','misc','puja','farewell'];
  let formFee={};Object.keys(DEF).concat(['HOSTEL']).forEach(k=>formFee[k]=0);
  try{const s=localStorage.getItem('tfhsFormFee');if(s){const o=JSON.parse(s);Object.keys(o).forEach(k=>{if(k in formFee)formFee[k]=+o[k]||0})}}catch(e){}
- const FD=()=>({enrol:155,proc:30,conv:30,centre:70,misc:25});
+ const FD=()=>({enrol:155,proc:30,conv:30,centre:70,misc:25,puja:0,farewell:0});
  let fills={X:FD(),XII:FD()};
  try{const s=localStorage.getItem('tfhsFill');if(s){const o=JSON.parse(s);if(o&&(o.X||o.XII)){['X','XII'].forEach(c=>{if(o[c])Object.assign(fills[c],o[c])})}else if(o){['X','XII'].forEach(c=>Object.assign(fills[c],o))}}}catch(e){}
  const clsF=k=>String(k).toUpperCase().indexOf('XII')===0?'XII':'X';
@@ -3132,14 +3132,14 @@ const FEE=(function(){
   const KEYS=Object.keys(DEF),LB=k=>k.indexOf('-')<0?k:k.split('-')[0]+' '+STL[k.split('-')[1]];
   $('fcFees').innerHTML='<div style="overflow-x:auto"><table class="fc-tbl"><tr><th>Class</th>'+HEADS.map(h=>'<th>'+h+'</th>').join('')+'<th>Total</th><th style="background:#8a5600;color:#fff">Form fee (Rs.)</th></tr>'+
    KEYS.map(c=>'<tr><td><b>'+LB(c)+'</b></td>'+fees[c].map((v,i)=>'<td><input type="number" min="0" data-c="'+c+'" data-i="'+i+'" value="'+v+'"></td>').join('')+'<td id="fcT_'+c+'"><b>'+tot(c)+'</b></td><td><input type="number" min="0" data-ff="'+c+'" value="'+(formFee[c]||0)+'"></td></tr>').join('')+'<tr><td><b>HOSTEL</b></td><td colspan="'+(HEADS.length+1)+'" style="text-align:left;font-size:11px;color:#555">Hostel — form fee only, no admission fee</td><td><input type="number" min="0" data-ff="HOSTEL" value="'+(formFee.HOSTEL||0)+'"></td></tr></table></div>'+
-   '<h3 style="margin:16px 0 6px;font-size:14px">Form fill-up (sent-up) — Class X &amp; XII, separate amounts (Rs.)</h3><table class="fc-tbl"><tr><th>Class</th><th>Enrolment Fee</th><th>Form Processing</th><th>Convenience Fee</th><th>Centre Fee</th><th>Misc Fee</th><th>Total</th></tr>'+['X','XII'].map(c=>'<tr><td><b>Class '+c+'</b></td>'+FK.map(k=>'<td><input type="number" min="0" data-f="'+c+'|'+k+'" value="'+fills[c][k]+'"></td>').join('')+'<td id="fcFT_'+c+'"><b>'+fillTot(c)+'</b></td></tr>').join('')+'</table>'+
+   '<h3 style="margin:16px 0 6px;font-size:14px">Form fill-up (sent-up) — Class X &amp; XII, separate amounts (Rs.)</h3><table class="fc-tbl"><tr><th>Class</th><th>Enrolment Fee</th><th>Form Processing</th><th>Convenience Fee</th><th>Centre Fee</th><th>Misc Fee</th><th>Saraswati Puja Fee</th><th>Farewell Fee</th><th>Total</th></tr>'+['X','XII'].map(c=>'<tr><td><b>Class '+c+'</b></td>'+FK.map(k=>'<td><input type="number" min="0" data-f="'+c+'|'+k+'" value="'+fills[c][k]+'"></td>').join('')+'<td id="fcFT_'+c+'"><b>'+fillTot(c)+'</b></td></tr>').join('')+'</table>'+
    '<p style="font-size:12px;color:#555;margin:8px 0 0">Registration Fee (Class IX &amp; XI) and Identity Card etc. (V–X) are 0 until you type the amount above. Heads with 0 are hidden on the receipt unless they are normally printed for that class.</p>'+
    '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="dv-b" type="button" onclick="FEE.push()">💾 Save for all users</button><button class="dv-b g" type="button" onclick="FEE.pull(true)">↻ Reload shared fees</button><span id="fcSync" style="font-size:12px"></span></div>';
   $('fcFees').querySelectorAll('input[data-c]').forEach(e=>e.oninput=()=>{fees[e.dataset.c][+e.dataset.i]=+e.value||0;$('fcT_'+e.dataset.c).innerHTML='<b>'+tot(e.dataset.c)+'</b>';later()});
   $('fcFees').querySelectorAll('input[data-ff]').forEach(e=>e.oninput=()=>{formFee[e.dataset.ff]=+e.value||0;later()});
    $('fcFees').querySelectorAll('input[data-f]').forEach(e=>e.oninput=()=>{const q=e.dataset.f.split('|');fills[q[0]][q[1]]=+e.value||0;$('fcFT_'+q[0]).innerHTML='<b>'+fillTot(q[0])+'</b>';later()})}
  function rowsHtml(fk,f,amt,o){
-  if(o.fill){const F=FL(fk),n2=v=>Number(v||0).toFixed(2);return '<tr><td>1. Form Fill-up Fee<br><small>&bull; Enrolment Fee &ndash; Rs.'+(+F.enrol||0)+'<br>&bull; Form Processing &ndash; Rs.'+(+F.proc||0)+'<br>&bull; Convenience Fee &ndash; Rs.'+(+F.conv||0)+'</small></td><td class="fr-r">'+n2((+F.enrol||0)+(+F.proc||0)+(+F.conv||0))+'</td></tr><tr><td>2. Centre Fee</td><td class="fr-r">'+n2(F.centre)+'</td></tr><tr><td>3. Misc Fee</td><td class="fr-r">'+n2(F.misc)+'</td></tr>'}
+  if(o.fill){const F=FL(fk),n2=v=>Number(v||0).toFixed(2);return '<tr><td>1. Form Fill-up Fee<br><small>&bull; Enrolment Fee &ndash; Rs.'+(+F.enrol||0)+'<br>&bull; Form Processing &ndash; Rs.'+(+F.proc||0)+'<br>&bull; Convenience Fee &ndash; Rs.'+(+F.conv||0)+'</small></td><td class="fr-r">'+n2((+F.enrol||0)+(+F.proc||0)+(+F.conv||0))+'</td></tr><tr><td>2. Centre Fee</td><td class="fr-r">'+n2(F.centre)+'</td></tr><tr><td>3. Misc Fee</td><td class="fr-r">'+n2(F.misc)+'</td></tr>'+((+F.puja||0)>0?'<tr><td>4. Saraswati Puja Fee</td><td class="fr-r">'+n2(F.puja)+'</td></tr>':'')+((+F.farewell||0)>0?'<tr><td>'+((+F.puja||0)>0?5:4)+'. Farewell Fee</td><td class="fr-r">'+n2(F.farewell)+'</td></tr>':'')}
   const sh=SHOW[fk]||[];let n=0;return HEADS.map((h,i)=>(sh.includes(i)||+f[i]>0)?'<tr><td>'+(++n)+'. '+h+'</td><td class="fr-r">'+amt(f[i])+'</td></tr>':'').join('')}
  function card(tag,no,name,cls,sec,roll,ses,reg,o){
   o=o||{};const fr=!!o.free,fk=o.key||fkey(cls,stOf(o.row)),f=fees[fk]||fees[cls]||fees.V,t=o.fill?fillTot(fk):(fr?0:tot(fk)),amt=v=>v?(fr?'Waived':Number(v).toFixed(2)):'-';
