@@ -2654,7 +2654,7 @@ const TFDB=(function(){
  function summary(){const m={};CLS.forEach(c=>m[c]=[0,0]);STUDENT_DB.forEach(s=>{if(s.tcDate)return;const c=String(s.cls).trim().toUpperCase();if(m[c])m[c][/^(f|female|girl)/i.test(String(s.sex).trim())?1:0]++});
   let b=0,g=0;$('dvCls').innerHTML='<table class="dv-t"><tr><th>Class</th><th>Boys</th><th>Girls</th><th>Total</th></tr>'+CLS.map(c=>{b+=m[c][0];g+=m[c][1];return '<tr><td><b>'+c+'</b></td><td>'+m[c][0]+'</td><td>'+m[c][1]+'</td><td>'+(m[c][0]+m[c][1])+'</td></tr>'}).join('')+'<tr><th>Total</th><th>'+b+'</th><th>'+g+'</th><th>'+(b+g)+'</th></tr></table>'}
  function apply(rows,label){STUDENT_DB.length=0;rows.forEach(r=>{if(r&&r.sikshaId!=null)r.sikshaId=(function(v){const d=String(v==null?'':v).replace(/\D/g,'');return d?d.slice(-14).padStart(14,'0'):''})(r.sikshaId);STUDENT_DB.push(r)});Object.keys(STUDENT_INDEX).forEach(k=>delete STUDENT_INDEX[k]);STUDENT_DB.forEach(s=>{STUDENT_INDEX[s.cls+'|'+s.sec+'|'+s.roll]=s});
-  const se=$('session');if(se){se.value=year;se.dispatchEvent(new Event('input'))}try{lookupStudent()}catch(e){}src=label;chips();summary()}
+  const se=$('session');if(se){se.value=year;se.dispatchEvent(new Event('input'))}try{lookupStudent()}catch(e){}src=label;chips();summary();try{document.dispatchEvent(new Event('tf-students-changed'))}catch(e){}}
  function need(){if(!(auth&&auth.currentUser)){msg('Sign in first (sidebar → Sign in).',true);return false}return true}
  async function load(){if(!need())return;year=$('dvYear').value;msg('Loading '+year+'…');
   try{const m=await db.collection('certDb').doc(year).get();if(!m.exists){msg('No online database saved for '+year+' yet.',true);return}
@@ -4744,6 +4744,7 @@ function render(f){const a=document.activeElement;
 const RMAP={xiimarks:'atu',home:'atu',cert:'au',reports:'au',wifs:'au',fees:'au',adm:'au',data:'au',prom:'a',marks:'at',setup:'a',merit:'a',lists:'au',k2:'au',idc:'au'};
 document.querySelectorAll('.tf-side button[data-v]').forEach(b=>b.dataset.r=RMAP[b.dataset.v]||'a');
 document.querySelector('.tf-side').addEventListener('click',e=>{if(e.target.closest('button[data-v]'))render(true)});
+ document.addEventListener('tf-students-changed',()=>{if(document.body.dataset.view==='home')render()});
 
 /* ---------- HOME ---------- */
 R.home=()=>{
