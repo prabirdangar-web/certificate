@@ -538,7 +538,7 @@ const FEE_HEADS=[['Development Fee','উন্নয়ন ফি'],['Examinatio
 const FEE_DEF={'V':[240,0,60,0,0,0,0,0,0,0],'VI':[240,0,60,0,0,0,0,0,0,0],'VII':[240,0,60,0,0,0,0,0,0,0],'VIII':[240,0,60,0,0,0,0,0,0,0],'IX':[240,150,60,0,0,0,0,0,0,0],'X':[240,150,60,0,0,0,0,0,0,0],
  'XI-SCI':[240,0,0,40,0,100,200,0,0,0],'XI-ARTS':[240,0,0,40,0,100,0,0,0,0],'XI-PHIL':[240,0,0,40,0,100,0,200,0,0]};
 const FEE_SHOW={'V':[0,2,4,9],'VI':[0,2,4,9],'VII':[0,2,4,9],'VIII':[0,2,4,9],'IX':[0,1,2,4,8,9],'X':[0,1,2,4,9],'XI-SCI':[0,2,3,5,6,8,9],'XI-ARTS':[0,2,3,5,8,9],'XI-PHIL':[0,2,3,5,7,8,9]};
-let FEE_LIVE=null;
+let FEE_LIVE=null,FORM_FEE=null;
 const FEE_NOTE_EN='Pay the fee in cash at the school office and collect the receipt.';
 const FEE_NOTE_BN='ফি স্কুল অফিসে নগদে জমা দিয়ে রসিদ নিন।';
 const inr=n=>'₹ '+Number(n).toLocaleString('en-IN');
@@ -550,8 +550,8 @@ function feeHTML(d){
  if(!src)return '<div class="fn">Fee details will be told by the school office. / ফি-এর বিবরণ স্কুল অফিস জানাবে।</div>';
  const sh=FEE_SHOW[k]||[];let t=0,rows='';
  FEE_HEADS.forEach((h,i)=>{const v=+src[i]||0;t+=v;if(sh.indexOf(i)>=0||v>0)rows+='<tr><td>'+h[0]+'<i>'+h[1]+'</i></td><td>'+(v?inr(v):'—')+'</td></tr>'});
- return '<table class="fee"><tr><th>Fee head / খাত</th><th>Amount / টাকা</th></tr>'+rows+'<tr class="tot"><td>TOTAL TO DEPOSIT / মোট জমা</td><td>'+inr(t)+'</td></tr></table>'}
-async function feeLive(d){try{const sn=await db.collection('admConfig').doc('main').get();const f=sn.exists&&sn.data().feePub&&sn.data().feePub.fees;if(f){FEE_LIVE=f;const b=$('feeBox');if(b)b.innerHTML=feeHTML(d)}}catch(e){}}
+ return '<table class="fee"><tr><th>Fee head / খাত</th><th>Amount / টাকা</th></tr>'+(FORM_FEE&&+FORM_FEE[k]?'<tr><td>Application form fee<i>আবেদন ফর্মের মূল্য — ফর্ম সংগ্রহের সময় দিতে হবে</i></td><td>'+inr(+FORM_FEE[k])+'</td></tr>':'')+rows+'<tr class="tot"><td>TOTAL TO DEPOSIT / মোট জমা</td><td>'+inr(t)+'</td></tr></table>'}
+async function feeLive(d){try{const sn=await db.collection('admConfig').doc('main').get();const f=sn.exists&&sn.data().feePub&&sn.data().feePub.fees;if(f){FEE_LIVE=f;FORM_FEE=sn.data().feePub.formFee||null;const b=$('feeBox');if(b)b.innerHTML=feeHTML(d)}}catch(e){}}
 const SCHOOL_PHONE='03243-265114';/* optional: school office phone, e.g. '03242-xxxxxx' — shown as a tap-to-call link */
 function contactNote(d){
  const ph=SCHOOL_PHONE?' Office: <a href="tel:'+SCHOOL_PHONE.replace(/[^0-9+]/g,'')+'"><b>'+esc(SCHOOL_PHONE)+'</b></a>.':'';
@@ -771,7 +771,7 @@ $('f').addEventListener('submit',async ev=>{
  try{
   /* one document per Portal ID + session: a 2nd attempt is an "update", which the public rules refuse */
   await db.collection('admApps').doc('P'+d.sikshaId+'_'+YEAR).set(d);
-  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'xi',year:YEAR,name:d.name,cls:d.cls,stream:d.stream||'',m4:String(d.mobile).slice(-4),fk:feeKey(d),at:Date.now()})}catch(x){}
+  try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'xi',year:YEAR,name:d.name,cls:d.cls,stream:d.stream||'',m4:String(d.mobile).slice(-4),fk:feeKey(d),sex:String(d.sex||''),at:Date.now()})}catch(x){}
   $('f').classList.add('hide');
   $('done').innerHTML='<div class="card ack"><h2 style="justify-content:center">✔ Application received</h2><div>Your application reference number</div><div class="ref">'+esc(d.ref)+'</div>'+
    '<table class="sum"><tr><td>Student</td><td><b>'+esc(d.name)+'</b></td></tr><tr><td>Class applied</td><td>'+esc(d.cls)+(d.stream?' ('+esc(d.stream)+')':'')+'</td></tr><tr><td>Portal ID</td><td>'+esc(d.sikshaId)+'</td></tr><tr><td>Date of birth</td><td>'+esc(d.dob)+'</td></tr><tr><td>Father</td><td>'+esc(d.father)+'</td></tr><tr><td>Contact</td><td>'+esc(d.mobile)+'</td></tr><tr><td>Session</td><td>'+SES+'</td></tr></table>'+
@@ -828,27 +828,36 @@ addBn();paint();loadGate();
  var $=function(i){return document.getElementById(i)};
  var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
  var KIND='xi';
- function box(bg,col,h){$('stRes').innerHTML='<div class="res" style="background:'+bg+';color:'+col+';border:1px solid '+col+'">'+h+'</div>'}
+ var EXTRA='';function box(bg,col,h){$('stRes').innerHTML='<div class="res" style="background:'+bg+';color:'+col+';border:1px solid '+col+'">'+h+EXTRA+'</div>'}
+  function stFee(d,cf){var fp=cf.feePub||{},fk=d.fk||(String(d.cls)==='XI'?(d.stream==='Science'?'XI-SCI':'XI-ARTS'):String(d.cls)),src=(fp.fees&&fp.fees[fk]&&fp.fees[fk].length===FEE_HEADS.length)?fp.fees[fk]:FEE_DEF[fk],ff=(fp.formFee&&+fp.formFee[fk])||0;
+  if(!src&&!ff)return '';
+  var sh=FEE_SHOW[fk]||[],t=0,rows='';
+  if(src)FEE_HEADS.forEach(function(h,i){var v=+src[i]||0;t+=v;if(sh.indexOf(i)>=0||v>0)rows+='<tr><td>'+h[0]+'<i>'+h[1]+'</i></td><td>'+(v?inr(v):'\u2014')+'</td></tr>'});
+  return '<div style="margin-top:10px"><b>Fee break-up / ফি-র বিবরণ</b><table class="fee" style="margin-top:4px">'+(ff?'<tr><td>Application form fee<i>আবেদন ফর্মের মূল্য — ফর্ম সংগ্রহের সময় দিতে হবে</i></td><td>'+inr(ff)+'</td></tr>':'')+rows+(src?'<tr class="tot"><td>TOTAL ADMISSION FEE / মোট ভর্তি ফি</td><td>'+inr(t)+'</td></tr>':'')+'</table></div>'}
+  
  $('stGo').addEventListener('click',async function(){
   var ref=($('stRef').value||'').trim().toUpperCase(),mob=($('stMob').value||'').replace(/\D/g,'');
   if(ref.length<6||mob.length!==10){box('#fde0e0','#b00020','Enter the reference number and the 10-digit mobile number. <i>রেফারেন্স নম্বর ও ১০ সংখ্যার মোবাইল নম্বর লিখুন।</i>');return}
   if(typeof db==='undefined'||!db){box('#fde0e0','#b00020','Cannot connect to the school server.');return}
-  $('stGo').disabled=true;$('stGo').textContent='…';
+  EXTRA='';$('stGo').disabled=true;$('stGo').textContent='…';
   try{
    var sn=await db.collection('admStatus').doc(ref).get(),d=sn.exists?sn.data():null;
    if(!d||String(d.m4)!==mob.slice(-4)||(d.kind&&d.kind!==KIND)){box('#fff3c4','#8a5600','No record found for this reference number and mobile number yet. Check them again. If your application is old, the school office will update its status when it is processed. <i>এই তথ্যে কোনো রেকর্ড পাওয়া যায়নি। রেফারেন্স ও মোবাইল নম্বর মিলিয়ে দেখুন; প্রয়োজনে স্কুল অফিসে যোগাযোগ করুন।</i>')}
    else{
     var nm='<b>'+E(d.name)+'</b> · '+E(d.ref)+'<br>',st=d.status;
+     var cf0={};if(st!=='rejected'&&st!=='tc'){try{var cs0=await db.collection('admConfig').doc('main').get();cf0=cs0.exists?cs0.data():{}}catch(x){}}EXTRA=(st!=='rejected'&&st!=='tc')?stFee(d,cf0):'';
     if(st==='approved'||st==='admitted'){
-     var cf={};try{var cs=await db.collection('admConfig').doc('main').get();cf=cs.exists?cs.data():{}}catch(x){}
+     var cf=cf0;
      var xc=cf.xi||{};
-     var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dl=(xc.dates&&xc.dates.length?xc.dates:(xc.date?[xc.date]:[])),dtl=[];
-     for(var di=0;di<dl.length;di++){var dp=String(dl[di]).split('-');if(dp.length===3&&+dp[0])dtl.push((+dp[2])+' '+MN[(+dp[1])-1]+' '+dp[0])}
-     var dts=dtl.join(', '),dmulti=dtl.length>1;
+     var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+     function fd(a){var r=[];for(var i=0;i<(a||[]).length;i++){var p=String(a[i]).split('-');if(p.length===3&&+p[0])r.push((+p[2])+' '+MN[(+p[1])-1]+' '+p[0])}return r}
+     var sxs=String(d.sex||''),isG=/^(f|g)/i.test(sxs),isB=/^(m|b)/i.test(sxs),dB=fd(xc.datesBoys),dG=fd(xc.datesGirls),dC=fd(xc.dates&&xc.dates.length?xc.dates:(xc.date?[xc.date]:[])),dtl,dts,dmulti;
+     if(isG&&dG.length)dtl=dG;else if(isB&&dB.length)dtl=dB;else if(!isG&&!isB&&(dB.length||dG.length)){dtl=dB.concat(dG);dts=(dB.length?'Boys: '+dB.join(', '):'')+(dB.length&&dG.length?' | ':'')+(dG.length?'Girls: '+dG.join(', '):'')}else dtl=dC;
+     if(dts===undefined)dts=dtl.join(', ');dmulti=dtl.length>1;
      var fk=d.fk||(String(d.cls)==='XI'?(d.stream==='Science'?'XI-SCI':'XI-ARTS'):String(d.cls)),fsrc=(cf.feePub&&cf.feePub.fees&&cf.feePub.fees[fk])||null,fee='';
      if(fsrc&&fsrc.length){var ft=0;for(var q=0;q<fsrc.length;q++)ft+=(+fsrc[q]||0);if(ft>0)fee='\u20b9 '+ft.toLocaleString('en-IN')}
      box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+
-      '<table style="margin:8px 0;font-size:13.5px;border-collapse:collapse"><tr><td style="padding:2px 12px 2px 0">Class / Stream</td><td><b>XI'+(d.stream?' — '+E(d.stream):'')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Date'+(dmulti?'s':'')+' of admission</td><td><b>'+(dts?E(dts):'will be notified by the school office')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Admission fee</td><td><b>'+(fee?E(fee):'will be told by the school office')+'</b></td></tr></table>'+
+      '<table style="margin:8px 0;font-size:13.5px;border-collapse:collapse"><tr><td style="padding:2px 12px 2px 0">Class / Stream</td><td><b>XI'+(d.stream?' — '+E(d.stream):'')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Date'+(dmulti?'s':'')+' of admission</td><td><b>'+(dts?E(dts):'will be notified by the school office')+'</b></td></tr></table>'+
       'Come to the school office <b>on '+(dmulti?'the date(s) given above':'that date')+' with ALL the ORIGINAL documents and the admission fee</b>. <i>আপনার আবেদন অনুমোদিত হয়েছে। উপরে দেওয়া ভর্তির তারিখে সমস্ত মূল নথিপত্র ও ভর্তির ফি নিয়ে স্কুল অফিসে আসুন।</i>')}
     else if(st==='verified')box('#e3e7ff','#1b2370','✔ Verified by school staff — '+nm+'Waiting for the Headmaster / Admin approval. <i>স্কুলের যাচাই সম্পন্ন — প্রধান শিক্ষক / প্রশাসকের অনুমোদনের অপেক্ষায়।</i>');
     else if(st==='tc')box('#e8e8e8','#444','\u2139 <b>TC issued</b> \u2014 '+nm+'This admission has been closed because a Transfer Certificate was issued. Please contact the school office. <i>\u099f\u09bf\u09b8\u09bf (TC) \u0987\u09b8\u09cd\u09af\u09c1 \u09b9\u0993\u09df\u09be\u09df \u098f\u0987 \u09ad\u09b0\u09cd\u09a4\u09bf \u09ac\u09a8\u09cd\u09a7 \u0986\u099b\u09c7\u0964 \u09b8\u09cd\u0995\u09c1\u09b2 \u0985\u09ab\u09bf\u09b8\u09c7 \u09af\u09cb\u0997\u09be\u09af\u09cb\u0997 \u0995\u09b0\u09c1\u09a8\u0964</i>');

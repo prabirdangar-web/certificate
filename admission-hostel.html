@@ -600,17 +600,19 @@ paint();loadGate();
  var $=function(i){return document.getElementById(i)};
  var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
  var KIND='hostel';
- function box(bg,col,h){$('stRes').innerHTML='<div class="res" style="background:'+bg+';color:'+col+';border:1px solid '+col+'">'+h+'</div>'}
+ var EXTRA='';function box(bg,col,h){$('stRes').innerHTML='<div class="res" style="background:'+bg+';color:'+col+';border:1px solid '+col+'">'+h+EXTRA+'</div>'}
  $('stGo').addEventListener('click',async function(){
   var ref=($('stRef').value||'').trim().toUpperCase(),mob=($('stMob').value||'').replace(/\D/g,'');
   if(ref.length<6||mob.length!==10){box('#fde0e0','#b00020','Enter the reference number and the 10-digit mobile number. <i>রেফারেন্স নম্বর ও ১০ সংখ্যার মোবাইল নম্বর লিখুন।</i>');return}
   if(typeof db==='undefined'||!db){box('#fde0e0','#b00020','Cannot connect to the school server.');return}
-  $('stGo').disabled=true;$('stGo').textContent='…';
+  EXTRA='';$('stGo').disabled=true;$('stGo').textContent='…';
   try{
    var sn=await db.collection('admStatus').doc(ref).get(),d=sn.exists?sn.data():null;
    if(!d||String(d.m4)!==mob.slice(-4)||(d.kind&&d.kind!==KIND)){box('#fff3c4','#8a5600','No record found for this reference number and mobile number yet. Check them again. If your application is old, the school office will update its status when it is processed. <i>এই তথ্যে কোনো রেকর্ড পাওয়া যায়নি। রেফারেন্স ও মোবাইল নম্বর মিলিয়ে দেখুন; প্রয়োজনে স্কুল অফিসে যোগাযোগ করুন।</i>')}
    else{
     var nm='<b>'+E(d.name)+'</b> · '+E(d.ref)+'<br>',st=d.status;
+    if(st!=='rejected'&&st!=='tc'){var hv=0;try{var hc0=await db.collection('admConfig').doc('main').get();hv=+(((hc0.exists?hc0.data():{}).feePub||{}).formFee||{}).HOSTEL||0}catch(x){}
+     EXTRA='<div style="margin-top:10px"><b>Fee details / ফি-র বিবরণ</b><table style="margin-top:4px;font-size:13.5px;border-collapse:collapse"><tr><td style="padding:2px 12px 2px 0">Application form fee <small>(pay when you collect the form)</small></td><td><b>'+(hv?'\u20b9 '+hv.toLocaleString('en-IN'):'as told by the school office')+'</b></td></tr><tr><td style="padding:2px 12px 2px 0">Admission fee</td><td><b>NIL — no admission fee for hostel</b></td></tr></table></div>'}
     var hdt='';if(st==='approved'||st==='admitted'){try{var hcs=await db.collection('admConfig').doc('main').get(),hc=hcs.exists?(hcs.data().hostel||{}):{},hl=(hc.dates&&hc.dates.length?hc.dates:(hc.date?[hc.date]:[])),hMN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],ht=[];for(var hi=0;hi<hl.length;hi++){var hp=String(hl[hi]).split('-');if(hp.length===3&&+hp[0])ht.push((+hp[2])+' '+hMN[(+hp[1])-1]+' '+hp[0])}if(ht.length)hdt='<div style="margin:8px 0"><b>Date'+(ht.length>1?'s':'')+' of admission: '+E(ht.join(', '))+'</b></div>'}catch(x){}}
     if(st==='approved'||st==='admitted')box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+hdt+'<b>Contact the school office IMMEDIATELY with ALL the ORIGINAL documents.</b> No admission fee is required for admission in the hostel — do not pay any admission fee. <i>আপনার আবেদন অনুমোদিত হয়েছে। <b>অবিলম্বে সমস্ত মূল নথিপত্র নিয়ে স্কুল অফিসে যোগাযোগ করুন।</b> ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি লাগবে না।</i>');
     else if(st==='verified')box('#e3e7ff','#1b2370','✔ Verified by school staff — '+nm+'Waiting for the Headmaster / Admin approval. <i>স্কুলের যাচাই সম্পন্ন — প্রধান শিক্ষক / প্রশাসকের অনুমোদনের অপেক্ষায়।</i>');
