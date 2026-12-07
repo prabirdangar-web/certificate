@@ -2648,7 +2648,7 @@ const TFDB=(function(){
  const $=id=>document.getElementById(id),CLS=['V','VI','VII','VIII','IX','X','XI','XII'];
  const CFG={apiKey:"AIzaSyCiqQFsnbSi6eCgUI_W3NTybzIkRmCI_54",authDomain:"tfhs-portal.firebaseapp.com",projectId:"tfhs-portal",storageBucket:"tfhs-portal.firebasestorage.app",messagingSenderId:"316041012204",appId:"1:316041012204:web:04ee8b19374c60f63716c9"};
  const T={xiimarks:['Class XII Project / Practical Marks','Registration No., subjects and project (FM-20) / practical (FM-30) marks'],idc:['Student ID Cards','Class-wise or individual identity cards — stamp-size photo, A4 bulk colour print'],k2:['Kanyashree K2','Girls aged 18+ as on date — one-time grant (K2) list'],lists:['Student Lists','Medium-wise lists for higher authority and book / uniform / tab distribution'],cert:['Certificate','Find a student and print the A4 certificate'],reports:['Student Reports','Class, sex and caste-wise reports'],wifs:['WIFS Data Entry','Monthly Annex-3 report and A4 print'],fees:['Fee Receipts','Next-year admission receipts, class-wise (promoted to next class)'],adm:['Admission','Promote old students, admit new ones, online form, auto roll no.'],data:['Data & Year','Student database by year, live from Firebase'],prom:['Promotion','Draft, finalize & lock roll lists for the new session, class-teacher logins'],home:['Dashboard','Taldangra Fulmati H.S.'],marks:['Marks Entry','Final exam % of marks — save draft, finalise & lock'],setup:['Approvals & Setup','Class-teacher approvals, marks unlock, new-session sections'],merit:['Merit List','Combined class merit list, medium-wise, with new section & roll']};
- const BUILTIN=STUDENT_DB.slice(),CH=300,ok=typeof firebase!=='undefined';let db,auth,year=String(new Date().getFullYear()),src='built-in';
+ const BUILTIN=STUDENT_DB.slice(),CH=300,ok=typeof firebase!=='undefined';let db,auth,year=String(new Date().getFullYear()),src='built-in',lastErr='';
  function msg(m,bad){const e=$('dvMsg');e.textContent=m;e.className=bad?'bad':''}
  function chips(){const _ex=STUDENT_DB.filter(s=>String(s.tcDate||'').trim()).length;$('tfYr').textContent='Year '+year+' · '+(STUDENT_DB.length-_ex)+' students'+(_ex?' · '+_ex+' ex (TC)':'');const u=auth&&auth.currentUser;$('tfOn').textContent=u?'● Online':'Offline';$('tfOn').className='tf-chip'+(u?' on':'');$('tfMode').textContent=u?u.email:'Offline mode';$('tfSign').querySelector('.l').textContent=u?'Account':'Sign in'}
  function summary(){const m={};CLS.forEach(c=>m[c]=[0,0]);STUDENT_DB.forEach(s=>{if(s.tcDate)return;const c=String(s.cls).trim().toUpperCase();if(m[c])m[c][/^(f|female|girl)/i.test(String(s.sex).trim())?1:0]++});
@@ -2657,9 +2657,9 @@ const TFDB=(function(){
   const se=$('session');if(se){se.value=year;se.dispatchEvent(new Event('input'))}try{lookupStudent()}catch(e){}src=label;chips();summary();try{document.dispatchEvent(new Event('tf-students-changed'))}catch(e){}}
  function need(){if(!(auth&&auth.currentUser)){msg('Sign in first (sidebar → Sign in).',true);return false}return true}
  async function load(){if(!need())return;year=$('dvYear').value;msg('Loading '+year+'…');
-  try{const m=await db.collection('certDb').doc(year).get();if(!m.exists){msg('No online database saved for '+year+' yet.',true);return}
+  try{const m=await db.collection('certDb').doc(year).get();if(!m.exists){lastErr='no online database saved for '+year;msg('No online database saved for '+year+' yet.',true);return}
    const n=m.data().chunks,rows=[];for(let i=0;i<n;i++){const c=await db.collection('certDb').doc(year+'_'+i).get();(c.data().rows||[]).forEach(r=>rows.push(r))}
-   apply(rows,'firebase');const _mc={};rows.forEach(r=>{const k=medN(r.medium);_mc[k]=(_mc[k]||0)+1});msg('Loaded '+rows.length+' students for '+year+' from Firebase ✔ · Medium: '+Object.keys(_mc).sort(medSort).map(k=>k+' '+_mc[k]).join(', '))}catch(e){msg('Load failed: '+(e.code||e.message),true)}}
+   lastErr='';apply(rows,'firebase');const _mc={};rows.forEach(r=>{const k=medN(r.medium);_mc[k]=(_mc[k]||0)+1});msg('Loaded '+rows.length+' students for '+year+' from Firebase ✔ · Medium: '+Object.keys(_mc).sort(medSort).map(k=>k+' '+_mc[k]).join(', '))}catch(e){lastErr=e.code||e.message;msg('Load failed: '+(e.code||e.message),true)}}
  async function upload(){if(!need())return;year=$('dvYear').value;if(!confirm('Upload '+STUDENT_DB.length+' students as database for '+year+'? This replaces the online copy.'))return;
   try{const b=db.batch(),n=Math.ceil(STUDENT_DB.length/CH);for(let i=0;i<n;i++)b.set(db.collection('certDb').doc(year+'_'+i),{year,i,rows:STUDENT_DB.slice(i*CH,(i+1)*CH).map(s=>Object.assign({},s))});
    b.set(db.collection('certDb').doc(year),{year,count:STUDENT_DB.length,chunks:n,updatedBy:auth.currentUser.email,updated:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();chips();msg('Uploaded '+STUDENT_DB.length+' students for '+year+' ✔')}catch(e){msg('Upload failed (admin only): '+(e.code||e.message),true)}}
@@ -2680,8 +2680,8 @@ const TFDB=(function(){
  const y=new Date().getFullYear();$('dvYear').innerHTML=[y-2,y-1,y,y+1].map(v=>'<option'+(v===y?' selected':'')+'>'+v+'</option>').join('');
  document.querySelector('.tf-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)setView(b.dataset.v);else if(b.id==='tfCol'){document.body.classList.toggle('tf-c');$('tfCol').querySelector('.ic').textContent=document.body.classList.contains('tf-c')?'»':'«'}else if(b.id==='tfSign')$('tfLogin').classList.toggle('show')});
  setView('cert');chips();summary();
- if(ok){const app=firebase.apps.find(a=>a.name==='tfdb')||firebase.initializeApp(CFG,'tfdb');db=app.firestore();auth=app.auth();auth.onAuthStateChanged(u=>{chips();if(u){$('tfLogin').classList.remove('show');$('tfLm').textContent='';msg('Signed in as '+u.email+'. Source: '+src+'.');if(src!=='firebase')load()}});$('dvYear').addEventListener('change',()=>{if(auth&&auth.currentUser)load()})}
- return{touch,saveOnline,getYear:()=>year,load,upload,builtin,clearLogin,login(){if(!ok){$('tfLm').textContent='Firebase not loaded';return}auth.signInWithEmailAndPassword($('tfE').value.trim(),$('tfP').value).catch(e=>$('tfLm').textContent=e.code||e.message)},logout(){if(auth)auth.signOut().then(()=>$('tfLogin').classList.remove('show'))}};
+ if(ok){const app=firebase.apps.find(a=>a.name==='tfdb')||firebase.initializeApp(CFG,'tfdb');db=app.firestore();auth=app.auth();auth.onAuthStateChanged(u=>{chips();if(u){$('tfLogin').classList.remove('show');$('tfLm').textContent='';msg('Signed in as '+u.email+'. Source: '+src+'.');if(src!=='firebase'){load();if(!window._tfRetry){let n=0;window._tfRetry=setInterval(()=>{if(src==='firebase'||++n>6||!(auth&&auth.currentUser)){clearInterval(window._tfRetry);window._tfRetry=null;return}load()},4000)}}}});$('dvYear').addEventListener('change',()=>{if(auth&&auth.currentUser)load()})}
+ return{touch,saveOnline,getSrc:()=>src,getErr:()=>lastErr,getYear:()=>year,load,upload,builtin,clearLogin,login(){if(!ok){$('tfLm').textContent='Firebase not loaded';return}auth.signInWithEmailAndPassword($('tfE').value.trim(),$('tfP').value).catch(e=>$('tfLm').textContent=e.code||e.message)},logout(){if(auth)auth.signOut().then(()=>$('tfLogin').classList.remove('show'))}};
 })();
 </script>
 <script>
@@ -4226,8 +4226,9 @@ const PROMO=(function(){
    if(['ctpending','ctrejected'].indexOf(String(me.role).toLowerCase())>=0){Object.keys(show).forEach(k=>{if(k!=='prom')show[k]=0})}
    else if(isAdmin()){}
    else if(isCT()){show.wifs=0;show.fees=0;show.adm=0;show.data=0}
-   else{show.adm=0;show.data=0;show.prom=0;show.fees=0} /* staff / teacher: reports, print, certificates */
+   else{show.data=0;show.prom=0;show.fees=0} /* staff / teacher: reports, print, certificates + Admission (verify only) */
   }
+  {const adm=isAdmin();document.querySelectorAll('#admView > .dv-c').forEach(c=>{const h=((c.querySelector('h3')||{}).textContent||'');const okC=/Online admission applications|Approved admissions|Hostel applications|Admission Register/.test(h);if(!adm&&!okC){c.dataset.stHid='1';c.style.display='none'}else if(adm&&c.dataset.stHid==='1'){c.style.display='';delete c.dataset.stHid}})}
   document.querySelectorAll('.tf-side button[data-v]').forEach(b=>{b.style.display=show[b.dataset.v]===0?'none':''});
   const v=document.body.dataset.view;if(show[v]===0){const b=document.querySelector('.tf-side button[data-v=cert]');if(b)b.click()}}
  function head(){
@@ -4715,7 +4716,7 @@ if(fbOk)AUTH.onAuthStateChanged(async u=>{
  unsub&&unsub();
  unsub=ref.onSnapshot(s=>{if(!s.exists){W({session:2027});return}D=s.data();resolve()},e=>msg('Data error: '+e.code));
 });
-function resolve(){
+function resolve(){try{if(typeof TFDB!=='undefined'&&TFDB.getSrc()!=='firebase')TFDB.load()}catch(e){}
  let r,ro=String(ME.ud.role||'').toLowerCase();ME.ct=0;ME.med='';
  if(ME.email==ADMIN||['admin','administrator','headmaster'].indexOf(ro)>=0)r='admin';
  else if(ME.email==USERM||ro=='staff'||ro=='teacher')r='user';
@@ -4750,16 +4751,17 @@ document.querySelector('.tf-side').addEventListener('click',e=>{if(e.target.clos
 R.home=()=>{
  const synop=()=>{const CL8=['V','VI','VII','VIII','IX','X','XI','XII'],m={},ex={};CL8.forEach(c=>{m[c]=[0,0];ex[c]=0});
   STUDENT_DB.forEach(x=>{const c=String(x.cls).trim().toUpperCase();if(!m[c])return;if(String(x.tcDate||'').trim()){ex[c]++;return}m[c][/^(f|female|girl)/i.test(String(x.sex).trim())?1:0]++});
-  let tb=0,tg=0,te=0;const yr=(window.TFDB&&TFDB.getYear)?TFDB.getYear():'';
-  const rows=CL8.map(c=>{tb+=m[c][0];tg+=m[c][1];te+=ex[c];return `<tr><td><b>Class ${c}</b></td><td>${m[c][0]}</td><td>${m[c][1]}</td><td><b>${m[c][0]+m[c][1]}</b></td><td>${ex[c]||'—'}</td></tr>`}).join('');
-  if(!STUDENT_DB.length)return `<div class="tw" style="margin-top:14px"><h3 style="margin:0 0 6px;color:#145828">📊 Student synopsis — running year ${yr}</h3><p class="mut">No student data loaded yet. Open <b>Data &amp; Year</b> → Load from Firebase.</p></div>`;
-  return `<div class="tw" style="margin-top:14px"><h3 style="margin:0 0 6px;color:#145828">📊 Student synopsis — running year ${yr} <small style="font-weight:600;color:#555">(class-wise · TC students excluded)</small></h3><table class="marks-table" style="width:100%;text-align:center"><tr><th>Class</th><th>Boys</th><th>Girls</th><th>Total</th><th>Ex (TC)</th></tr>${rows}<tr style="background:#e6f1ea;font-weight:800"><td>TOTAL</td><td>${tb}</td><td>${tg}</td><td>${tb+tg}</td><td>${te||'—'}</td></tr></table></div>`};
+  const warn=(typeof TFDB!=='undefined'&&TFDB.getSrc&&TFDB.getSrc()!=='firebase')?'<div style="margin:12px 0;padding:9px 12px;border-radius:10px;background:#fff3c4;color:#6b4a00;font-size:12.5px">⚠ Showing the <b>'+TFDB.getSrc()+'</b> student list, not the saved online copy — counts (and TC students) may be out of date.'+(TFDB.getErr()?' Reason: <b>'+esc(TFDB.getErr())+'</b>.':' Waiting for sign-in / loading…')+' <button class="dv-b g" type="button" onclick="TFDB.load()">↻ Load online list</button></div>':'';
+  let tb=0,tg=0,te=0;const yr=(typeof TFDB!=='undefined'&&TFDB.getYear)?TFDB.getYear():'';
+    const rows=CL8.map(c=>{tb+=m[c][0];tg+=m[c][1];te+=ex[c];return `<tr><td><b>Class ${c}</b></td><td>${m[c][0]}</td><td>${m[c][1]}</td><td><b>${m[c][0]+m[c][1]}</b></td><td>${ex[c]||'—'}</td></tr>`}).join('');
+  if(!STUDENT_DB.length)return warn+`<div class="tw" style="margin-top:14px"><h3 style="margin:0 0 6px;color:#145828">📊 Student synopsis — running year ${yr}</h3><p class="mut">No student data loaded yet. Open <b>Data &amp; Year</b> → Load from Firebase.</p></div>`;
+  return warn+`<div class="tw" style="margin-top:14px"><h3 style="margin:0 0 6px;color:#145828">📊 Student synopsis — running year ${yr} <small style="font-weight:600;color:#555">(class-wise · TC students excluded)</small></h3><table class="marks-table" style="width:100%;text-align:center"><tr><th>Class</th><th>Boys</th><th>Girls</th><th>Total</th><th>Ex (TC)</th></tr>${rows}<tr style="background:#e6f1ea;font-weight:800"><td>TOTAL</td><td>${tb}</td><td>${tg}</td><td>${tb+tg}</td><td>${te||'—'}</td></tr></table></div>`};
  const T=Object.entries(D.teachers||{}),M=D.marks||{},A=Object.values(D.adm||{}),pa=A.filter(a=>a.status=='pending').length,fin=Object.values(M).filter(m=>m.st=='final').length,me=ME.role;
  const tl=(i,v,l)=>`<div class="tile"><i>${i}</i><b>${v}</b><span>${l}</span></div>`;let tiles,qa;
  if(me=='admin'){tiles=tl('👩‍🏫',T.filter(x=>x[1].status=='approved').length,'Class teachers approved')+tl('⏳',T.filter(x=>x[1].status=='pending').length,'Teacher requests pending')+tl('🔒',fin+' / '+allSecs().length,'Sections finalised (marks)')+tl('📒',Object.values(D.plock||{}).filter(Boolean).length+' / 7','Class registers locked');
   qa=[['lists','📋 Student Lists'],['setup','✅ Approvals & Setup'],['merit','🔁 Merit List'],['adm','🎓 Admission'],['cert','📜 Certificate'],['k2','🌸 Kanyashree K2']]}
  else if(me=='user'){tiles=tl('🎓',STUDENT_DB.filter(s=>!s.tcDate).length,'Students in database')+tl('📅',(D.session||2027),'Working session');
-  qa=[['lists','📋 Student Lists'],['cert','📜 Issue Certificate'],['reports','📊 Reports'],['k2','🌸 Kanyashree K2']]}
+  qa=[['lists','📋 Student Lists'],['adm','✅ Verify applications'],['cert','📜 Issue Certificate'],['reports','📊 Reports'],['k2','🌸 Kanyashree K2']]}
  else{const k=ME.cls+'-'+ME.sec,m=M[k];tiles=tl('🏫',ME.cls+' – '+ME.sec,'Your allotted class'+(ME.med?' · '+ME.med+' medium':''))+tl(m&&m.st=='final'?'🔒':'✏️',m?(m.st=='final'?'Locked':'Draft'):'Not started','Final exam % status')+tl('🎓',STUDENT_DB.filter(s=>!s.tcDate&&s.cls==ME.cls&&s.sec==ME.sec&&(!ME.med||medN(s.medium)==ME.med)).length,'Students in class');qa=[['marks','✏️ Enter % of Marks']]}
  $('homeBody').innerHTML=`<div class="banner"><div><h3>Dashboard</h3><p>${esc(ME.email)} · Session ${D.session||2027}</p></div><span class="bn-role">${({admin:'Admin',user:'User',teacher:'Class Teacher'})[me]||''}</span></div><div class="tiles">${tiles}</div><div class="qa">${qa.map(([v,t])=>`<button class="dv-b" onclick="pt_go('${v}')">${t}</button>`).join('')}</div>${synop()}`;
 };
