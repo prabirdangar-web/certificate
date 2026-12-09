@@ -6904,7 +6904,8 @@ const PVC=(function(){
   else h+='<div class="pv-st wt">Please check every detail below, fill your address, tick the declaration and press <b>Submit</b>.<br>নিচের সব তথ্য দেখুন, ঠিকানা লিখুন, ঘোষণায় টিক দিয়ে <b>Submit</b> চাপুন।</div>';
   h+=allocBox()+feeBox(nc)+'</div><div class="pv-card"><h2>Your details / আপনার তথ্য</h2>';
   h+='<div class="pv-box" style="font-size:13px">ℹ️ If your <b>date of birth, BS ID, class or roll</b> shown here is wrong, you cannot change it here — please <b>contact the school office</b> with your documents (birth certificate / admit card).<br>ℹ️ এখানে <b>জন্মতারিখ, BS আইডি, শ্রেণি বা রোল</b> ভুল থাকলে এখানে বদলানো যাবে না — কাগজপত্র (জন্ম সনদ / অ্যাডমিট কার্ড) নিয়ে <b>বিদ্যালয় অফিসে যোগাযোগ করুন</b>।</div>';
-  h+='<div class="pv-g2">'+FIELDS.filter(f=>ADDR.indexOf(f[0])<0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
+  const lk3=[['Class / শ্রেণি',b.cls],['Section / বিভাগ',b.sec||'—'],['Roll no. / রোল নং',b.roll]].map(x=>'<label>'+esc(x[0])+' 🔒<input value="'+esc(x[1])+'" disabled></label>').join('');
+   h+='<div class="pv-g2">'+lk3+FIELDS.filter(f=>ADDR.indexOf(f[0])<0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
   h+='<h2 style="margin-top:8px">Address / ঠিকানা</h2><div class="pv-box" style="font-size:13px">✍️ <b>Type your full present address yourself — all boxes are blank.</b> Fill: Village / Town, Post Office, Police Station, District and 6-digit PIN code.<br>✍️ <b>আপনার সম্পূর্ণ বর্তমান ঠিকানা নিজে লিখুন — সব ঘর ফাঁকা আছে।</b> গ্রাম / শহর, ডাকঘর, থানা, জেলা ও ৬ সংখ্যার পিন কোড লিখুন।</div>';
   h+='<div class="pv-g2">'+FIELDS.filter(f=>ADDR.indexOf(f[0])>=0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
   h+='<p class="s" style="margin:0 0 8px">🔒 = locked / লক করা</p>';
