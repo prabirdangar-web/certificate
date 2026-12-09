@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <script>if(/[?&]join=/.test(location.search))document.documentElement.className+=" join-mode";if(/[?&]pv=/.test(location.search))document.documentElement.className+=" pv-mode"</script>
+    <script>/* base URL for the admission links: works even when the page is opened inside a preview / blob / file window */window.TFHS_BASE=function(){try{if(/^https?:$/.test(location.protocol))return location.href.split('#')[0].split('?')[0]}catch(e){}return 'https://prabirdangar-web.github.io/certificate/'};</script>
+<script>if(/[?&]join=/.test(location.search))document.documentElement.className+=" join-mode";if(/[?&]pv=/.test(location.search))document.documentElement.className+=" pv-mode"</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>TFHS Smart School Portal — Taldangra Fulmati High School</title>
     <link rel="manifest" href="manifest.json">
@@ -3437,7 +3438,7 @@ const ADM=(function(){
   ['Bank (scholarship)',[['accName','Account holder'],['bank','Bank & branch'],['accNo','A/C no.'],['ifsc','IFSC']]]];
  const when=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';
  const stText={pending:'Waiting for staff verification',verified:'Verified by staff — waiting for admin',approved:'Approved — ready to admit',admitted:'Admitted',rejected:'Rejected',tc:'TC taken \u2014 seat vacated'};
- function link(xi){return new URL(xi==='h'?'admission-hostel.html':xi?'admission-xi.html':'admission.html',location.href.split('#')[0].split('?')[0]).href+'?y='+yr()}
+ function link(xi){return new URL(xi==='h'?'admission-hostel.html':xi?'admission-xi.html':'admission.html',TFHS_BASE()).href+'?y='+yr()}
  function copyLink(xi){const t=link(xi);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Link copied. Upload admission.html and admission-xi.html next to index.html first.',false,'amAMsg')).catch(()=>{const r=document.createRange();r.selectNodeContents($(xi?'amLinkXI':'amLink'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('Select-copy the link shown.',false,'amAMsg')})}
  async function loadApps(){
   if(!need('amAMsg'))return;await roleP;await refresh(true);
@@ -3943,7 +3944,7 @@ h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing
  const y0=new Date().getFullYear();$('amYear').innerHTML=[y0,y0+1,y0+2].map(v=>'<option'+(v===y0+1?' selected':'')+'>'+v+'</option>').join('');
  $('amSes').value=ses(yr());$('amLink').textContent=link();$('amLinkXI').textContent=link(true);$('csDate').value=today();pubDraw();
  const ob=document.querySelector('.tf-side button[data-v=adm]');if(ob)ob.addEventListener('click',()=>{profDraw();refresh(true);setTimeout(()=>{try{ctlLoad()}catch(e){}},600);if(document.body.dataset.role==='user')setTimeout(()=>{try{loadApps()}catch(e){}},300)});
- if(isApply)location.replace(new URL('admission.html',location.href.split('?')[0]).href+'?y='+(+param('y')||y0+1));
+ if(isApply)location.replace(new URL('admission.html',TFHS_BASE()).href+'?y='+(+param('y')||y0+1));
  $('amOpen').href=link();
  window.addEventListener('load',qrDraw);
  if(auth)auth.onAuthStateChanged(u=>{role=null;if(u){roleP=db.collection('users').doc(u.uid).get().then(sn=>{role=sn.exists?String(sn.data().role||''):''}).catch(()=>{role='?'}).then(()=>{live();dash();if(document.body.dataset.view==='adm')refresh(true)})}else stopLive()});
@@ -6294,7 +6295,7 @@ const OFFF=(function(){
   set('offSesVX','Session '+sesV(y)+' \u00b7 '+sesP(false,y));set('offSesXI','Session '+sesX(y)+' \u00b7 '+sesP(true,y));
   set('offLinkVX',link(false));set('offLinkXI',link(true));
   [['offOpenVX',false],['offOpenXI',true]].forEach(x=>{const e=document.getElementById(x[0]);if(e)e.href=link(x[1])})}
- function link(xi){return new URL(xi?'admission-xi.html':'admission.html',location.href.split('#')[0].split('?')[0]).href+'?y='+yr()}
+ function link(xi){return new URL(xi?'admission-xi.html':'admission.html',TFHS_BASE()).href+'?y='+yr()}
  function copyLink(xi){const t=link(xi);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Link copied \u2014 '+(xi?'Class XI':'Classes V\u2013IX')+' form. (admission.html and admission-xi.html must sit next to index.html.)')).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(xi?'offLinkXI':'offLinkVX'));const g=getSelection();g.removeAllRanges();g.addRange(r);msg('Select-copy the link shown.')})}
  function initYear(){const e=document.getElementById('offYear');if(!e)return;if(!e.options.length){const y0=new Date().getFullYear();e.innerHTML=[y0,y0+1,y0+2].map(v=>'<option value="'+v+'"'+(v===y0+1?' selected':'')+'>'+v+'</option>').join('')}lab()}
  initYear();
@@ -6313,7 +6314,7 @@ const HOSTEL=(function(){
  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const msg=(t,bad)=>{const e=$('hsMsg');if(e){e.textContent=t;e.className='am-msg'+(bad?' bad':'')}};
  const yr=()=>{const e=$('amYear');return +(e&&e.value)||new Date().getFullYear()+1};
- function link(){return new URL('admission-hostel.html',location.href.split('#')[0].split('?')[0]).href+'?y='+yr()}
+ function link(){return new URL('admission-hostel.html',TFHS_BASE()).href+'?y='+yr()}
  function lab(){const a=$('hsLink');if(a)a.textContent=link();const o=$('hsOpen');if(o)o.href=link()}
  function copyLink(){const t=link();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Hostel link copied. (admission-hostel.html must sit next to index.html.)')).catch(()=>{const r=document.createRange();r.selectNodeContents($('hsLink'));const g=getSelection();g.removeAllRanges();g.addRange(r);msg('Select-copy the link shown.')})}
  async function load(){
