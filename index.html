@@ -6787,16 +6787,17 @@ html.pv-mode #pvView{display:block;max-width:640px;margin:0 auto;padding:14px}
 
 <div id="pvView">
  <div class="pv-card">
-  <h1>Taldangra Fulmati High School [H.S.]</h1>
-  <p class="s" id="pvSub">Student profile check &amp; update — before promotion</p>
+  <h1>Taldangra Fulmati High School [H.S.]<br><small style="font-size:14px">তালডাংরা ফুলমতি উচ্চ বিদ্যালয় (উচ্চমাধ্যমিক)</small></h1>
+  <p class="s" id="pvSub"><b>Student profile check &amp; update — before promotion</b><br><b>ছাত্রছাত্রীর প্রোফাইল যাচাই ও সংশোধন — পদোন্নতির আগে</b></p>
   <div id="pvSearch" style="display:none">
-   <p class="s">Fill <b>any two or more</b> details below — one of them must be <b>Date of birth</b> or <b>BS ID</b>. The more you fill, the surer the match.</p>
-   <label>Date of birth<input id="pvDob" type="date"></label>
-   <label>Banglar Shiksha (BS) ID<input id="pvSid" inputmode="numeric" autocomplete="off"></label>
-   <label>Student name (as in school record)<input id="pvN" autocomplete="off"></label>
-   <div class="pv-g2"><label>Class (e.g. VII)<input id="pvC" autocomplete="off"></label><label>Roll no.<input id="pvR" inputmode="numeric" autocomplete="off"></label></div>
+   <p class="s">Fill <b>any two or more</b> details — one of them must be <b>Date of birth</b> or <b>BS ID</b>.<br>যেকোনো <b>দুটি বা বেশি</b> তথ্য দিন — একটি অবশ্যই <b>জন্মতারিখ</b> বা <b>BS আইডি</b> হতে হবে।</p>
+   <label>Date of birth / জন্মতারিখ<input id="pvDob" type="date"></label>
+   <label>Banglar Shiksha (BS) ID / বাংলার শিক্ষা (BS) আইডি<input id="pvSid" inputmode="numeric" autocomplete="off"></label>
+   <label>Student name / ছাত্র/ছাত্রীর নাম<input id="pvN" autocomplete="off"></label>
+   <div class="pv-g2"><label>Class / শ্রেণি (e.g. VII)<input id="pvC" autocomplete="off"></label><label>Roll no. / রোল নং<input id="pvR" inputmode="numeric" autocomplete="off"></label></div>
    <div id="pvSErr"></div>
-   <button type="button" class="pv-b" id="pvFind">🔍 Find my profile</button>
+   <button type="button" class="pv-b" id="pvFind">🔍 Find my profile / আমার প্রোফাইল খুঁজুন</button>
+   <div class="pv-box" style="margin-top:12px;font-size:13px">ℹ️ If your date of birth or BS ID does not match, or you cannot find your profile, please <b>contact the school office</b> with your documents (birth certificate / admit card).<br>ℹ️ জন্মতারিখ বা BS আইডি না মিললে, অথবা প্রোফাইল খুঁজে না পেলে প্রয়োজনীয় কাগজপত্র (জন্ম সনদ / অ্যাডমিট কার্ড) নিয়ে <b>বিদ্যালয় অফিসে যোগাযোগ করুন</b>।</div>
   </div>
   <div id="pvMsg"><p>Loading…</p></div>
  </div>
@@ -6820,10 +6821,11 @@ const PVC=(function(){
  const pairs=o=>{const f=Object.keys(o).filter(k=>{const v=nv(k,o[k]);return v&&v!=='0'});const out=[];for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++){if(['dob','sid'].indexOf(f[i])<0&&['dob','sid'].indexOf(f[j])<0)continue;out.push([f[i],f[j]])}return out};
  const pairKeys=(y,b)=>{const o={name:b.name,cls:b.cls,roll:b.roll,dob:b.dob,sid:b.sikshaId};return Promise.all(pairs(o).map(p=>keyP(y,p[0],o[p[0]],p[1],o[p[1]])))};
  const FIELDS=[
-  ['name','Student name','text',1],['sex','Sex','sel:Male,Female,Other',1],['father',"Father's name",'text',1],['mother',"Mother's name",'text',1],
-  ['dob','Date of birth','date',1],['sikshaId','Banglar Shiksha (BS) ID','text',0],['caste','Caste / category','sel:GENERAL,SC,ST,OBC-A,OBC-B',1],
-  ['mobile','Mobile no. (10 digits)','tel',1],['mobile2','Alternate mobile (optional)','tel',0],
-  ['village','Village / Town','text',1],['po','Post Office','text',0],['ps','Police Station','text',0],['dist','District','text',1],['pin','PIN code','tel',0]];
+  ['name','Student name','text',1,'ছাত্র/ছাত্রীর নাম'],['sex','Sex','sel:Male,Female,Other',1,'লিঙ্গ'],['father',"Father's name",'text',1,'পিতার নাম'],['mother',"Mother's name",'text',1,'মাতার নাম'],
+  ['dob','Date of birth','date',1,'জন্মতারিখ'],['sikshaId','Banglar Shiksha (BS) ID','text',1,'বাংলার শিক্ষা (BS) আইডি'],['aadhaar','Aadhaar no. (12 digits)','tel',1,'আধার নম্বর (১২ সংখ্যা)'],['caste','Caste / category','sel:GENERAL,SC,ST,OBC-A,OBC-B',1,'জাতি / শ্রেণিবিভাগ'],
+  ['mobile','Mobile no. (10 digits)','tel',1,'মোবাইল নম্বর (১০ সংখ্যা)'],['mobile2','Alternate mobile (optional)','tel',0,'বিকল্প মোবাইল (ঐচ্ছিক)'],
+  ['village','Village / Town','text',1,'গ্রাম / শহর'],['po','Post Office','text',1,'ডাকঘর'],['ps','Police Station','text',1,'থানা'],['dist','District','text',1,'জেলা'],['pin','PIN code','tel',1,'পিন কোড'],
+   ['accNo','Bank A/C no. (optional)','tel',0,'ব্যাংক অ্যাকাউন্ট নম্বর (ঐচ্ছিক)'],['ifsc','IFSC code (optional)','text',0,'IFSC কোড (ঐচ্ছিক)'],['remarks','Remarks (write NIL if none)','text',1,'মন্তব্য (কিছু না থাকলে NIL লিখুন)']];
  const HEADS=['Development Fee','Examination Fee','Saraswati Puja Fee','Farewell Fee','Identity Card etc.','Library / Comp / Other / Elec Fee','Lab Fee (Science, @50 per sub)','PHIL Addl Fee (Arts)','Registration Fee','Others'];
  const NEXTC={V:'VI',VI:'VII',VII:'VIII',VIII:'IX',IX:'X',X:'XI',XI:'XII'};
  const fk=x=>String(x.cls||'').trim().toUpperCase()+'|'+String(x.sec||'').trim().toUpperCase()+'|'+String(x.roll||'').trim();
@@ -6846,20 +6848,20 @@ const PVC=(function(){
  const serr=t=>{$('pvSErr').innerHTML=t?'<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>':''};
  async function find(){
   serr('');const y=$('pvSearch').dataset.year,o={dob:$('pvDob').value,sid:$('pvSid').value,name:$('pvN').value,cls:$('pvC').value,roll:$('pvR').value};
-  const ps=PVC.pairs(o);if(!ps.length)return serr('Fill at least two details, and one of them must be Date of birth or BS ID.');
+  const ps=PVC.pairs(o);if(!ps.length)return serr('Fill at least two details, one of them Date of birth or BS ID. / কমপক্ষে দুটি তথ্য দিন, একটি জন্মতারিখ বা BS আইডি।');
   try{$('pvFind').disabled=true;
    const ks=await Promise.all(ps.map(p=>PVC.keyP(y,p[0],o[p[0]],p[1],o[p[1]])));
    const sn=await Promise.all(ks.map(k=>db.collection('pvIdx').doc(k).get()));$('pvFind').disabled=false;
    let set=null;sn.forEach(x=>{const t=x.exists?[].concat(x.data().t||[]):[];set=set===null?t:set.filter(i=>t.indexOf(i)>=0)});
-   if(!set||!set.length)return serr('No matching student found. Check spelling / date of birth, or clear the box you are unsure about and try again.');
-   if(set.length>1)return serr('More than one student matches. Please fill one more detail (e.g. BS ID, roll no. or class).');
+   if(!set||!set.length)return serr('No matching student found. Check the spelling / date of birth, or clear the box you are unsure about and try again. If it still does not match, please contact the school office. / কোনো ছাত্রছাত্রী পাওয়া যায়নি। বানান / জন্মতারিখ দেখুন, সন্দেহের ঘরটি ফাঁকা রেখে আবার চেষ্টা করুন। তবুও না মিললে বিদ্যালয় অফিসে যোগাযোগ করুন।');
+   if(set.length>1)return serr('More than one student matches. Please fill one more detail (BS ID, roll no. or class). / একাধিক মিল পাওয়া গেছে। আরও একটি তথ্য (BS আইডি, রোল বা শ্রেণি) দিন।');
    await open(set[0])}
   catch(e){$('pvFind').disabled=false;serr('Search failed: '+(e.code||e.message))}}
  /* ---- open one profile ---- */
  async function open(id){
   say('Loading your profile…');
   try{const sn=await db.collection('pvStudents').doc(id).get();
-   if(!sn.exists){$('pvSearch').style.display='block';say('This link is not valid. Ask your class teacher for a new link.',1);return}
+   if(!sn.exists){$('pvSearch').style.display='block';say('This link is not valid. Contact the school office. / এই লিঙ্কটি সঠিক নয়। বিদ্যালয় অফিসে যোগাযোগ করুন।',1);return}
    docId=id;D=sn.data();
    try{const c=await db.collection('admConfig').doc('main').get();fee=c.exists?(c.data().feePub||null):null}catch(e){fee=null}
    $('pvSearch').style.display='none';say('');paint()}
@@ -6867,57 +6869,70 @@ const PVC=(function(){
  const cur=()=>Object.assign({},D.base||{},D.edit||{});
  const dmy=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?m[3]+'-'+m[2]+'-'+m[1]:String(v||'')};
  const ord=n=>{n=+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+ const ADDR=['village','po','ps','dist','pin'],BL=f=>f[1]+' / '+f[4];
+ const PH={village:'e.g. Taldangra / যেমন: তালডাংরা',po:'Post Office name / ডাকঘরের নাম',ps:'Police Station / থানা',dist:'e.g. Bankura / যেমন: বাঁকুড়া',pin:'6-digit PIN / ৬ সংখ্যার পিন',aadhaar:'12-digit Aadhaar / ১২ সংখ্যার আধার',accNo:'Optional / ঐচ্ছিক',ifsc:'Optional e.g. SBIN0001234',remarks:'NIL if none / না থাকলে NIL'};
  function feeBox(nc){
   if(!nc)return '';
-  if(!fee||!fee.fees)return '<div class="pv-box"><b>Admission fee</b><br>Fee for the new class will be announced by the school.</div>';
-  const ks=feeKeys(nc);let h='<div class="pv-box"><b>Fee for admission into Class '+esc(nc)+'</b>';
+  if(!fee||!fee.fees)return '<div class="pv-box"><b>Admission fee / ভর্তির ফি</b><br>Fee for the new class will be announced by the school. / নতুন শ্রেণির ফি বিদ্যালয় জানাবে।</div>';
+  const ks=feeKeys(nc);let h='<div class="pv-box"><b>Fee for admission into Class '+esc(nc)+' / '+esc(nc)+' শ্রেণিতে ভর্তির ফি</b>';
   ks.forEach(k=>{const a=fee.fees[k[0]];if(!Array.isArray(a))return;let t=0;const rows=[];a.forEach((v,i)=>{v=+v||0;t+=v;if(v>0)rows.push('<tr><td>'+esc(HEADS[i]||'Fee')+'</td><td class="r">₹ '+v+'</td></tr>')});
-   h+=(k[1]?'<div style="margin-top:6px;font-weight:700">'+esc(k[1])+'</div>':'')+'<table>'+rows.join('')+'<tr><td><b>Total</b></td><td class="r"><b>₹ '+t+'</b></td></tr></table>'});
-  return h+'<div style="font-size:11px;color:#555;margin-top:4px">Fee as published by the school; the final amount is as per the school receipt.</div></div>'}
+   h+=(k[1]?'<div style="margin-top:6px;font-weight:700">'+esc(k[1])+'</div>':'')+'<table>'+rows.join('')+'<tr><td><b>Total / মোট</b></td><td class="r"><b>₹ '+t+'</b></td></tr></table>'});
+  return h+'<div style="font-size:11px;color:#555;margin-top:4px">Fee as published by the school; final amount is as per the school receipt. / বিদ্যালয় প্রকাশিত ফি; চূড়ান্ত অঙ্ক বিদ্যালয়ের রসিদ অনুযায়ী।</div></div>'}
  function allocBox(){
   const a=D.alloc||{},b=D.base||{},res=D.resultOv||a.result||'';
-  let h='<div class="pv-box"><b>Result &amp; promotion</b><table>';
-  h+='<tr><td>Present class (2026)</td><td class="r"><b>'+esc(b.cls)+(b.sec?' – '+esc(b.sec):'')+' · Roll '+esc(b.roll)+'</b></td></tr>';
-  h+='<tr><td>Result</td><td class="r"><b>'+esc(res||'Not declared yet')+'</b></td></tr>';
-  if(a.pos)h+='<tr><td>Position in class</td><td class="r"><b>'+ord(a.pos)+(a.of?' of '+a.of:'')+'</b>'+(a.mk!=null&&a.mk!==''?' (marks '+esc(a.mk)+')':'')+'</td></tr>';
-  if(a.newCls){h+='<tr><td>New class</td><td class="r"><b>'+esc(a.newCls)+'</b></td></tr><tr><td>New section</td><td class="r"><b>'+esc(a.newSec||'—')+'</b></td></tr><tr><td>New roll no.</td><td class="r"><b>'+esc(a.newRoll||'—')+'</b></td></tr>';
-   if(a.status!=='final')h+='<tr><td colspan="2" style="color:#8a5600">Provisional — not final until the school confirms.</td></tr>'}
-  else h+='<tr><td>New class / section / roll</td><td class="r">Not allotted yet</td></tr>';
+  let h='<div class="pv-box"><b>Result &amp; promotion / ফল ও পদোন্নতি</b><table>';
+  h+='<tr><td>Present class (2026) / বর্তমান শ্রেণি</td><td class="r"><b>'+esc(b.cls)+(b.sec?' – '+esc(b.sec):'')+' · Roll '+esc(b.roll)+'</b></td></tr>';
+  h+='<tr><td>Result / ফল</td><td class="r"><b>'+esc(res||'Not declared yet / এখনও ঘোষিত হয়নি')+'</b></td></tr>';
+  if(a.pos)h+='<tr><td>Position in class / শ্রেণিতে স্থান</td><td class="r"><b>'+ord(a.pos)+(a.of?' of '+a.of:'')+'</b>'+(a.mk!=null&&a.mk!==''?' (marks '+esc(a.mk)+')':'')+'</td></tr>';
+  if(a.newCls){h+='<tr><td>New class / নতুন শ্রেণি</td><td class="r"><b>'+esc(a.newCls)+'</b></td></tr><tr><td>New section / নতুন বিভাগ</td><td class="r"><b>'+esc(a.newSec||'—')+'</b></td></tr><tr><td>New roll no. / নতুন রোল নং</td><td class="r"><b>'+esc(a.newRoll||'—')+'</b></td></tr>';
+   if(a.status!=='final')h+='<tr><td colspan="2" style="color:#8a5600">Provisional — not final until the school confirms. / সাময়িক — বিদ্যালয় নিশ্চিত না করা পর্যন্ত চূড়ান্ত নয়।</td></tr>'}
+  else h+='<tr><td>New class / section / roll / নতুন শ্রেণি, বিভাগ, রোল</td><td class="r">Not allotted yet / এখনও নির্ধারিত হয়নি</td></tr>';
   return h+'</table></div>'}
+ function fld(f,st,v,b,lock){
+  const id='pvF_'+f[0],AD=ADDR.indexOf(f[0])>=0,lk=(f[0]==='dob'||f[0]==='sikshaId')&&!!b[f[0]];
+  const val=lk?b[f[0]]:(AD?(st==='verified'?(b[f[0]]||''):((D.edit||{})[f[0]]||'')):(v[f[0]]||'')),ro=(lock||lk)?' disabled':'';let c;
+  if(f[2].indexOf('sel:')===0){const o=f[2].slice(4).split(',');if(val&&o.indexOf(val)<0)o.push(val);c='<select id="'+id+'"'+ro+'><option value="">— select / বাছুন —</option>'+o.map(x=>'<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
+  else c='<input id="'+id+'" type="'+f[2]+'" value="'+esc(val)+'"'+ro+' placeholder="'+esc(PH[f[0]]||'')+'"'+(f[2]==='tel'?' inputmode="numeric" maxlength="'+(f[0]==='pin'?6:f[0]==='aadhaar'?12:f[0]==='accNo'?18:10)+'"':(f[0]==='ifsc'?' maxlength="11" autocapitalize="characters"':''))+'>';
+  return '<label>'+esc(BL(f))+(lk?' 🔒':'')+(f[3]?' *':'')+c+'</label>'}
  function paint(){
   const st=D.status||'open',v=cur(),b=D.base||{},lock=st==='verified',nc=(D.alloc&&D.alloc.newCls)||NEXTC[b.cls]||'';
-  let h='<div class="pv-card"><h2>'+esc(v.name)+' <span class="pv-bd pv-'+st+'">'+({open:'Not submitted',submitted:'Submitted',returned:'Returned',verified:'Verified'}[st]||st)+'</span></h2>';
-  if(st==='submitted')h+='<div class="pv-st wt">✔ You submitted this on '+new Date((D.userOk||{}).at||Date.now()).toLocaleDateString('en-GB')+'. It is <b>waiting for school verification</b>. You may still correct and submit again.</div>';
-  else if(st==='returned')h+='<div class="pv-st rt"><b>Returned by school for correction.</b>'+(D.returnNote?'<br>'+esc(D.returnNote):'')+'</div>';
-  else if(st==='verified')h+='<div class="pv-st ok">✔ <b>Verified by the school.</b> Your profile is saved and locked. To change anything, contact the school office.</div>';
-  else h+='<div class="pv-st wt">Please check every detail below. Correct what is wrong (orange boxes show your changes), then tick the declaration and press <b>Submit</b>.</div>';
-  h+=allocBox()+feeBox(nc)+'</div><div class="pv-card"><h2>Your details</h2><div class="pv-g2">';
-  FIELDS.forEach(f=>{const id='pvF_'+f[0],lk=(f[0]==='dob'||f[0]==='sikshaId')&&!!b[f[0]],val=lk?b[f[0]]:(v[f[0]]||''),ro=(lock||lk)?' disabled':'';let c;
-   if(f[2].indexOf('sel:')===0){const o=f[2].slice(4).split(',');if(val&&o.indexOf(val)<0)o.push(val);c='<select id="'+id+'"'+ro+'><option value="">— select —</option>'+o.map(x=>'<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
-   else c='<input id="'+id+'" type="'+f[2]+'" value="'+esc(val)+'"'+ro+(f[2]==='tel'?' inputmode="numeric" maxlength="10"':'')+(f[0]==='pin'?' maxlength="6"':'')+'>';
-   h+='<label>'+esc(f[1])+(lk?' 🔒':'')+(f[3]?' *':'')+c+'</label>'});
-  h+='</div><p class="s" style="margin:0 0 8px">🔒 Date of birth and BS ID are locked. If they are wrong, contact the school office.</p>';
-  if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct.</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification</button>';
-  h+='<button class="pv-b g pv-noprint" type="button" onclick="window.print()">🖨 Print / save my profile</button></div>';
+  const SL={open:'Not submitted / জমা হয়নি',submitted:'Submitted / জমা হয়েছে',returned:'Returned / ফেরত',verified:'Verified / যাচাই হয়েছে'};
+  let h='<div class="pv-card"><h2>'+esc(v.name)+' <span class="pv-bd pv-'+st+'">'+(SL[st]||st)+'</span></h2>';
+  if(st==='submitted')h+='<div class="pv-st wt">✔ You submitted this on '+new Date((D.userOk||{}).at||Date.now()).toLocaleDateString('en-GB')+'. It is <b>waiting for school verification</b>. You may still correct and submit again.<br>✔ আপনি এটি জমা দিয়েছেন। <b>বিদ্যালয়ের যাচাইয়ের অপেক্ষায়</b> আছে। চাইলে সংশোধন করে আবার জমা দিতে পারেন।</div>';
+  else if(st==='returned')h+='<div class="pv-st rt"><b>Returned by school for correction. / সংশোধনের জন্য বিদ্যালয় ফেরত পাঠিয়েছে।</b>'+(D.returnNote?'<br>'+esc(D.returnNote):'')+'</div>';
+  else if(st==='verified')h+='<div class="pv-st ok">✔ <b>Verified by the school.</b> Your profile is saved and locked. To change anything, contact the school office.<br>✔ <b>বিদ্যালয় যাচাই করেছে।</b> প্রোফাইল সংরক্ষিত ও লক করা। কিছু বদলাতে হলে বিদ্যালয় অফিসে যোগাযোগ করুন।</div>';
+  else h+='<div class="pv-st wt">Please check every detail below, fill your address, tick the declaration and press <b>Submit</b>.<br>নিচের সব তথ্য দেখুন, ঠিকানা লিখুন, ঘোষণায় টিক দিয়ে <b>Submit</b> চাপুন।</div>';
+  h+=allocBox()+feeBox(nc)+'</div><div class="pv-card"><h2>Your details / আপনার তথ্য</h2>';
+  h+='<div class="pv-box" style="font-size:13px">ℹ️ If your <b>date of birth, BS ID, class or roll</b> shown here is wrong, you cannot change it here — please <b>contact the school office</b> with your documents (birth certificate / admit card).<br>ℹ️ এখানে <b>জন্মতারিখ, BS আইডি, শ্রেণি বা রোল</b> ভুল থাকলে এখানে বদলানো যাবে না — কাগজপত্র (জন্ম সনদ / অ্যাডমিট কার্ড) নিয়ে <b>বিদ্যালয় অফিসে যোগাযোগ করুন</b>।</div>';
+  h+='<div class="pv-g2">'+FIELDS.filter(f=>ADDR.indexOf(f[0])<0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
+  h+='<h2 style="margin-top:8px">Address / ঠিকানা</h2><div class="pv-box" style="font-size:13px">✍️ <b>Type your full present address yourself — all boxes are blank.</b> Fill: Village / Town, Post Office, Police Station, District and 6-digit PIN code.<br>✍️ <b>আপনার সম্পূর্ণ বর্তমান ঠিকানা নিজে লিখুন — সব ঘর ফাঁকা আছে।</b> গ্রাম / শহর, ডাকঘর, থানা, জেলা ও ৬ সংখ্যার পিন কোড লিখুন।</div>';
+  h+='<div class="pv-g2">'+FIELDS.filter(f=>ADDR.indexOf(f[0])>=0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
+  h+='<p class="s" style="margin:0 0 8px">🔒 = locked / লক করা</p>';
+  if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct. / আমি উপরের সব তথ্য দেখেছি এবং ঘোষণা করছি যে তা সঠিক।</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification / যাচাইয়ের জন্য জমা দিন</button>';
+  h+='<button class="pv-b g pv-noprint" type="button" onclick="window.print()">🖨 Print / save my profile / প্রোফাইল প্রিন্ট / সেভ করুন</button></div>';
   $('pvProfile').innerHTML=h;$('pvProfile').style.display='block';
-  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit}}
+  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit}}
  const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>'};
  async function submit(){
-  $('pvErr').innerHTML='';const val={};FIELDS.forEach(f=>{let x=$('pvF_'+f[0]).value.trim();if(['name','father','mother'].indexOf(f[0])>=0)x=PVC.up(x);val[f[0]]=x});
-  for(const f of FIELDS){if(f[3]&&!val[f[0]])return perr('Please fill: '+f[1])}
-  if(!/^\d{10}$/.test(val.mobile))return perr('Mobile number must be exactly 10 digits.');
-  if(val.mobile2&&!/^\d{10}$/.test(val.mobile2))return perr('Alternate mobile must be 10 digits (or leave blank).');
-  if(val.pin&&!/^\d{6}$/.test(val.pin))return perr('PIN code must be 6 digits (or leave blank).');
-  if(!$('pvOk').checked)return perr('Tick the declaration to submit.');
-  const b=D.base||{},edit={};FIELDS.forEach(f=>{if(val[f[0]]!==String(b[f[0]]||''))edit[f[0]]=val[f[0]]});
+  $('pvErr').innerHTML='';const val={};FIELDS.forEach(f=>{let x=$('pvF_'+f[0]).value.trim();if(['name','father','mother','ifsc'].indexOf(f[0])>=0)x=PVC.up(x);if(f[0]==='accNo'||f[0]==='aadhaar')x=x.replace(/\s+/g,'');val[f[0]]=x});
+  for(const f of FIELDS){if(f[3]&&!val[f[0]])return perr('Please fill / পূরণ করুন: '+f[1]+' / '+f[4])}
+  if(!/^\d{10}$/.test(val.mobile))return perr('Mobile number must be exactly 10 digits. / মোবাইল নম্বর ঠিক ১০ সংখ্যার হতে হবে।');
+  if(val.mobile2&&!/^\d{10}$/.test(val.mobile2))return perr('Alternate mobile must be 10 digits (or leave blank). / বিকল্প মোবাইল ১০ সংখ্যার হতে হবে (বা ফাঁকা রাখুন)।');
+  if(!/^\d{6}$/.test(val.pin))return perr('PIN code must be 6 digits. / পিন কোড ৬ সংখ্যার হতে হবে।');
+   if(!/^\d{12}$/.test(val.aadhaar))return perr('Aadhaar number must be exactly 12 digits. / আধার নম্বর ঠিক ১২ সংখ্যার হতে হবে।');
+   if(!/^\d{14}$/.test(val.sikshaId))return perr('BS ID must be exactly 14 digits. / BS আইডি ঠিক ১৪ সংখ্যার হতে হবে।');
+   if(val.accNo&&!/^\d{6,18}$/.test(val.accNo))return perr('Bank A/C no. must be 6 to 18 digits (or leave blank). / ব্যাংক অ্যাকাউন্ট নম্বর ৬–১৮ সংখ্যার হতে হবে (বা ফাঁকা রাখুন)।');
+   if(val.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(val.ifsc))return perr('IFSC code looks wrong, e.g. SBIN0001234 (or leave blank). / IFSC কোড ভুল, যেমন SBIN0001234 (বা ফাঁকা রাখুন)।');
+  if(!$('pvOk').checked)return perr('Tick the declaration to submit. / জমা দিতে ঘোষণায় টিক দিন।');
+  const b=D.base||{},edit={};FIELDS.forEach(f=>{if(ADDR.indexOf(f[0])>=0||val[f[0]]!==String(b[f[0]]||''))edit[f[0]]=val[f[0]]});
   $('pvGo').disabled=true;
   try{await db.collection('pvStudents').doc(docId).update({edit,status:'submitted',userOk:{at:Date.now(),ua:String(navigator.userAgent||'').slice(0,80)},updated:Date.now()});
    D.edit=edit;D.status='submitted';D.userOk={at:Date.now()};paint();window.scrollTo(0,0)}
-  catch(e){$('pvGo').disabled=false;perr('Could not save: '+(e.code||e.message)+(e.code==='permission-denied'?' — the school has locked this profile or it needs the Firestore rules published.':''))}}
+  catch(e){$('pvGo').disabled=false;perr('Could not save: '+(e.code||e.message)+(e.code==='permission-denied'?' — the school has locked this profile or the Firestore rules are not published.':''))}}
  /* ---- start ---- */
  db.collection('admConfig').doc('main').get().then(c=>{const y=(c.exists&&c.data().pvYear)||'2026';start(String(y))}).catch(()=>start('2026'));
  function start(y){
-  $('pvSearch').dataset.year=y;$('pvSub').textContent='Student profile check & update — before promotion · data year '+y;
+  $('pvSearch').dataset.year=y;$('pvSub').innerHTML='<b>Student profile check &amp; update — before promotion</b> · '+y+'<br><b>ছাত্রছাত্রীর প্রোফাইল যাচাই ও সংশোধন — পদোন্নতির আগে</b>';
   if(tok&&tok!=='1'){open(tok)}else{$('pvSearch').style.display='block';say('');$('pvFind').onclick=find}}
 })();
 
@@ -7019,6 +7034,7 @@ const PVC=(function(){
   catch(e){msg('Verify failed: '+(e.code||e.message),true);return false}}
  async function applyToRecords(key,mg){
   const db=C.db,f={name:mg.name,sex:mg.sex,father:mg.father,mother:mg.mother,dob:mg.dob,sikshaId:mg.sikshaId,mobile:mg.mobile,mobile2:mg.mobile2,caste:mg.caste,village:mg.village,po:mg.po,ps:mg.ps,dist:mg.dist,pin:mg.pin};
+  ['aadhaar','accNo','ifsc','remarks'].forEach(k=>{if(mg[k]!==undefined&&mg[k]!==null)f[k]=mg[k]});
   const out=[];
   try{const q=await db.collection('admStudents').where('from','==',key).get();for(const d of q.docs)await d.ref.update(Object.assign({},f,{profileVerified:Date.now()}));out.push(q.size?'placed-student record updated':'')}catch(e){out.push('placed-student: '+(e.code||e.message))}
   try{const dyr=dy(),m=await db.collection('certDb').doc(dyr).get();if(m.exists){const n=m.data().chunks;let done=false;
