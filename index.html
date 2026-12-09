@@ -6924,7 +6924,7 @@ const PVC=(function(){
 /* ===================== ADMIN PANEL (inside Promotion screen) ===================== */
 (function(){
  if(/[?&]pv=/.test(location.search))return;
- const $=id=>document.getElementById(id),{esc,FIELDS,fk,baseOf,keyA,keyB,keyC}=PVC;
+ const $=id=>document.getElementById(id),{esc,FIELDS,fk,baseOf,keyA,keyB,keyC,pairKeys}=PVC;
  const FADMIN=['prabir.dangar@gmail.com'];
  let C=null,admin=false,list=[],busy=false;
  const host=$('promView');if(!host)return;
