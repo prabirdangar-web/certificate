@@ -6895,6 +6895,20 @@ const PVC=(function(){
   if(f[2].indexOf('sel:')===0){const o=f[2].slice(4).split(',');if(val&&o.indexOf(val)<0)o.push(val);c='<select id="'+id+'"'+ro+'><option value="">— select / নির্বাচন —</option>'+o.map(x=>'<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
   else c='<input id="'+id+'" type="'+f[2]+'" value="'+esc(val)+'"'+ro+' placeholder="'+esc(PH[f[0]]||'')+'"'+(f[2]==='tel'?' inputmode="numeric" maxlength="'+(f[0]==='pin'?6:f[0]==='aadhaar'?12:f[0]==='accNo'?18:10)+'"':(f[0]==='ifsc'?' maxlength="11" autocapitalize="characters"':''))+'>';
   return '<label>'+esc(BL(f))+(lk?' 🔒':'')+(f[3]?' *':'')+c+'</label>'}
+ /* village -> P.O. / P.S. / District / PIN (same village list as the certificate screen) */
+ function pvVil(){
+  const vEl=$('pvF_village');if(!vEl||vEl.disabled)return;
+  const DBL=()=>typeof VILLAGE_DB!=='undefined'&&Array.isArray(VILLAGE_DB)?VILLAGE_DB:[];
+  const nm=x=>String(x||'').trim().replace(/\s+/g,' ').toUpperCase();
+  let dl=document.getElementById('pvDlVil');if(!dl){dl=document.createElement('datalist');dl.id='pvDlVil';dl.innerHTML=DBL().map(v=>'<option value="'+esc(v.village)+'"></option>').join('');document.body.appendChild(dl)}
+  vEl.setAttribute('list','pvDlVil');vEl.setAttribute('autocomplete','off');
+  const note=document.createElement('div');note.id='pvAddrMsg';note.style.cssText='font-size:12px;font-weight:700;margin:4px 0;color:#145828';vEl.parentNode.parentNode.insertAdjacentElement('afterend',note);
+  const run=()=>{const k=nm(vEl.value);if(!k){note.textContent='';return}
+   const m=DBL().find(x=>nm(x.village)===k);
+   if(!m){note.textContent='Village not in the school list — type P.O., P.S., District and PIN yourself. / গ্রাম তালিকায় নেই — ডাকঘর, থানা, জেলা ও পিন নিজে লিখতে হবে।';note.style.color='#8a5600';return}
+   ['po','ps','dist','pin'].forEach(f=>{const e=$('pvF_'+f);if(e&&!e.disabled&&m[f]!=null)e.value=m[f]});
+   vEl.value=m.village;note.style.color='#145828';note.textContent='✔ Address filled from the village list — please check it. / ঠিকানা তালিকা থেকে বসানো হয়েছে — দেখে নিতে হবে।'};
+  vEl.addEventListener('input',run);vEl.addEventListener('change',run);vEl.addEventListener('blur',run);if(vEl.value)run()}
  function paint(){
   const st=D.status||'open',v=cur(),b=D.base||{},lock=st==='verified',nc=(D.alloc&&D.alloc.newCls)||NEXTC[b.cls]||'';
   const SL={open:'Not submitted / জমা হয়নি',submitted:'Submitted / জমা হয়েছে',returned:'Returned / ফেরত',verified:'Verified / যাচাই হয়েছে'};
@@ -6907,13 +6921,13 @@ const PVC=(function(){
   h+='<div class="pv-box" style="font-size:13px">ℹ️ If your <b>date of birth, BS ID, class or roll</b> shown here is wrong, you cannot change it here — please <b>contact the school office</b> with your documents (birth certificate / admit card).<br>ℹ️ এখানে <b>জন্মতারিখ, BS আইডি, শ্রেণি বা রোল</b> ভুল থাকলে এখানে বদলানো যাবে না — কাগজপত্র (জন্ম সনদ / অ্যাডমিট কার্ড) নিয়ে <b>বিদ্যালয় অফিসে যোগাযোগ করতে হবে</b>।</div>';
   const lk3=[['Class / শ্রেণি',b.cls],['Section / বিভাগ',b.sec||'—'],['Roll no. / রোল নং',b.roll]].map(x=>'<label>'+esc(x[0])+' 🔒<input value="'+esc(x[1])+'" disabled></label>').join('');
    h+='<div class="pv-g2">'+lk3+FIELDS.filter(f=>ADDR.indexOf(f[0])<0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
-  h+='<h2 style="margin-top:8px">Address / ঠিকানা</h2><div class="pv-box" style="font-size:13px">✍️ <b>Type your full present address yourself — all boxes are blank.</b> Fill: Village / Town, Post Office, Police Station, District and 6-digit PIN code.<br>✍️ <b>সম্পূর্ণ বর্তমান ঠিকানা নিজে লিখতে হবে — সব ঘর ফাঁকা আছে।</b> গ্রাম / শহর, ডাকঘর, থানা, জেলা ও ৬ সংখ্যার পিন কোড লিখতে হবে।</div>';
+  h+='<h2 style="margin-top:8px">Address / ঠিকানা</h2><div class="pv-box" style="font-size:13px">✍️ <b>Type or select your Village / Town — Post Office, Police Station, District and PIN fill in automatically</b> when the village is in the school list. Check them (correct if needed); if the village is not in the list, type all five yourself.<br>✍️ <b>গ্রাম / শহর লিখলে বা তালিকা থেকে বাছাই করলে ডাকঘর, থানা, জেলা ও পিন কোড স্বয়ংক্রিয়ভাবে বসে যাবে</b> (গ্রাম বিদ্যালয়ের তালিকায় থাকলে)। সেগুলি দেখে নিয়ে প্রয়োজনে সংশোধন করতে হবে; তালিকায় গ্রাম না থাকলে পাঁচটি ঘরই নিজে লিখতে হবে।</div>';
   h+='<div class="pv-g2">'+FIELDS.filter(f=>ADDR.indexOf(f[0])>=0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
   h+='<p class="s" style="margin:0 0 8px">🔒 = locked / লক করা</p>';
   if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct. / আমি উপরের সব তথ্য দেখেছি এবং ঘোষণা করছি যে তা সঠিক।</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification / যাচাইয়ের জন্য জমা দেওয়া</button>';
   h+='<button class="pv-b g pv-noprint" type="button" onclick="window.print()">🖨 Print / save my profile / প্রোফাইল প্রিন্ট / সেভ করা</button></div>';
   $('pvProfile').innerHTML=h;$('pvProfile').style.display='block';
-  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit}}
+  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit;pvVil()}}
  const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>'};
  async function submit(){
   $('pvErr').innerHTML='';const val={};FIELDS.forEach(f=>{let x=$('pvF_'+f[0]).value.trim();if(['name','father','mother','ifsc'].indexOf(f[0])>=0)x=PVC.up(x);if(f[0]==='accNo'||f[0]==='aadhaar')x=x.replace(/\s+/g,'');val[f[0]]=x});
