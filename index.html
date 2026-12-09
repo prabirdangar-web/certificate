@@ -6892,15 +6892,15 @@ const PVC=(function(){
   else if(st==='verified')h+='<div class="pv-st ok">✔ <b>Verified by the school.</b> Your profile is saved and locked. To change anything, contact the school office.</div>';
   else h+='<div class="pv-st wt">Please check every detail below. Correct what is wrong (orange boxes show your changes), then tick the declaration and press <b>Submit</b>.</div>';
   h+=allocBox()+feeBox(nc)+'</div><div class="pv-card"><h2>Your details</h2><div class="pv-g2">';
-  FIELDS.forEach(f=>{const id='pvF_'+f[0],val=v[f[0]]||'',ro=lock?' disabled':'';let c;
+  FIELDS.forEach(f=>{const id='pvF_'+f[0],lk=(f[0]==='dob'||f[0]==='sikshaId')&&!!b[f[0]],val=lk?b[f[0]]:(v[f[0]]||''),ro=(lock||lk)?' disabled':'';let c;
    if(f[2].indexOf('sel:')===0){const o=f[2].slice(4).split(',');if(val&&o.indexOf(val)<0)o.push(val);c='<select id="'+id+'"'+ro+'><option value="">— select —</option>'+o.map(x=>'<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
    else c='<input id="'+id+'" type="'+f[2]+'" value="'+esc(val)+'"'+ro+(f[2]==='tel'?' inputmode="numeric" maxlength="10"':'')+(f[0]==='pin'?' maxlength="6"':'')+'>';
-   h+='<label>'+esc(f[1])+(f[3]?' *':'')+c+'</label>'});
-  h+='</div>';
+   h+='<label>'+esc(f[1])+(lk?' 🔒':'')+(f[3]?' *':'')+c+'</label>'});
+  h+='</div><p class="s" style="margin:0 0 8px">🔒 Date of birth and BS ID are locked. If they are wrong, contact the school office.</p>';
   if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct.</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification</button>';
   h+='<button class="pv-b g pv-noprint" type="button" onclick="window.print()">🖨 Print / save my profile</button></div>';
   $('pvProfile').innerHTML=h;$('pvProfile').style.display='block';
-  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit}}
+  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit}}
  const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>'};
  async function submit(){
   $('pvErr').innerHTML='';const val={};FIELDS.forEach(f=>{let x=$('pvF_'+f[0]).value.trim();if(['name','father','mother'].indexOf(f[0])>=0)x=PVC.up(x);val[f[0]]=x});
