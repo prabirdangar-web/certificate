@@ -6790,13 +6790,11 @@ html.pv-mode #pvView{display:block;max-width:640px;margin:0 auto;padding:14px}
   <h1>Taldangra Fulmati High School [H.S.]</h1>
   <p class="s" id="pvSub">Student profile check &amp; update — before promotion</p>
   <div id="pvSearch" style="display:none">
-   <label>Search by
-    <select id="pvMode">
-     <option value="A">Banglar Shiksha (BS) ID + Date of birth</option>
-     <option value="B">Class + Section + Roll + Date of birth</option>
-     <option value="C">Student name + Class + Date of birth</option>
-    </select></label>
-   <div id="pvSf"></div>
+   <p class="s">Fill <b>any two or more</b> details below — one of them must be <b>Date of birth</b> or <b>BS ID</b>. The more you fill, the surer the match.</p>
+   <label>Date of birth<input id="pvDob" type="date"></label>
+   <label>Banglar Shiksha (BS) ID<input id="pvSid" inputmode="numeric" autocomplete="off"></label>
+   <label>Student name (as in school record)<input id="pvN" autocomplete="off"></label>
+   <div class="pv-g2"><label>Class (e.g. VII)<input id="pvC" autocomplete="off"></label><label>Roll no.<input id="pvR" inputmode="numeric" autocomplete="off"></label></div>
    <div id="pvSErr"></div>
    <button type="button" class="pv-b" id="pvFind">🔍 Find my profile</button>
   </div>
@@ -6816,6 +6814,11 @@ const PVC=(function(){
  const keyA=(y,sid,dob)=>sha('A|'+y+'|'+nz(sid)+'|'+dob);
  const keyB=(y,c,s,r,dob)=>sha('B|'+y+'|'+nz(c)+'|'+nz(s)+'|'+rn(r)+'|'+dob);
  const keyC=(y,n,c,dob)=>sha('C|'+y+'|'+nz(n)+'|'+nz(c)+'|'+dob);
+ const ROM={5:'V',6:'VI',7:'VII',8:'VIII',9:'IX',10:'X',11:'XI',12:'XII'};
+ const nv=(f,v)=>{if(f==='roll')return rn(v);if(f==='dob')return String(v||'').trim();const x=nz(v);return f==='cls'?(ROM[x]||x):x};
+ const keyP=(y,f1,v1,f2,v2)=>{const a=[[f1,nv(f1,v1)],[f2,nv(f2,v2)]].sort((p,q)=>p[0]<q[0]?-1:1);return sha('P|'+y+'|'+a[0][0]+'='+a[0][1]+'|'+a[1][0]+'='+a[1][1])};
+ const pairs=o=>{const f=Object.keys(o).filter(k=>{const v=nv(k,o[k]);return v&&v!=='0'});const out=[];for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++){if(['dob','sid'].indexOf(f[i])<0&&['dob','sid'].indexOf(f[j])<0)continue;out.push([f[i],f[j]])}return out};
+ const pairKeys=(y,b)=>{const o={name:b.name,cls:b.cls,roll:b.roll,dob:b.dob,sid:b.sikshaId};return Promise.all(pairs(o).map(p=>keyP(y,p[0],o[p[0]],p[1],o[p[1]])))};
  const FIELDS=[
   ['name','Student name','text',1],['sex','Sex','sel:Male,Female,Other',1],['father',"Father's name",'text',1],['mother',"Mother's name",'text',1],
   ['dob','Date of birth','date',1],['sikshaId','Banglar Shiksha (BS) ID','text',0],['caste','Caste / category','sel:GENERAL,SC,ST,OBC-A,OBC-B',1],
@@ -6828,7 +6831,7 @@ const PVC=(function(){
   o.cls=String(x.cls||'').trim().toUpperCase();o.sec=String(x.sec||'').trim().toUpperCase();o.roll=String(x.roll||'').trim();o.medium=String(x.medium||'').trim();return o};
  const feeKeys=c=>(c==='XI'||c==='XII')?[[c+'-SCI','Science'],[c+'-ARTS','Arts'],[c+'-PHIL','Arts with PHIL']]:[[c,'']];
  const conn=()=>{try{const a=firebase.apps.find(x=>x.name==='tfdb');if(a)return{db:a.firestore(),auth:a.auth()}}catch(e){}return null};
- return{esc,nz,up,sha,rn,keyA,keyB,keyC,FIELDS,HEADS,NEXTC,fk,baseOf,feeKeys,conn};
+ return{esc,nz,up,sha,rn,keyA,keyB,keyC,keyP,pairs,pairKeys,FIELDS,HEADS,NEXTC,fk,baseOf,feeKeys,conn};
 })();
 
 /* ===================== PUBLIC STUDENT PAGE  (index.html?pv=1  or  ?pv=SECRET) ===================== */
@@ -6839,24 +6842,18 @@ const PVC=(function(){
  let docId='',D=null,fee=null;
  if(!C){say('Could not connect. Check your internet and reload this page.',1);return}
  const db=C.db;
- /* ---- search form ---- */
- const inp=(id,l,ex)=>'<label>'+l+'<input id="'+id+'" '+(ex||'')+' autocomplete="off"></label>';
- const SF={
-  A:inp('pvSid','Banglar Shiksha (BS) ID','inputmode="numeric"')+inp('pvDob','Date of birth','type="date"'),
-  B:'<div class="pv-g2">'+inp('pvC','Class (e.g. VII)')+inp('pvS','Section (A/B/C, blank if none)')+'</div>'+inp('pvR','Roll no.','inputmode="numeric"')+inp('pvDob','Date of birth','type="date"'),
-  C:inp('pvN','Student name (as in school record)')+inp('pvC','Class (e.g. VII)')+inp('pvDob','Date of birth','type="date"')};
- const drawSF=()=>{$('pvSf').innerHTML=SF[$('pvMode').value]};
+ /* ---- search: any two or more fields (one must be DOB or BS ID) ---- */
  const serr=t=>{$('pvSErr').innerHTML=t?'<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>':''};
  async function find(){
-  serr('');const md=$('pvMode').value,y=$('pvMode').dataset.year,dob=($('pvDob')||{}).value;let h;
-  try{
-   if(!dob)return serr('Select the date of birth.');
-   if(md==='A'){const s=$('pvSid').value;if(!PVC.nz(s))return serr('Enter the BS ID.');h=await PVC.keyA(y,s,dob)}
-   else if(md==='B'){const c=$('pvC').value,s=$('pvS').value,r=$('pvR').value;if(!PVC.nz(c)||!(parseInt(r,10)>0))return serr('Enter class and roll no.');h=await PVC.keyB(y,c,s,r,dob)}
-   else{const n=$('pvN').value,c=$('pvC').value;if(!PVC.nz(n)||!PVC.nz(c))return serr('Enter name and class.');h=await PVC.keyC(y,n,c,dob)}
-   $('pvFind').disabled=true;const ix=await db.collection('pvIdx').doc(h).get();$('pvFind').disabled=false;
-   if(!ix.exists)return serr('No matching student found. Check the spelling / date of birth, try another search type, or ask your class teacher for your personal link.');
-   await open(ix.data().t)}
+  serr('');const y=$('pvSearch').dataset.year,o={dob:$('pvDob').value,sid:$('pvSid').value,name:$('pvN').value,cls:$('pvC').value,roll:$('pvR').value};
+  const ps=PVC.pairs(o);if(!ps.length)return serr('Fill at least two details, and one of them must be Date of birth or BS ID.');
+  try{$('pvFind').disabled=true;
+   const ks=await Promise.all(ps.map(p=>PVC.keyP(y,p[0],o[p[0]],p[1],o[p[1]])));
+   const sn=await Promise.all(ks.map(k=>db.collection('pvIdx').doc(k).get()));$('pvFind').disabled=false;
+   let set=null;sn.forEach(x=>{const t=x.exists?[].concat(x.data().t||[]):[];set=set===null?t:set.filter(i=>t.indexOf(i)>=0)});
+   if(!set||!set.length)return serr('No matching student found. Check spelling / date of birth, or clear the box you are unsure about and try again.');
+   if(set.length>1)return serr('More than one student matches. Please fill one more detail (e.g. BS ID, roll no. or class).');
+   await open(set[0])}
   catch(e){$('pvFind').disabled=false;serr('Search failed: '+(e.code||e.message))}}
  /* ---- open one profile ---- */
  async function open(id){
@@ -6920,8 +6917,8 @@ const PVC=(function(){
  /* ---- start ---- */
  db.collection('admConfig').doc('main').get().then(c=>{const y=(c.exists&&c.data().pvYear)||'2026';start(String(y))}).catch(()=>start('2026'));
  function start(y){
-  $('pvMode').dataset.year=y;$('pvSub').textContent='Student profile check & update — before promotion · data year '+y;
-  if(tok&&tok!=='1'){open(tok)}else{$('pvSearch').style.display='block';say('');drawSF();$('pvMode').onchange=drawSF;$('pvFind').onclick=find}}
+  $('pvSearch').dataset.year=y;$('pvSub').textContent='Student profile check & update — before promotion · data year '+y;
+  if(tok&&tok!=='1'){open(tok)}else{$('pvSearch').style.display='block';say('');$('pvFind').onclick=find}}
 })();
 
 /* ===================== ADMIN PANEL (inside Promotion screen) ===================== */
@@ -6933,19 +6930,19 @@ const PVC=(function(){
  const host=$('promView');if(!host)return;
  const card=document.createElement('div');card.className='dv-c';card.id='pvAdmin';card.style.cssText='display:none;border-top:5px solid #d9610a';
  card.innerHTML='<h3>📲 Student profile verification — before promotion <small style="color:#555">(admin only)</small></h3>'+
- '<p class="am-msg" style="margin:0 0 8px;color:#333">Old students open a link, <b>check &amp; correct</b> their profile (mobile, address…), see their <b>result, position, new class / section / roll and admission fee</b>, then <b>Submit</b>. You verify here — approved data is <b>auto-saved</b> into the student database and the placed-student record.</p>'+
+ '<p class="am-msg" style="margin:0 0 8px;color:#333">Students open <b>one common link</b>, find themselves by <b>any two details</b> (DOB or BS ID + name / class / roll), <b>check &amp; correct</b> their profile (mobile, address…), see their <b>result, position, new class / section / roll and admission fee</b>, then <b>Submit</b>. You verify here — approved data is <b>auto-saved</b> into the student database and the placed-student record.</p>'+
  '<div class="am-grid"><label>Student data year <select id="pvDY"><option>2026</option><option>2025</option><option>2027</option></select></label>'+
  '<label>Classes to publish <select id="pvCl"><option value="*">All classes in database</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option><option>XI</option></select></label>'+
  '<label>Show allotments <select id="pvAl"><option value="final">Final (locked) sheets only</option><option value="all">Include draft sheets (provisional)</option></select></label></div>'+
- '<div class="am-row"><button class="dv-b" type="button" id="pvPub">📤 Publish / refresh profiles</button><button class="dv-b g" type="button" id="pvLoad">⟳ Load status</button><button class="dv-b amb" type="button" id="pvAppAll">✔ Approve all submitted (no name/DOB change)</button></div>'+
+ '<div class="am-row"><button class="dv-b" type="button" id="pvPub">📤 Publish / refresh profiles</button><label style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px"><input type="checkbox" id="pvRb" checked> Rebuild search index (tick first time / after changes)</label><button class="dv-b g" type="button" id="pvLoad">⟳ Load status</button><button class="dv-b amb" type="button" id="pvAppAll">✔ Approve all submitted (no name/DOB change)</button></div>'+
  '<p class="am-msg" id="pvAMsg"></p>'+
  '<div class="am-box" style="border:1px solid #c9d6cc;border-radius:10px;padding:10px 12px;margin-bottom:8px"><b>🔗 Make a link</b> — enter class, section, roll'+
  '<div class="am-row" style="margin-top:6px"><input id="pvLC" placeholder="Class e.g. VII" style="width:110px;padding:7px;border:1px solid #c9d6cc;border-radius:8px"><input id="pvLS" placeholder="Sec" style="width:70px;padding:7px;border:1px solid #c9d6cc;border-radius:8px"><input id="pvLR" placeholder="Roll" style="width:80px;padding:7px;border:1px solid #c9d6cc;border-radius:8px"><button class="dv-b" type="button" id="pvLG">Get link</button></div><div id="pvLOut" style="margin-top:6px"></div>'+
- '<div class="am-row" style="margin-top:8px"><span class="am-link" id="pvGen"></span><button class="dv-b g" type="button" id="pvGenCp">Copy search link (students search by name / BS ID / roll + DOB)</button></div><div id="pvQr" style="margin-top:6px"></div></div>'+
+ '<div class="am-row" style="margin-top:8px"><span class="am-link" id="pvGen"></span><button class="dv-b g" type="button" id="pvGenCp">Copy the ONE common search link — send to all students</button></div><div id="pvQr" style="margin-top:6px"></div></div>'+
  '<div class="am-row"><input id="pvQ" type="search" placeholder="search name / roll / mobile" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px;min-width:190px"><select id="pvF" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px"><option value="all">All</option><option value="open">Not submitted</option><option value="submitted" selected>Submitted — waiting for admin</option><option value="returned">Returned</option><option value="verified">Verified</option></select><span id="pvCnt" class="am-msg" style="margin:0"></span></div>'+
  '<div id="pvTbl" class="am-box" style="max-height:520px"></div>'+
  '<details class="am-d"><summary><b>One-time Firebase setup (Firestore rules) — required</b></summary><pre>'+
- 'match /pvIdx/{h} {\n  allow get: if true;            // exact key only (needs DOB) — no listing\n  allow list: if false;\n  allow create, update, delete: if isAdmin();\n}\nmatch /pvStudents/{id} {\n  allow get: if true;            // secret random id acts as the link\n  allow list: if isAdmin() || isMarksStaff();\n  allow create, delete: if isAdmin();\n  allow update: if isAdmin()\n    || (resource.data.status in [\'open\',\'returned\',\'submitted\']\n        &amp;&amp; request.resource.data.status == \'submitted\'\n        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([\'edit\',\'status\',\'userOk\',\'updated\'])\n        &amp;&amp; request.resource.data.edit.keys().size() &lt; 20);\n}\n// admConfig/main must stay publicly readable (already so) — it carries the published fees (feePub).</pre></details>';
+ 'match /pvIdx/{h} {\n  allow get: if true;            // exact key only (needs DOB) — no listing\n  allow list: if false;\n  allow create, update, delete: if isAdmin();   // t = list of student ids\n}\nmatch /pvStudents/{id} {\n  allow get: if true;            // secret random id acts as the link\n  allow list: if isAdmin() || isMarksStaff();\n  allow create, delete: if isAdmin();\n  allow update: if isAdmin()\n    || (resource.data.status in [\'open\',\'returned\',\'submitted\']\n        &amp;&amp; request.resource.data.status == \'submitted\'\n        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([\'edit\',\'status\',\'userOk\',\'updated\'])\n        &amp;&amp; request.resource.data.edit.keys().size() &lt; 20);\n}\n// admConfig/main must stay publicly readable (already so) — it carries the published fees (feePub).</pre></details>';
  host.appendChild(card);
  const msg=(t,bad)=>{const e=$('pvAMsg');e.textContent=t;e.className='am-msg'+(bad?' bad':'')};
  const mail=()=>String(C&&C.auth.currentUser&&C.auth.currentUser.email||'').toLowerCase();
@@ -6975,16 +6972,16 @@ const PVC=(function(){
    const pos={};Object.keys(rk).forEach(oc=>{const arr=Object.keys(rk[oc]).map(k=>[k,rk[oc][k]]).sort((a,b)=>b[1]-a[1]);arr.forEach((p,i)=>{const r=i>0&&arr[i-1][1]===p[1]?pos[arr[i-1][0]].pos:i+1;pos[p[0]]={pos:r,of:arr.length}})});
    const cf=$('pvCl').value,all=(typeof STUDENT_DB!=='undefined'?STUDENT_DB:[]).filter(x=>cf==='*'||String(x.cls).trim().toUpperCase()===cf);
    if(!all.length){msg('Student database is empty here — open Data & Year and load it first.',true);busy=false;return}
-   let ops=[],n=0,nw=0,i=0;const flush=async()=>{if(!ops.length)return;const b=db.batch();ops.forEach(f=>f(b));await b.commit();ops=[]};
+   const rb=$('pvRb').checked;let ops=[],n=0,nw=0,i=0;const flush=async()=>{if(!ops.length)return;const b=db.batch();ops.forEach(f=>f(b));await b.commit();ops=[]};
    for(const x of all){
     const key=fk(x),b0=baseOf(x),a=Object.assign({},al[key]||{},pos[key]?{pos:pos[key].pos,of:pos[key].of}:{});if(al[key])a.result='PROMOTED';
-    const h=have[key];
+    const h=have[key];let newId='';
     if(h){const ref=db.collection('pvStudents').doc(h.id);ops.push(b=>b.set(ref,h.d.status==='verified'?{alloc:a}:{alloc:a,base:b0},{merge:true}))}
-    else{const id=rand(),ref=db.collection('pvStudents').doc(id);nw++;
+    else{const id=newId=rand(),ref=db.collection('pvStudents').doc(id);nw++;
      ops.push(b=>b.set(ref,{year:y,fk:key,base:b0,alloc:a,edit:{},status:'open',created:Date.now()}));
-     if(b0.dob){const ks=[b0.sikshaId?await keyA(y,b0.sikshaId,b0.dob):null,await keyB(y,b0.cls,b0.sec,b0.roll,b0.dob),await keyC(y,b0.name,b0.cls,b0.dob)];
-      ks.forEach(k=>{if(k)ops.push(b=>b.set(db.collection('pvIdx').doc(k),{t:id}))})}}
-    n++;if(ops.length>=360){await flush();msg('Published '+n+' / '+all.length+'…')}}
+    }
+    if(h?rb:true){const ks=await pairKeys(y,b0),id=h?h.id:newId;ks.forEach(k=>ops.push(bb=>bb.set(db.collection('pvIdx').doc(k),{t:firebase.firestore.FieldValue.arrayUnion(id)},{merge:true})))}
+    n++;if(ops.length>=380){await flush();msg('Published '+n+' / '+all.length+'…')}}
    await flush();msg('Done ✔ '+n+' profile(s) refreshed, '+nw+' new link(s) created. Marks/allotments from '+sh.size+' sheet(s).');await loadList()}
   catch(e){msg('Publish failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the pvStudents / pvIdx rules first (see setup below).':''),true)}
   busy=false}
@@ -7013,11 +7010,9 @@ const PVC=(function(){
    const fresh=(await db.collection('pvStudents').doc(s._id).get()).data(),old=fresh.base,mg=Object.assign({},old,fresh.edit||{});
    if(fresh.status!=='submitted'&&!quiet){msg('Student has not submitted (or already verified).',true);return}
    const ops=[];ops.push(b=>b.update(db.collection('pvStudents').doc(s._id),{base:mg,prevBase:old,edit:{},status:'verified',adminOk:{by:mail(),at:Date.now()}}));
-   const y=dy(),nk=[],ok=[];
-   if(old.dob){ok.push(await keyB(y,old.cls,old.sec,old.roll,old.dob),await keyC(y,old.name,old.cls,old.dob));if(old.sikshaId)ok.push(await keyA(y,old.sikshaId,old.dob))}
-   if(mg.dob){nk.push(await keyB(y,mg.cls,mg.sec,mg.roll,mg.dob),await keyC(y,mg.name,mg.cls,mg.dob));if(mg.sikshaId)nk.push(await keyA(y,mg.sikshaId,mg.dob))}
-   ok.forEach(k=>{if(nk.indexOf(k)<0)ops.push(b=>b.delete(db.collection('pvIdx').doc(k)))});
-   nk.forEach(k=>ops.push(b=>b.set(db.collection('pvIdx').doc(k),{t:s._id})));
+   const y=dy(),nk=await pairKeys(y,mg),ok=await pairKeys(y,old),AU=firebase.firestore.FieldValue;
+   ok.forEach(k=>{if(nk.indexOf(k)<0)ops.push(b=>b.set(db.collection('pvIdx').doc(k),{t:AU.arrayRemove(s._id)},{merge:true}))});
+   nk.forEach(k=>ops.push(b=>b.set(db.collection('pvIdx').doc(k),{t:AU.arrayUnion(s._id)},{merge:true})));
    const b=db.batch();ops.forEach(f=>f(b));await b.commit();
    const rep=await applyToRecords(s.fk,mg);
    Object.assign(s,{base:mg,edit:{},status:'verified'});if(!quiet){draw();msg('Verified ✔ '+s.base.name+' — saved. '+rep)}return true}
