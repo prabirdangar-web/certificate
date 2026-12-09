@@ -6980,7 +6980,7 @@ const PVC=(function(){
     else{const id=newId=rand(),ref=db.collection('pvStudents').doc(id);nw++;
      ops.push(b=>b.set(ref,{year:y,fk:key,base:b0,alloc:a,edit:{},status:'open',created:Date.now()}));
     }
-    if(h?rb:true){const ks=await pairKeys(y,b0),id=h?h.id:newId;ks.forEach(k=>ops.push(bb=>bb.set(db.collection('pvIdx').doc(k),{t:firebase.firestore.FieldValue.arrayUnion(id)},{merge:true})))}
+    if(h?rb:true){const ks=await pairKeys(y,(h&&h.d.status==='verified')?h.d.base:b0),id=h?h.id:newId;ks.forEach(k=>ops.push(bb=>bb.set(db.collection('pvIdx').doc(k),{t:firebase.firestore.FieldValue.arrayUnion(id)},{merge:true})))}
     n++;if(ops.length>=380){await flush();msg('Published '+n+' / '+all.length+'…')}}
    await flush();msg('Done ✔ '+n+' profile(s) refreshed, '+nw+' new link(s) created. Marks/allotments from '+sh.size+' sheet(s).');await loadList()}
   catch(e){msg('Publish failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the pvStudents / pvIdx rules first (see setup below).':''),true)}
