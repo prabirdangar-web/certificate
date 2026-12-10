@@ -1684,6 +1684,43 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
             document.getElementById('pin').value = match.pin;
         }
 
+        // ===== Address auto-fetch from the STUDENT PROFILE (else school default) =====
+        // Profile address = village / po / ps / dist / pin saved on the student record (Profile Verification, admission, edit profile).
+        // If the profile has none of these, the certificate falls back to the school default address.
+        const DEFAULT_ADDR = { village: 'Taldangra', po: 'Taldangra', ps: 'Taldangra', dist: 'Bankura', pin: '722152' };
+        function _tcase(s) {
+            return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase()
+                .replace(/(^|[\s.\-(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+        }
+        function applyStudentAddress(student) {
+            const g = k => String(student && student[k] != null ? student[k] : '').trim();
+            const prof = {
+                village: _tcase(g('village')), po: _tcase(g('po')), ps: _tcase(g('ps')),
+                dist: _tcase(g('dist')), pin: g('pin').replace(/\D/g, '').slice(0, 6)
+            };
+            if (prof.pin.length !== 6) prof.pin = '';
+            const hasProfile = !!(prof.village || prof.po || prof.ps || prof.dist || prof.pin);
+            let out, note;
+            if (hasProfile) {
+                // fill any gap in the profile from the school village list (same village), never from another student
+                const vm = prof.village ? VILLAGE_LOOKUP[prof.village.toUpperCase()] : null;
+                out = {
+                    village: prof.village || '',
+                    po: prof.po || (vm && vm.po) || '',
+                    ps: prof.ps || (vm && vm.ps) || '',
+                    dist: prof.dist || (vm && vm.dist) || '',
+                    pin: prof.pin || (vm && vm.pin) || ''
+                };
+                const gaps = Object.keys(out).filter(k => !out[k]);
+                note = gaps.length ? 'from profile (incomplete: fill ' + gaps.join(', ') + ')' : 'from profile';
+            } else {
+                out = Object.assign({}, DEFAULT_ADDR);
+                note = 'default (not in profile)';
+            }
+            ['village', 'po', 'ps', 'dist', 'pin'].forEach(k => { const el = document.getElementById(k); if (el) el.value = out[k]; });
+            return note;
+        }
+
         // ===== Address auto-fetch: PIN code, or a village that is not in the school list (India Post directory) =====
         const ADDR_CACHE = {};
         let _pinTimer = 0, _vilTimer = 0;
@@ -1933,6 +1970,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
             document.getElementById('dob').value = student.dob;
             document.getElementById('sikshaId').value = normalizeStudentId(student.sikshaId);
             document.getElementById('mobileNo').value = normalizeMobile(student.mobile);
+            const _addrNote = applyStudentAddress(student);
 
             // Re-assert the selected class/section/roll from the database.
             document.getElementById('class').value = student.cls;
@@ -1943,6 +1981,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
             window.CERT_TC = _tcd ? { date: _tcd } : null;
             setLookupStatus(
                 `FOUND: ${student.name} | ${student.cls}-${student.sec} | Roll ${student.roll} | ID ${normalizeStudentId(student.sikshaId)}` +
+                ` | Address: ${_addrNote}` +
                 (_tcd ? ` | EX-STUDENT (TC issued ${_tcd}) — certificate will be issued as EX-STUDENT, not bonafide` : ''),
                 !_tcd
             );
