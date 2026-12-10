@@ -6970,6 +6970,9 @@ const PVC=(function(){
   return h+'<div style="font-size:11px;color:#555;margin-top:4px">Fee as published by the school; final amount is as per the school receipt. / বিদ্যালয় প্রকাশিত ফি; চূড়ান্ত অঙ্ক বিদ্যালয়ের রসিদ অনুযায়ী।</div></div>'}
  function allocBox(){
   const a=D.alloc||{},b=D.base||{},res=D.resultOv||a.result||'';
+  if(String(b.cls||'').trim().toUpperCase()==='X'){   /* Class X: result is published on the other portal — show only class/roll here, then the fee */
+   return '<div class="pv-box"><b>Class X / দশম শ্রেণি</b><table><tr><td>Present class (2026) / বর্তমান শ্রেণি</td><td class="r"><b>X'+(b.sec?' – '+esc(b.sec):'')+' · Roll '+esc(b.roll)+'</b></td></tr>'+
+    '<tr><td colspan="2">Your result is already published on the school result portal — please see it there. Check and submit your profile here; the Class XI admission fee is shown below.<br>তোমার ফল বিদ্যালয়ের ফল পোর্টালে প্রকাশিত হয়েছে — সেখানে দেখতে হবে। এখানে প্রোফাইল যাচাই করে জমা দিতে হবে; একাদশ শ্রেণির ভর্তির ফি নিচে দেওয়া আছে।</td></tr></table></div>'}
   let h='<div class="pv-box"><b>Result &amp; promotion / ফল ও উত্তীর্ণ</b><table>';
   h+='<tr><td>Present class (2026) / বর্তমান শ্রেণি</td><td class="r"><b>'+esc(b.cls)+(b.sec?' – '+esc(b.sec):'')+' · Roll '+esc(b.roll)+'</b></td></tr>';
   h+='<tr><td>Result / ফল</td><td class="r"><b>'+esc(res||'Not declared yet / এখনও ঘোষিত হয়নি')+'</b></td></tr>';
@@ -7040,7 +7043,11 @@ const PVC=(function(){
    if(!$('pvOk').checked){try{$('pvOk').scrollIntoView({block:'center'})}catch(_){}return perr('Tick the declaration to submit. / জমা দিতে ঘোষণায় টিক দিতে হবে।')}
    const edit={};FIELDS.forEach(f=>{if(isLk(f[0]))return;if(ADDR.indexOf(f[0])>=0||val[f[0]]!==String(b[f[0]]==null?'':b[f[0]]).trim())edit[f[0]]=val[f[0]]});
   $('pvGo').disabled=true;
-  try{await db.collection('pvStudents').doc(docId).update({edit,status:'submitted',userOk:{at:Date.now(),ua:String(navigator.userAgent||'').slice(0,80)},updated:Date.now()});
+  try{const ref=db.collection('pvStudents').doc(docId),now=Date.now(),uo={at:now,ua:String(navigator.userAgent||'').slice(0,80)};
+   /* try the full write first; if the published rules are an older version, retry with fewer keys */
+   const tries=[{edit,status:'submitted',userOk:uo,updated:now},{edit,status:'submitted',userOk:uo},{edit,status:'submitted'}];let le=null,ok=false;
+   for(const t of tries){try{await ref.update(t);ok=true;break}catch(x){le=x;if(x.code!=='permission-denied')break}}
+   if(!ok)throw le;
    D.edit=edit;D.status='submitted';D.userOk={at:Date.now()};paint();window.scrollTo(0,0)}
   catch(e){$('pvGo').disabled=false;perr('Could not save: '+(e.code||e.message)+(e.code==='permission-denied'?' — the school has locked this profile or the Firestore rules are not published. / প্রোফাইল লক করা আছে বা Firestore rules প্রকাশ করা হয়নি — বিদ্যালয় অফিসে জানাতে হবে।':''))}}
  /* ---- start ---- */
