@@ -976,8 +976,11 @@ const REGF=(function(){
      <div class="pg-b"><a class="pg-go" id="pgOpenH" target="_blank" rel="noopener">Apply now</a><button type="button" onclick="ADM.pubCopy('h')">Copy link</button><button type="button" onclick="ADM.qrSend('h')">WhatsApp</button><button type="button" onclick="ADM.qrPoster('h')">Poster</button></div></div>
     <div class="pg-c pg-xi"><div class="pg-t">Class XI</div><div class="pg-qr" id="pgQrXI"></div><div class="pg-l" id="pgLinkXI"></div>
     <div class="pg-b"><a class="pg-go" id="pgOpenXI" target="_blank" rel="noopener">Apply now</a><button type="button" onclick="ADM.pubCopy(true)">Copy link</button><button type="button" onclick="ADM.qrSend(true)">WhatsApp</button><button type="button" onclick="ADM.qrPoster(true)">Poster</button></div></div>
+    <div class="pg-c pg-pv"><div class="pg-t">Profile check</div><div class="pg-qr" id="pgQrPV"></div><div class="pg-l" id="pgLinkPV"></div>
+     <div class="pg-sub">ভর্তির দিন · ফি · কাগজপত্র — Poster-এ</div>
+     <div class="pg-b"><a class="pg-go" id="pgOpenPV" target="_blank" rel="noopener">Check profile</a><button type="button" onclick="ADM.pubCopy('pv')">Copy link</button><button type="button" onclick="ADM.qrSend('pv')">WhatsApp</button><button type="button" onclick="ADM.qrPoster('pv')">Poster</button></div></div>
   </div>
-  <div class="pg-keep">Keep ready: Banglar Siksha Portal ID · Aadhaar · mobile number · photo · Transfer Certificate<br>Hostel: Aadhaar · bank passbook · mobile (WhatsApp) · photo in school uniform</div>
+  <div class="pg-keep">Keep ready: Banglar Siksha Portal ID · Aadhaar · mobile number · photo · Transfer Certificate<br>Hostel: Aadhaar · bank passbook · mobile (WhatsApp) · photo in school uniform<br>Current students: check your profile with the Profile-check QR before admission day (dates, fee &amp; documents are on its poster)</div>
   <div id="pgMsg" class="pg-msg"></div>
   <div class="pg-act">
    <div class="lg-dd" id="lgDd"><button type="button" class="lg-main" onclick="pt_ddToggle(event)">Login <span class="lg-car">▾</span></button>
@@ -3438,7 +3441,7 @@ const ADM=(function(){
   ['Bank (scholarship)',[['accName','Account holder'],['bank','Bank & branch'],['accNo','A/C no.'],['ifsc','IFSC']]]];
  const when=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';
  const stText={pending:'Waiting for staff verification',verified:'Verified by staff — waiting for admin',approved:'Approved — ready to admit',admitted:'Admitted',rejected:'Rejected',tc:'TC taken \u2014 seat vacated'};
- function link(xi){return new URL(xi==='h'?'admission-hostel.html':xi?'admission-xi.html':'admission.html',TFHS_BASE()).href+'?y='+yr()}
+ function link(xi){if(xi==='pv')return TFHS_BASE()+'?pv=1';return new URL(xi==='h'?'admission-hostel.html':xi?'admission-xi.html':'admission.html',TFHS_BASE()).href+'?y='+yr()}
  function copyLink(xi){const t=link(xi);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Link copied. Upload admission.html and admission-xi.html next to index.html first.',false,'amAMsg')).catch(()=>{const r=document.createRange();r.selectNodeContents($(xi?'amLinkXI':'amLink'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('Select-copy the link shown.',false,'amAMsg')})}
  async function loadApps(){
   if(!need('amAMsg'))return;await roleP;await refresh(true);
@@ -3748,14 +3751,14 @@ const ADM=(function(){
    const c=d.querySelector('canvas');if(!c){d.remove();return null}
    const o=document.createElement('canvas');o.width=o.height=size;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#fff';g.fillRect(0,0,size,size);g.drawImage(c,0,0,c.width,c.height,0,0,size,size);d.remove();return o}
   catch(e){d.remove();return null}}
- function pubDraw(){[['pgQrVX',false,'pgLinkVX','pgOpenVX'],['pgQrH','h','pgLinkH','pgOpenH'],['pgQrXI',true,'pgLinkXI','pgOpenXI']].forEach(a=>{const el=$(a[0]);if(!el)return;el.innerHTML='';const c=qrCanvas(link(a[1]),440);
+ function pubDraw(){[['pgQrVX',false,'pgLinkVX','pgOpenVX'],['pgQrH','h','pgLinkH','pgOpenH'],['pgQrXI',true,'pgLinkXI','pgOpenXI'],['pgQrPV','pv','pgLinkPV','pgOpenPV']].forEach(a=>{const el=$(a[0]);if(!el)return;el.innerHTML='';const c=qrCanvas(link(a[1]),440);
    if(c)el.appendChild(c);else el.innerHTML='<small>QR needs internet — use the link below.</small>';$(a[2]).textContent=link(a[1]);$(a[3]).href=link(a[1])})}
  function pubCopy(xi){const tx=link(xi),m=$('pgMsg');const ok=()=>{m.textContent='Link copied ✔';setTimeout(()=>{m.textContent=''},2500)};
-  (navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(ok).catch(()=>{const r=document.createRange();r.selectNodeContents($(xi==='h'?'pgLinkH':xi?'pgLinkXI':'pgLinkVX'));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent='Select-copy the link shown.'})}
+  (navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(ok).catch(()=>{const r=document.createRange();r.selectNodeContents($(xi==='pv'?'pgLinkPV':xi==='h'?'pgLinkH':xi?'pgLinkXI':'pgLinkVX'));const s=getSelection();s.removeAllRanges();s.addRange(r);m.textContent='Select-copy the link shown.'})}
  function qrDraw(){
   [['qrVX',false],['qrXI',true]].forEach(a=>{const el=$(a[0]);if(!el)return;el.innerHTML='';const c=qrCanvas(link(a[1]),440);
    if(c)el.appendChild(c);else el.innerHTML='<small style="color:#b00020">QR library not loaded — check internet and reload.</small>'})}
- const qrTitle=xi=>xi==='h'?'Hostel':xi?'Class XI':'Classes V to X';
+ const qrTitle=xi=>xi==='pv'?'Profile check':xi==='h'?'Hostel':xi?'Class XI':'Classes V to X';
  const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
  function fitText(g,txt,x,y,maxW,px,weight){let s=px;do{g.font=(weight||'')+' '+s+'px Arial';s-=2}while(g.measureText(txt).width>maxW&&s>14);g.fillText(txt,x,y)}
  function waCanvas(xi){
@@ -3782,8 +3785,92 @@ const ADM=(function(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
   msg('Image downloaded ('+name+') — attach it in WhatsApp.',false,'qrMsg')}
  function qrSend(xi){
+  if(xi==='pv'){const N=PVN,m='*তালডাংরা ফুলমতি উচ্চ বিদ্যালয় (উ.মা.)*\nভর্তির আগে নিজ নিজ প্রোফাইল যাচাই ও সংশোধন করুন (লগইন লাগবে না):\n'+link('pv')+'\n\n*ভর্তির দিন:*\n'+N.dates.map(r=>r[0]+' — '+r[1]).join('\n')+'\n\n*ভর্তির ফি:* ₹ '+N.fee+'/- ('+N.feeWords+')\n*সঙ্গে আনুন:* '+N.docs.map(x=>x.replace(/<[^>]+>/g,'')).join('; ')+'\n*তৃতীয় পর্যায়ক্রমিক মূল্যায়নের খাতা দেখানো হবে:* '+N.evalDate;window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank');return}
   const m='*Taldangra Fulmati High School [H.S.]*\nAdmission open — session '+ses(yr())+' ('+qrTitle(xi)+')\nApply online: '+link(xi)+'\n'+(xi==='h'?'Keep ready: Aadhaar, bank passbook, mobile (WhatsApp), photo in school uniform, income certificate':'Keep ready: Banglar Siksha Portal ID, Aadhaar, mobile no., photo, TC'+(xi?', Madhyamik admit card & marks':''));
   window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank')}
+  /* ---------- Profile-check poster (QR guide + admission dates + fee + documents) ----------
+     EDIT HERE when the notice changes: dates, fee, documents. */
+  const PVN={
+   issued:'১০/১২/২০২৬',
+   fee:'৪০০',
+   feeWords:'চারশত টাকা মাত্র (Four Hundred Only)',
+   evalDate:'১৯/১২/২০২৬',
+   dates:[
+    ['পঞ্চম থেকে নবম শ্রেণির ফলাফল প্রকাশ','২২/১২/২০২৬'],
+    ['ভর্তি (পুরাতন): নবম → দশম','২৪/১২/২০২৬'],
+    ['ভর্তি (পুরাতন): অষ্টম → নবম','২৮/১২/২০২৬'],
+    ['ভর্তি (পুরাতন): সপ্তম → অষ্টম','২৯/১২/২০২৬'],
+    ['ভর্তি (পুরাতন): ষষ্ঠ → সপ্তম  ও  পঞ্চম → ষষ্ঠ','৩০/১২/২০২৬']],
+   docs:[
+    'মূল (Original) মার্কশিট',
+    'মূল (Original) অ্যাডমিট কার্ড',
+    'দুটি পাসপোর্ট সাইজের রঙিন ছবি',
+    'আধার কার্ডের জেরক্স',
+    'ব্যাংক অ্যাকাউন্ট পাসবুকের প্রথম পাতার জেরক্স — <u>অ্যাকাউন্ট থাকলে</u>']
+  };
+  function pvPosterHTML(qr,lk){
+   const N=PVN,steps=[
+    'মোবাইলের ক্যামেরা বা Google Lens দিয়ে উপরের <b>QR কোড স্ক্যান</b> করুন, তারপর লিংকে চাপ দিন। কোনো লগইন লাগবে না।',
+    'নিচের তথ্যগুলির মধ্যে <b>অন্তত দুটি</b> লিখুন — তার মধ্যে একটি অবশ্যই <b>জন্ম তারিখ</b> অথবা <b>বাংলার শিক্ষা (BS) আইডি</b> হতে হবে।',
+    'অন্যান্য তথ্য: <b>ছাত্র/ছাত্রীর নাম</b> (স্কুলের রেকর্ড অনুযায়ী), <b>শ্রেণি</b> (যেমন VII) ও <b>রোল নং</b>। যত বেশি তথ্য দেবেন, তত সঠিকভাবে প্রোফাইল মিলবে।',
+    '“🔍 <b>Find my profile</b>” বোতামে চাপ দিন।',
+    'প্রোফাইল খুললে নাম, পিতা-মাতার নাম, জন্ম তারিখ, ঠিকানা, মোবাইল ও আধার নং ভালো করে <b>মিলিয়ে দেখুন</b>; ভুল থাকলে সংশোধন করে <b>জমা (Submit)</b> দিন। ব্যাংক A/C ও IFSC ঐচ্ছিক; কিছু না থাকলে মন্তব্যে NIL লিখুন।',
+    '<b>ভর্তির আগে</b> নিজ নিজ প্রোফাইল যাচাই ও জমা দেওয়া বাধ্যতামূলক। তারপর <b>নিচের নির্ধারিত দিনে</b> মূল কাগজপত্র ও ফি নিয়ে স্কুলে আসুন।'];
+   const css=`@page{size:A4 portrait;margin:0}*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Noto Sans Bengali','Nirmala UI','Vrinda','Shonar Bangla','Hind Siliguri',Arial,sans-serif;color:#1d2b22;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:296mm;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.bar{height:7mm;background:#145828;flex:none}
+.in{padding:4.5mm 9mm 4mm;flex:1;display:flex;flex-direction:column;min-height:0}
+h1{margin:0;text-align:center;font-size:21pt;line-height:1.25;color:#145828;font-weight:900}
+.ad{text-align:center;font-size:10pt;color:#4a5d50;margin-top:.8mm}
+.pill{align-self:center;margin:2.5mm 0 2.5mm;background:#fff1cf;border:.5mm solid #c8961a;color:#6b4a00;border-radius:99px;padding:1.4mm 9mm;font-size:13.5pt;font-weight:900}
+.top{display:flex;gap:6mm;align-items:stretch;border-top:.6mm solid #145828;padding-top:3mm}
+.qc{flex:none;width:63mm;text-align:center}
+.qb{border:.9mm solid #145828;border-radius:5mm;padding:2.5mm;display:inline-block;line-height:0}.qb img{width:53mm;height:53mm}
+.scan{color:#145828;font-weight:900;font-size:11.8pt;margin-top:1.8mm;line-height:1.3}
+.lk{font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:6.3pt;color:#445;white-space:nowrap;margin-top:.8mm;line-height:1.25}
+.gd{flex:1;background:#f4f8f4;border:.3mm solid #d3e0d5;border-radius:4mm;padding:2.6mm 4mm}
+.gd h2{margin:0 0 1.2mm;font-size:13.5pt;color:#145828;font-weight:900}
+.gd ol{margin:0;padding-left:5mm;font-size:9.7pt;line-height:1.42}.gd li{margin:1mm 0}.gd b{color:#145828}
+.sec{margin-top:5mm;display:flex;gap:4mm;align-items:stretch}
+.bx{border-radius:4mm;padding:2.6mm 4mm}
+.dt{flex:1.55;background:#eaf5ec;border:.4mm solid #145828}
+.bx h3{margin:0 0 1.8mm;font-size:13.5pt;font-weight:900}
+.dt h3{color:#145828}
+table.d{width:100%;border-collapse:collapse;font-size:10.8pt}
+table.d td{padding:2.1mm 0;border-bottom:.25mm dashed #9bb7a0;line-height:1.3}
+table.d tr:last-child td{border-bottom:0}
+table.d td:last-child{text-align:right;font-weight:900;color:#0b5a2b;white-space:nowrap;padding-left:3mm}
+.fe{flex:1;display:flex;flex-direction:column;gap:3mm}
+.fb{background:#fff1cf;border:.4mm solid #c8961a;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center}
+.fb h3{color:#6b4a00;margin:0}.fb .fw{font-size:11.5pt;font-weight:900;color:#6b4a00;margin:.5mm 0 1mm}.fb .big{font-size:30pt;font-weight:900;color:#8a5600;line-height:1.15}.fb small{display:block;font-size:9.4pt;color:#6b4a00;line-height:1.3}
+.eb{background:#e8efff;border:.4mm solid #3a47c9;text-align:center}
+.eb h3{color:#1b2370;font-size:11.2pt;margin:0 0 .6mm}.eb .v{font-size:17pt;font-weight:900;color:#1b2370}.eb small{display:block;font-size:9pt;color:#334;line-height:1.3}
+.dc{margin-top:5mm;background:#fff;border:.4mm solid #d9610a}
+.dc h3{color:#b24a05}
+.dc ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 5mm;font-size:10.8pt;line-height:1.4}
+.dc li{padding-left:5.2mm;position:relative}.dc li:before{content:"☑";position:absolute;left:0;top:0;color:#d9610a;font-weight:900}
+.dc li.w{grid-column:1/-1}
+.wn{margin-top:5mm;border-left:1.2mm solid #d9a000;background:#fffaf0;padding:2.4mm 4mm;font-size:9.8pt;line-height:1.45}
+.ft{margin-top:auto;border-top:.3mm solid #d3e0d5;padding-top:2mm;text-align:center;font-size:9.8pt;color:#3c4f42;line-height:1.4}`;
+   return '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>TFHS Profile check poster</title><style>'+css+'</style></head><body><div class="pg"><div class="bar"></div><div class="in">'
+    +'<h1>তালডাংরা ফুলমতি উচ্চ বিদ্যালয় (উ.মা.)</h1><div class="ad">পোঃ তালডাংরা · জেলা বাঁকুড়া · পিন ৭২২১৫২</div>'
+    +'<div class="pill">ছাত্রছাত্রীর প্রোফাইল যাচাই ও সংশোধন · ভর্তির বিজ্ঞপ্তি</div>'
+    +'<div class="top"><div class="qc"><div class="qb"><img src="'+qr+'"></div><div class="scan">📱 মোবাইলের ক্যামেরা দিয়ে<br>QR কোড স্ক্যান করুন</div><div class="lk">'+lk.replace(/^https?:\/\//,'')+'</div></div>'
+    +'<div class="gd"><h2>সংক্ষিপ্ত নির্দেশিকা</h2><ol>'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol></div></div>'
+    +'<div class="sec"><div class="bx dt"><h3>📅 ভর্তির দিন ও ফলাফল প্রকাশ</h3><table class="d">'+N.dates.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table></div>'
+    +'<div class="fe"><div class="bx fb"><h3>💰 ভর্তির নির্ধারিত ফি</h3><div class="big">₹ '+N.fee+'/-</div><div class="fw">'+N.feeWords+'</div><small>ফি জমা দিয়ে অবশ্যই রসিদ নিন</small></div>'
+    +'<div class="bx eb"><h3>📝 তৃতীয় পর্যায়ক্রমিক মূল্যায়ন</h3><div class="v">'+N.evalDate+'</div><small>এই দিনে উত্তরপত্রের খাতা দেখানো হবে</small></div></div></div>'
+    +'<div class="bx dc"><h3>🎒 ভর্তির দিন সঙ্গে আনুন</h3><ul>'+N.docs.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
+    +'<div class="wn">⚠️ পরবর্তী শ্রেণিতে উত্তীর্ণ (Promotion) হওয়ার <b>আগেই</b> প্রোফাইল যাচাই করুন। প্রোফাইল খুঁজে না পেলে বা কোনো সমস্যা হলে মূল কাগজপত্র (জন্ম সনদ / অ্যাডমিট কার্ড) নিয়ে বিদ্যালয়ের অফিসে যোগাযোগ করুন। বিজ্ঞপ্তির তারিখ: '+N.issued+'।</div>'
+    +'<div class="ft">যোগাযোগ: ০৩২৪৩-২৬৫১১৪ · highschooltaldangrafulmati@gmail.com<br>প্রধান শিক্ষক, তালডাংরা ফুলমতি উচ্চ বিদ্যালয় (উ.মা.)</div>'
+    +'</div></div></body></html>'}
+ function qrPosterPV(){
+  const lk=link('pv'),q=qrCanvas(lk,800);if(!q){msg('QR library not loaded — check internet and reload.',true,'qrMsg');return}
+  const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
+  w.document.write(pvPosterHTML(q.toDataURL('image/png'),lk).replace('</head>','<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700;900&display=swap" rel="stylesheet"></head>'));
+  w.document.close();w.focus();setTimeout(()=>w.print(),600)}
  function qrPosterH(){
    const q=qrCanvas(link('h'),800);if(!q){msg('QR library not loaded — check internet and reload.',true,'qrMsg');return}
    const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
@@ -3791,6 +3878,7 @@ const ADM=(function(){
    w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>Hostel admission poster</title><style>@page{size:A4;margin:8mm}body{margin:0;font-family:"Noto Sans Bengali","Nirmala UI",Arial,sans-serif;text-align:center;color:#2b1305}.h{background:linear-gradient(160deg,#e0701f,#7c2d12);color:#fff;padding:14px}.h h1{margin:0;font-size:24px}.h p{margin:3px 0 0;font-size:13px}.o{font-size:44px;font-weight:900;color:#7c2d12;margin:10px 0 0}.s{font-size:18px;font-weight:700}img{width:300px;height:300px;border:8px solid #e0701f;border-radius:10px;margin:10px 0 2px}.l{font-family:monospace;font-size:12px;word-break:break-all}ul{display:inline-block;text-align:left;font-size:14px;line-height:1.7;margin:4px 0}b.t{display:block;font-size:17px;margin-top:8px;color:#7c2d12}.n{font-size:13px;margin-top:6px}</style></head><body><div class="h"><h1>তালডাংরা ফুলমতি উচ্চ বিদ্যালয় [উঃ মাঃ]</h1><p>Taldangra Fulmati High School [H.S.] · P.O. Taldangra · Dist. Bankura · PIN 722152</p></div><div class="o">ছাত্রাবাসে ভর্তি চলছে</div><div class="s">Hostel Admission · Session '+ses(yr())+'</div><img src="'+q.toDataURL('image/png')+'"><div class="l">'+link('h')+'</div><div class="s" style="margin-top:6px">📱 মোবাইলে QR স্ক্যান করে অনলাইনে আবেদন করুন</div><b class="t">ভর্তির সময় প্রয়োজনীয় কাগজপত্র</b><ul>'+docs.map(d=>'<li>'+d+'</li>').join('')+'</ul><div class="n">অনলাইন আবেদনের পর ফর্ম প্রিন্ট করে অভিভাবক ও ছাত্র সই করে নথিসহ স্কুল অফিসে জমা দিন। স্কুলের পক্ষে সবাইকে ফোন করা সম্ভব নয় — নিয়মিত যোগাযোগ করুন। ফোন: 03243-265114 · 9434654678 · 8918372091</div></body></html>');
    w.document.close();w.focus();setTimeout(()=>w.print(),600)}
  function qrPoster(xi){
+  if(xi==='pv')return qrPosterPV();
   if(xi==='h')return qrPosterH();
   const q=qrCanvas(link(xi),800);if(!q){msg('QR library not loaded — check internet and reload.',true,'qrMsg');return}
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
@@ -5171,11 +5259,11 @@ body[data-role=user] #admView .u-ok .am-row:has(#amLink),body[data-role=user] #a
 .gt-story{max-width:640px;margin:8px auto 0!important;font-size:clamp(12.5px,2.2vw,14.5px)!important;line-height:1.5;color:#e6f6ea;opacity:1!important}
 .gate-box.cover{max-width:900px!important;background:rgba(255,255,255,.97)!important}
 .pg-h{text-align:center;margin-bottom:12px}.pg-h b{display:block;font-size:clamp(17px,3.4vw,22px);color:#0b3319;letter-spacing:.3px}.pg-h span{font-size:12.5px;color:#4a5d50}
-.pg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.pg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .pg-c{border-radius:16px;padding:12px;color:#fff;text-align:center;position:relative;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .pg-c:before{content:"";position:absolute;top:-60%;left:-40%;width:60%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:rotate(12deg);animation:pgSweep 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes pgSweep{0%{left:-70%}60%,100%{left:130%}}
-.pg-vx{background:linear-gradient(160deg,#22b455,#0b5a2b)}.pg-xi{background:linear-gradient(160deg,#5566e6,#1b2370)}.pg-hs{background:linear-gradient(160deg,#e0701f,#7c2d12)}
+.pg-vx{background:linear-gradient(160deg,#22b455,#0b5a2b)}.pg-xi{background:linear-gradient(160deg,#5566e6,#1b2370)}.pg-hs{background:linear-gradient(160deg,#e0701f,#7c2d12)}.pg-pv{background:linear-gradient(160deg,#1c7c8a,#0a3d4a)}.pg-sub{font-size:11px;margin:-2px 4px 8px;opacity:.95;font-weight:700;line-height:1.35}
 .pg-t{font-size:17px;font-weight:900;letter-spacing:.5px;margin-bottom:8px}
 .pg-qr{background:#fff;border-radius:12px;padding:8px;display:inline-block;line-height:0}.pg-qr canvas{width:150px;height:150px;display:block}.pg-qr small{font-size:11px;color:#b00020;line-height:1.3;display:block;width:150px;padding:30px 0}
 .pg-l{font-size:10.5px;word-break:break-all;margin:7px 4px 8px;opacity:.9;font-family:Consolas,monospace}
