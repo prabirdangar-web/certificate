@@ -6858,6 +6858,8 @@ html.pv-mode #pvView{display:block;max-width:640px;margin:0 auto;padding:14px}
 #pvView label{display:flex;flex-direction:column;font-size:12px;font-weight:700;gap:3px;margin-bottom:10px}
 #pvView input,#pvView select{padding:9px;border:1px solid #c9d6cc;border-radius:8px;font-size:15px;font-family:inherit;background:#fff}
 #pvView input.chg{border-color:#d9610a;background:#fff7ee}
+#pvProfile input[type=text]:not(:disabled){text-transform:uppercase}#pvProfile input[type=text]::placeholder{text-transform:none}
+#pvView .pv-bad{border:2px solid #b00020!important;background:#fdecea!important}
 #pvView input:disabled,#pvView select:disabled{background:#eef2ee;color:#444}
 #pvView .pv-b{width:100%;padding:12px;border:0;border-radius:10px;background:#145828;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px}
 #pvView .pv-b.g{background:#3b6b4c}#pvView .pv-b:disabled{opacity:.55}
@@ -7014,24 +7016,33 @@ const PVC=(function(){
   if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct. / আমি উপরের সব তথ্য দেখেছি এবং ঘোষণা করছি যে তা সঠিক।</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification / যাচাইয়ের জন্য জমা দেওয়া</button>';
   h+='<button class="pv-b g pv-noprint" type="button" onclick="window.print()">🖨 Print / save my profile / প্রোফাইল প্রিন্ট / সেভ করা</button></div>';
   $('pvProfile').innerHTML=h;$('pvProfile').style.display='block';
-  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit;pvVil()}}
+  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit;pvVil();FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e&&f[2]==='text'&&!e.disabled)e.addEventListener('blur',()=>{const u=PVC.up(e.value);if(u!==e.value){e.value=u;e.dispatchEvent(new Event('input'))}})})}}
  const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>'};
  async function submit(){
-  $('pvErr').innerHTML='';const val={};FIELDS.forEach(f=>{let x=$('pvF_'+f[0]).value.trim();if(['name','father','mother','ifsc'].indexOf(f[0])>=0)x=PVC.up(x);if(f[0]==='accNo'||f[0]==='aadhaar')x=x.replace(/\s+/g,'');val[f[0]]=x});
-  for(const f of FIELDS){if(f[3]&&!val[f[0]])return perr('Please fill / পূরণ করতে হবে: '+f[1]+' / '+f[4])}
-  if(!/^\d{10}$/.test(val.mobile))return perr('Mobile number must be exactly 10 digits. / মোবাইল নম্বর ঠিক ১০ সংখ্যার হতে হবে।');
-  if(val.mobile2&&!/^\d{10}$/.test(val.mobile2))return perr('Alternate mobile must be 10 digits (or leave blank). / বিকল্প মোবাইল ১০ সংখ্যার হতে হবে (বা ফাঁকা রাখা যাবে)।');
-  if(!/^\d{6}$/.test(val.pin))return perr('PIN code must be 6 digits. / পিন কোড ৬ সংখ্যার হতে হবে।');
-   if(!/^\d{12}$/.test(val.aadhaar))return perr('Aadhaar number must be exactly 12 digits. / আধার নম্বর ঠিক ১২ সংখ্যার হতে হবে।');
-   if(!/^\d{14}$/.test(val.sikshaId))return perr('BS ID must be exactly 14 digits. / BS আইডি ঠিক ১৪ সংখ্যার হতে হবে।');
-   if(val.accNo&&!/^\d{6,18}$/.test(val.accNo))return perr('Bank A/C no. must be 6 to 18 digits (or leave blank). / ব্যাংক অ্যাকাউন্ট নম্বর ৬–১৮ সংখ্যার হতে হবে (বা ফাঁকা রাখা যাবে)।');
-   if(val.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(val.ifsc))return perr('IFSC code looks wrong, e.g. SBIN0001234 (or leave blank). / IFSC কোড ভুল, যেমন SBIN0001234 (বা ফাঁকা রাখা যাবে)।');
-  if(!$('pvOk').checked)return perr('Tick the declaration to submit. / জমা দিতে ঘোষণায় টিক দিতে হবে।');
-  const b=D.base||{},edit={};FIELDS.forEach(f=>{if(ADDR.indexOf(f[0])>=0||val[f[0]]!==String(b[f[0]]||''))edit[f[0]]=val[f[0]]});
+   $('pvErr').innerHTML='';document.querySelectorAll('#pvProfile .pv-bad').forEach(e=>e.classList.remove('pv-bad'));
+   const b=D.base||{},dg=x=>String(x==null?'':x).replace(/\D/g,'');
+   const isLk=k=>{const e=$('pvF_'+k);return !!(e&&e.disabled)};
+   const val={};FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);let x=e?String(e.value||'').trim():'';
+    if(f[2]==='text')x=PVC.up(x);
+    if(['mobile','mobile2'].indexOf(f[0])>=0){x=dg(x);if(x.length===12&&x.indexOf('91')===0)x=x.slice(2);else if(x.length===11&&x[0]==='0')x=x.slice(1)}
+    if(['aadhaar','accNo','pin'].indexOf(f[0])>=0)x=dg(x);
+    if(f[0]==='sikshaId'&&x){const d=dg(x);if(d&&d.length<=14)x=d.padStart(14,'0')}
+    if(e&&!e.disabled&&e.value!==x)e.value=x;val[f[0]]=x});
+   const bad=(k,t)=>{const e=$('pvF_'+k);if(e){e.classList.add('pv-bad');try{e.focus();e.scrollIntoView({block:'center'})}catch(_){}}return perr(t)};
+   for(const f of FIELDS){if(f[3]&&!val[f[0]]&&!isLk(f[0]))return bad(f[0],'Please fill / পূরণ করতে হবে: '+f[1]+' / '+f[4])}
+   if(!/^\d{10}$/.test(val.mobile))return bad('mobile','Mobile number must be exactly 10 digits. / মোবাইল নম্বর ঠিক ১০ সংখ্যার হতে হবে।');
+   if(val.mobile2&&!/^\d{10}$/.test(val.mobile2))return bad('mobile2','Alternate mobile must be 10 digits (or leave blank). / বিকল্প মোবাইল ১০ সংখ্যার হতে হবে (বা ফাঁকা রাখা যাবে)।');
+   if(!/^\d{6}$/.test(val.pin))return bad('pin','PIN code must be 6 digits. / পিন কোড ৬ সংখ্যার হতে হবে।');
+   if(!/^\d{12}$/.test(val.aadhaar))return bad('aadhaar','Aadhaar number must be exactly 12 digits. / আধার নম্বর ঠিক ১২ সংখ্যার হতে হবে।');
+   if(!isLk('sikshaId')&&!/^\d{14}$/.test(val.sikshaId))return bad('sikshaId','BS ID must be exactly 14 digits. / BS আইডি ঠিক ১৪ সংখ্যার হতে হবে।');
+   if(val.accNo&&!/^\d{6,18}$/.test(val.accNo))return bad('accNo','Bank A/C no. must be 6 to 18 digits (or leave blank). / ব্যাংক অ্যাকাউন্ট নম্বর ৬–১৮ সংখ্যার হতে হবে (বা ফাঁকা রাখা যাবে)।');
+   if(val.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(val.ifsc))return bad('ifsc','IFSC code looks wrong, e.g. SBIN0001234 (or leave blank). / IFSC কোড ভুল, যেমন SBIN0001234 (বা ফাঁকা রাখা যাবে)।');
+   if(!$('pvOk').checked){try{$('pvOk').scrollIntoView({block:'center'})}catch(_){}return perr('Tick the declaration to submit. / জমা দিতে ঘোষণায় টিক দিতে হবে।')}
+   const edit={};FIELDS.forEach(f=>{if(isLk(f[0]))return;if(ADDR.indexOf(f[0])>=0||val[f[0]]!==String(b[f[0]]==null?'':b[f[0]]).trim())edit[f[0]]=val[f[0]]});
   $('pvGo').disabled=true;
   try{await db.collection('pvStudents').doc(docId).update({edit,status:'submitted',userOk:{at:Date.now(),ua:String(navigator.userAgent||'').slice(0,80)},updated:Date.now()});
    D.edit=edit;D.status='submitted';D.userOk={at:Date.now()};paint();window.scrollTo(0,0)}
-  catch(e){$('pvGo').disabled=false;perr('Could not save: '+(e.code||e.message)+(e.code==='permission-denied'?' — the school has locked this profile or the Firestore rules are not published.':''))}}
+  catch(e){$('pvGo').disabled=false;perr('Could not save: '+(e.code||e.message)+(e.code==='permission-denied'?' — the school has locked this profile or the Firestore rules are not published. / প্রোফাইল লক করা আছে বা Firestore rules প্রকাশ করা হয়নি — বিদ্যালয় অফিসে জানাতে হবে।':''))}}
  /* ---- start ---- */
  db.collection('admConfig').doc('main').get().then(c=>{const y=(c.exists&&c.data().pvYear)||'2026';start(String(y))}).catch(()=>start('2026'));
  function start(y){
