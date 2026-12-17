@@ -202,7 +202,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
   </div>
   <div id="sigWrap">
   <div class="sigbox">
-   <h3>Student's signature <small style="font-weight:500;color:var(--mut)">(optional upload)</small></h3>
+   <h3>Student's signature <small style="font-weight:500;color:var(--mut)"><span id="sigNote">(optional upload)</span></small></h3>
    <ul class="sigrule"><li>Sign on <b>plain white paper</b> with a <b>black ink ball pen</b>.</li><li>Write your <b>full signature as you normally sign &mdash; not in block (capital) letters</b>.</li><li>Take a clear, well-lit photo or scan, crop close to the signature, then upload it here.</li></ul>
    <div class="photo">
     <img id="sv" class="sig" alt="signature preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Crect width='200' height='80' fill='%23fff'/%3E%3Ctext x='100' y='45' font-size='12' text-anchor='middle' fill='%23888'%3ESignature%3C/text%3E%3C/svg%3E">
@@ -377,6 +377,7 @@ const DRIVE_KEY='tfhs-adm-7Qx92Lm4';
 const $=id=>document.getElementById(id);
 function phLabel(){const n=$('phNote'),c=$('cls');if(!c)return;const ix=c.value==='IX';
  if(n)n.textContent=ix?'(compulsory for Class IX – JPG/PNG, auto-resized)':'(optional – JPG/PNG, auto-resized)';
+ const sn=$('sigNote');if(sn)sn.textContent=SIGN_REQUIRED?'(compulsory for Class IX)':'(optional upload)';
  const w=$('sigWrap');if(w)w.style.display=ix?'':'none';
  if(!ix&&typeof signImg!=='undefined'&&signImg){signImg='';try{$('sign').value='';$('sv').src=SIGN_BLANK}catch(e){}}}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cls')phLabel()});
@@ -387,7 +388,7 @@ function paint(){SES=XI?YEAR+'-'+String(YEAR+1).slice(-2):String(YEAR);SESP=XI?'
  $('ses').textContent='Admission application — '+lab+' — Session '+SES+' ('+SESP+')';
  document.title='Admission Application '+(XI?'XI ':'')+SES+' — TFHS'}
 let db=null;try{if(typeof firebase!=='undefined'){const a=firebase.apps.find(x=>x.name==='adm')||firebase.initializeApp(CFG,'adm');db=a.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(x){}}}catch(e){}
-let photo='';
+let photo='';const PH_BLANK=document.getElementById('pv').src;
 const up=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
 const val=id=>String($(id).value||'').trim();
 function fill(id,arr){$(id).innerHTML='<option value="">— select —</option>'+arr.map(x=>'<option>'+x+'</option>').join('')}
@@ -472,7 +473,19 @@ $('village').addEventListener('input',fromVillage);$('village').addEventListener
 $('pin').addEventListener('input',()=>{const p=$('pin'),c=p.value.replace(/\D/g,'').slice(0,6);if(c!==p.value)p.value=c;
  clearTimeout(pTimer);if(c.length===6)pTimer=setTimeout(fromPin,250);else say('')});
 $('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{const im=new Image();im.onload=()=>{const m=300,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.8);$('pv').src=photo;$('photo').classList.remove('bad')};im.onerror=()=>{$('err').textContent='Could not read that image.'};im.src=r.result};r.readAsDataURL(f)});
+ r.onload=()=>{const im=new Image();im.onload=()=>{
+  const MAXC=60000, MINC=30000; /* base64 chars: ~45 KB max, ~22 KB min (file = chars x 0.75) => safe inside 20-50 KB */
+  const enc=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+   return c.toDataURL('image/jpeg',q)};
+  let o='';
+  outer:for(const m of [500,450,400,350,300,250]){for(let q=.95;q>=.5;q-=.05){o=enc(m,q);if(o.length<=MAXC)break outer}}
+  if(o.length>MAXC||o.length<MINC){
+   photo='';$('pv').src=PH_BLANK;$('photo').value='';$('photo').classList.add('bad');
+   $('err').textContent=o.length<MINC?'Photo is too small / low quality (needs 20–50 KB). Please upload a clearer, larger photo.':'Could not compress the photo to under 50 KB. Please try another photo.';return}
+  photo=o;$('pv').src=photo;$('photo').classList.remove('bad');$('err').textContent=''};
+  im.onerror=()=>{$('err').textContent='Could not read that image.'};im.src=r.result};r.readAsDataURL(f)});
 /* ===== Student signature (optional upload): cleaned to dark-on-white and resized small ===== */
 const SIGN_REQUIRED=false; /* set to true to make the signature compulsory */
 let signImg='';
