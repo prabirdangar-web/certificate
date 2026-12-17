@@ -195,7 +195,8 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
   </div>
  </div>
 
- <div class="card"><h2><b>7</b> Photo &amp; declaration</h2>
+ <div class="card"><h2><b>7</b> <span id="phTitle">Photo &amp; declaration</span></h2>
+  <div id="phSigWrap">
   <div class="photo">
    <img id="pv" alt="photo preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='116'%3E%3Crect width='92' height='116' fill='%23f4f7f4'/%3E%3Ctext x='46' y='62' font-size='11' text-anchor='middle' fill='%23888'%3EPhoto%3C/text%3E%3C/svg%3E">
    <label style="flex:1;min-width:200px">Passport-size photo of student <small id="phNote">(compulsory for Class IX – JPG/PNG, auto-resized)</small><input id="photo" type="file" accept="image/*"></label>
@@ -207,6 +208,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
     <img id="sv" class="sig" alt="signature preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Crect width='200' height='80' fill='%23fff'/%3E%3Ctext x='100' y='45' font-size='12' text-anchor='middle' fill='%23888'%3ESignature%3C/text%3E%3C/svg%3E">
     <div style="flex:1;min-width:200px"><label style="margin-bottom:8px">Upload signature <small>(JPG/PNG &ndash; auto-cleaned &amp; resized)</small><input id="sign" type="file" accept="image/*"></label><button type="button" class="sec" id="signClr">Remove signature</button></div>
    </div>
+  </div>
   </div>
   <p class="note">Bring these originals when called for verification:</p>
   <ul class="docs"><li>Birth certificate / age proof</li><li>Transfer Certificate &amp; last mark-sheet / progress report</li><li>Caste certificate (if SC / ST / OBC)</li><li>Aadhaar of student &amp; parent, passport-size photos (2)</li><li>Bank passbook copy (if account given), Kanyashree / disability documents (if applicable)</li></ul>
@@ -373,7 +375,9 @@ const VILLAGES=[
 const DRIVE_URL='https://script.google.com/macros/s/AKfycbyzuDKWOq2gD_Sre3zy-tcwwlSR64u5GTTyJpyhb2xnXYdw0cwmiuDFM1ArFh1ADslFTg/exec';
 const DRIVE_KEY='tfhs-adm-7Qx92Lm4';
 const $=id=>document.getElementById(id);
-function phLabel(){const n=$('phNote'),c=$('cls');if(n&&c)n.textContent=(c.value==='IX')?'(compulsory for Class IX – JPG/PNG, auto-resized)':'(optional – JPG/PNG, auto-resized)'}
+function phLabel(){const w=$('phSigWrap'),c=$('cls');if(!w||!c)return;const ix=c.value==='IX';w.style.display=ix?'':'none';const t=$('phTitle');if(t)t.textContent=ix?'Photo & declaration':'Declaration';
+ if(!ix){photo='';signImg='';try{$('photo').value='';$('sign').value='';$('pv').src=PH_BLANK;$('sv').src=SIGN_BLANK}catch(e){}}
+ const n=$('phNote');if(n)n.textContent='(compulsory for Class IX – JPG/PNG, auto-resized)'}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cls')phLabel()});
 const qs=new URLSearchParams(location.search);let YEAR=+qs.get('y')||new Date().getFullYear()+1,SES='',SESP='';
 function paint(){SES=XI?YEAR+'-'+String(YEAR+1).slice(-2):String(YEAR);SESP=XI?'Jun '+YEAR+' – May '+(YEAR+1):'Jan – Dec '+YEAR;
@@ -382,7 +386,7 @@ function paint(){SES=XI?YEAR+'-'+String(YEAR+1).slice(-2):String(YEAR);SESP=XI?'
  $('ses').textContent='Admission application — '+lab+' — Session '+SES+' ('+SESP+')';
  document.title='Admission Application '+(XI?'XI ':'')+SES+' — TFHS'}
 let db=null;try{if(typeof firebase!=='undefined'){const a=firebase.apps.find(x=>x.name==='adm')||firebase.initializeApp(CFG,'adm');db=a.firestore();try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(x){}}}catch(e){}
-let photo='';
+let photo='';const PH_BLANK=document.getElementById('pv')?document.getElementById('pv').src:'';
 const up=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
 const val=id=>String($(id).value||'').trim();
 function fill(id,arr){$(id).innerHTML='<option value="">— select —</option>'+arr.map(x=>'<option>'+x+'</option>').join('')}
@@ -703,7 +707,7 @@ function check(){
    if(new Set(ch).size!==ch.length)E('el1','The same subject is chosen twice.');
    if(val('stream')==='Science'&&['el1','el2','el3'].filter(s=>CORE.indexOf(val(s))>=0).length<3)E('el1','Science: choose at least 3 from Physics, Chemistry, Mathematics, Biology, Computer Science.');
   }}
- if(SIGN_REQUIRED&&!signImg)E('sign','Upload the student\'s signature (full signature in black ink, not block letters).');
+ if(SIGN_REQUIRED&&val('cls')==='IX'&&!signImg)E('sign','Upload the student\'s signature (full signature in black ink, not block letters).');
  if(!photo&&val('cls')==='IX')E('photo','Upload the student\'s passport-size photo (compulsory for Class IX).');
  if(!$('decl').checked)E('decl','Please tick the declaration.');
  bad.forEach(i=>{const x=$(i);if(x)x.classList.add('bad')});
@@ -732,7 +736,7 @@ $('f').addEventListener('submit',async ev=>{
  if(XI){d.cls='XI';d.mpPct=(+d.mpMarks/7).toFixed(2);
   d.subj='Language 1: '+d.lang1+'; Language 2: '+d.lang2+'; Electives: '+['el1','el2','el3'].map(s=>d[s]).filter(Boolean).join(', ')+(d.stream==='Vocational'?'; Trade: '+d.trade:'')+(d.opt?'; Optional: '+d.opt:'')}
  d.permSame=$('permSame').checked;if(d.permSame)d.permAddr='';
- d.photo=photo;d.sign=signImg;d.decl=true;
+ if(d.cls==='IX'){d.photo=photo;d.sign=signImg}else{d.photo='';d.sign=''}d.decl=true;
  d.ref='TF'+String(YEAR).slice(-2)+'-'+Math.random().toString(36).slice(2,7).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
  d.ts=firebase.firestore.FieldValue.serverTimestamp();
  $('btn').disabled=true;$('btn').textContent='Submitting…';
