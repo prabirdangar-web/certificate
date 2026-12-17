@@ -198,7 +198,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
  <div class="card"><h2><b>7</b> Photo &amp; declaration</h2>
   <div class="photo">
    <img id="pv" alt="photo preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='116'%3E%3Crect width='92' height='116' fill='%23f4f7f4'/%3E%3Ctext x='46' y='62' font-size='11' text-anchor='middle' fill='%23888'%3EPhoto%3C/text%3E%3C/svg%3E">
-   <label style="flex:1;min-width:200px">Passport-size photo of student <small>(compulsory – JPG/PNG, auto-resized)</small><input id="photo" type="file" accept="image/*"></label>
+   <label style="flex:1;min-width:200px">Passport-size photo of student <small id="phNote">(compulsory for Class IX – JPG/PNG, auto-resized)</small><input id="photo" type="file" accept="image/*"></label>
   </div>
   <div class="sigbox">
    <h3>Student's signature <small style="font-weight:500;color:var(--mut)">(optional upload)</small></h3>
@@ -373,6 +373,8 @@ const VILLAGES=[
 const DRIVE_URL='https://script.google.com/macros/s/AKfycbyzuDKWOq2gD_Sre3zy-tcwwlSR64u5GTTyJpyhb2xnXYdw0cwmiuDFM1ArFh1ADslFTg/exec';
 const DRIVE_KEY='tfhs-adm-7Qx92Lm4';
 const $=id=>document.getElementById(id);
+function phLabel(){const n=$('phNote'),c=$('cls');if(n&&c)n.textContent=(c.value==='IX')?'(compulsory for Class IX – JPG/PNG, auto-resized)':'(optional – JPG/PNG, auto-resized)'}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='cls')phLabel()});
 const qs=new URLSearchParams(location.search);let YEAR=+qs.get('y')||new Date().getFullYear()+1,SES='',SESP='';
 function paint(){SES=XI?YEAR+'-'+String(YEAR+1).slice(-2):String(YEAR);SESP=XI?'Jun '+YEAR+' – May '+(YEAR+1):'Jan – Dec '+YEAR;
  const cl=(typeof CFGV!=='undefined'&&CFGV.classes&&CFGV.classes.length)?['V','VI','VII','VIII','IX','X'].filter(x=>CFGV.classes.indexOf(x)>=0):[];
@@ -605,7 +607,7 @@ async function loadGate(){
  CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint();yrOpts()}
  const w=whyClosed(c);if(w){showClosed(w,c);return}
  const allowed=CL_ORDER.filter(x=>(c.classes||[]).indexOf(x)>=0);
- if(!XI){fill('cls',allowed);if(allowed.length===1)$('cls').value=allowed[0];paint()}
+ if(!XI){fill('cls',allowed);if(allowed.length===1)$('cls').value=allowed[0];paint();phLabel()}
  $('gate').classList.add('hide');$('gate').innerHTML='';$('f').classList.remove('hide');OPENED=true;showIns(true)}
 
 /* Aadhaar checksum (Verhoeff) */
@@ -702,7 +704,7 @@ function check(){
    if(val('stream')==='Science'&&['el1','el2','el3'].filter(s=>CORE.indexOf(val(s))>=0).length<3)E('el1','Science: choose at least 3 from Physics, Chemistry, Mathematics, Biology, Computer Science.');
   }}
  if(SIGN_REQUIRED&&!signImg)E('sign','Upload the student\'s signature (full signature in black ink, not block letters).');
- if(!photo)E('photo','Upload the student\'s passport-size photo.');
+ if(!photo&&val('cls')==='IX')E('photo','Upload the student\'s passport-size photo (compulsory for Class IX).');
  if(!$('decl').checked)E('decl','Please tick the declaration.');
  bad.forEach(i=>{const x=$(i);if(x)x.classList.add('bad')});
  return e}
@@ -746,7 +748,7 @@ $('f').addEventListener('submit',async ev=>{
    guideHTML(d.ref,d,false)+
    '</div>';
   window.scrollTo(0,0);feeLive(d);
-  if(DRIVE_URL){try{fetch(DRIVE_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DRIVE_KEY,session:SES,cls:d.cls,stream:d.stream||'',ref:d.ref,portal:d.sikshaId,aadhaar:d.aadhaar,name:d.name,photo:photo})}).catch(()=>{})}catch(x){}}}
+  if(DRIVE_URL&&photo){try{fetch(DRIVE_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DRIVE_KEY,session:SES,cls:d.cls,stream:d.stream||'',ref:d.ref,portal:d.sikshaId,aadhaar:d.aadhaar,name:d.name,photo:photo})}).catch(()=>{})}catch(x){}}}
  catch(e){$('btn').disabled=false;$('btn').textContent='Submit application';
   if(e.code==='permission-denied'){$('sikshaId').classList.add('bad');$('err').textContent='An application with Banglar Siksha Portal ID '+d.sikshaId+' has already been submitted for session '+SES+'. A duplicate application is not allowed.\nIf you think this is a mistake, please contact the school.'}
   else $('err').textContent='Could not submit ('+(e.code||e.message)+'). Please try again later or contact the school.'}
