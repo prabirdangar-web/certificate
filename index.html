@@ -114,7 +114,7 @@ const PMEDIA=(function(){
   try{const m=await get(rec);if(m){E.pm.ph=m.photo||'';E.pm.sg=m.sign||'';if(E.pm.ph&&R('pmPv'))R('pmPv').src=E.pm.ph;if(E.pm.sg&&R('pmSv'))R('pmSv').src=E.pm.sg}}catch(e){st('Could not read saved photo / signature ('+(e.code||e.message)+'). Sign in as admin.')}
   if(R('pmPh'))R('pmPh').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{E.pm.nPh=await photoFrom(f);R('pmPv').src=E.pm.nPh;st('')}catch(x){E.pm.nPh='';R('pmPh').value='';st(x.message)}};
   if(R('pmSg'))R('pmSg').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{E.pm.nSg=await signFrom(f);R('pmSv').src=E.pm.nSg;st('')}catch(x){E.pm.nSg='';R('pmSg').value='';st(x.message)}}}
- return{applies,get,put,missing,listTxt,block,wire,sid,YEARS,FROM}})();
+ return{applies,get,put,missing,listTxt,block,wire,sid,YEARS,FROM,photoFrom,signFrom,BP,BS}})();
 /* ===== Class IX Registration forms (W.B.B.S.E.) - generated from STUDENT_DB ===== */
 const REGF=(function(){
  const R=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -7022,7 +7022,8 @@ const PVC=(function(){
  const m=location.search.match(/[?&]pv=([^&]*)/);if(!m)return;
  const tok=decodeURIComponent(m[1]),$=id=>document.getElementById(id),{esc,FIELDS,HEADS,NEXTC,feeKeys}=PVC;
  const C=PVC.conn();const say=(h,bad)=>{$('pvMsg').innerHTML=h?'<div class="'+(bad?'pm-err':'pv-st wt')+'">'+h+'</div>':''};
- let docId='',D=null,fee=null;
+ let docId='',D=null,fee=null;const PVM={ph:'',sg:''};
+ const pmOn=()=>!!D&&PMEDIA.applies({cls:(D.base||{}).cls},D.year||$('pvSearch').dataset.year);
  if(!C){say('Could not connect. Check your internet and reload this page.',1);return}
  const db=C.db;
  /* ---- search: any two or more fields (one must be DOB or BS ID) ---- */
@@ -7106,12 +7107,19 @@ const PVC=(function(){
    h+='<div class="pv-g2">'+lk3+FIELDS.filter(f=>ADDR.indexOf(f[0])<0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
   h+='<h2 style="margin-top:8px">Address / ঠিকানা</h2><div class="pv-box" style="font-size:13px">✍️ <b>Type or select your Village / Town — Post Office, Police Station, District and PIN fill in automatically</b> when the village is in the school list. Check them (correct if needed); if the village is not in the list, type all five yourself.<br>✍️ <b>গ্রাম / শহর লিখলে বা তালিকা থেকে বাছাই করলে ডাকঘর, থানা, জেলা ও পিন কোড স্বয়ংক্রিয়ভাবে বসে যাবে</b> (গ্রাম বিদ্যালয়ের তালিকায় থাকলে)। সেগুলি দেখে নিয়ে প্রয়োজনে সংশোধন করতে হবে; তালিকায় গ্রাম না থাকলে পাঁচটি ঘরই নিজে লিখতে হবে।</div>';
   h+='<div class="pv-g2">'+FIELDS.filter(f=>ADDR.indexOf(f[0])>=0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
-  h+='<p class="s" style="margin:0 0 8px">🔒 = locked / লক করা</p>';
-  if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct. / আমি উপরের সব তথ্য দেখেছি এবং ঘোষণা করছি যে তা সঠিক।</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification / যাচাইয়ের জন্য জমা দেওয়া</button>';
+  PVM.ph=(D.edit||{}).pmPhoto||'';PVM.sg=(D.edit||{}).pmSign||'';
+   if(pmOn()){const had=!!(b.hasPh&&b.hasSg);
+    h+='<h2 style="margin-top:8px" id="pvPmBox">Photo &amp; signature / ছবি ও স্বাক্ষর'+(had?'':' *')+'</h2><div class="pv-box" style="font-size:13px">📷 <b>Compulsory for Class IX registration.</b> Upload a recent passport-size photo (face clearly visible, plain background) and your own signature: sign in full on <b>plain white paper with a black ball pen</b> (not in block capital letters), take a clear photo and crop close to the signature.<br>📷 <b>নবম শ্রেণির রেজিস্ট্রেশনের জন্য আবশ্যিক।</b> সাম্প্রতিক পাসপোর্ট সাইজ ছবি (মুখ স্পষ্ট, সাদা/সাধারণ পেছন) এবং নিজের স্বাক্ষর দিতে হবে: <b>সাদা কাগজে কালো বলপেনে</b> পুরো সই করতে হবে (বড় হাতের অক্ষরে নয়), পরিষ্কার ছবি তুলে সইয়ের কাছাকাছি করে ক্রপ করতে হবে।'+(had?'<br><b style="color:#145828">✔ Photo and signature already received. Upload again only to replace them. / ছবি ও স্বাক্ষর পাওয়া গেছে; বদলাতে চাইলে আবার আপলোড করতে হবে।</b>':'')+'</div>'+
+     (lock?'':'<div class="pv-g2"><div style="display:flex;gap:10px;align-items:center"><img id="pvPmP" src="'+(PVM.ph||PMEDIA.BP)+'" style="width:70px;height:88px;object-fit:cover;border:1px solid #999"><label>Student photo / ছবি'+(had?'':' *')+'<input type="file" id="pvPmPh" accept="image/*"></label></div><div style="display:flex;gap:10px;align-items:center"><img id="pvPmS" src="'+(PVM.sg||PMEDIA.BS)+'" style="width:160px;height:64px;object-fit:contain;border:1px solid #999;background:#fff"><label>Signature / স্বাক্ষর'+(had?'':' *')+'<input type="file" id="pvPmSg" accept="image/*"></label></div></div><div id="pvPmE"></div>')}
+   h+='<p class="s" style="margin:0 0 8px">🔒 = locked / লক করা</p>';
+   if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct. / আমি উপরের সব তথ্য দেখেছি এবং ঘোষণা করছি যে তা সঠিক।</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification / যাচাইয়ের জন্য জমা দেওয়া</button>';
   h+='<button class="pv-b g pv-noprint" type="button" onclick="window.print()">🖨 Print / save my profile / প্রোফাইল প্রিন্ট / সেভ করা</button></div>';
   $('pvProfile').innerHTML=h;$('pvProfile').style.display='block';
-  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit;pvVil();FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e&&f[2]==='text'&&!e.disabled)e.addEventListener('blur',()=>{const u=PVC.up(e.value);if(u!==e.value){e.value=u;e.dispatchEvent(new Event('input'))}})})}}
- const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>'};
+  if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit;pvVil();pvPm();FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e&&f[2]==='text'&&!e.disabled)e.addEventListener('blur',()=>{const u=PVC.up(e.value);if(u!==e.value){e.value=u;e.dispatchEvent(new Event('input'))}})})}}
+ function pvPm(){const e=t=>{const x=$('pvPmE');if(x)x.innerHTML=t?'<div class="pm-err" style="margin:6px 0">'+esc(t)+'</div>':''};
+   if($('pvPmPh'))$('pvPmPh').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{PVM.ph=await PMEDIA.photoFrom(f);$('pvPmP').src=PVM.ph;e('')}catch(x){PVM.ph='';$('pvPmPh').value='';e(x.message+' / ছবিটি ব্যবহার করা গেল না, অন্য ছবি দিতে হবে।')}};
+   if($('pvPmSg'))$('pvPmSg').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{PVM.sg=await PMEDIA.signFrom(f);$('pvPmS').src=PVM.sg;e('')}catch(x){PVM.sg='';$('pvPmSg').value='';e(x.message+' / স্বাক্ষরের ছবিটি ব্যবহার করা গেল না।')}}}
+const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px">'+esc(t)+'</div>'};
  async function submit(){
    $('pvErr').innerHTML='';document.querySelectorAll('#pvProfile .pv-bad').forEach(e=>e.classList.remove('pv-bad'));
    const b=D.base||{},dg=x=>String(x==null?'':x).replace(/\D/g,'');
@@ -7131,8 +7139,10 @@ const PVC=(function(){
    if(!isLk('sikshaId')&&!/^\d{14}$/.test(val.sikshaId))return bad('sikshaId','BS ID must be exactly 14 digits. / BS আইডি ঠিক ১৪ সংখ্যার হতে হবে।');
    if(val.accNo&&!/^\d{6,18}$/.test(val.accNo))return bad('accNo','Bank A/C no. must be 6 to 18 digits (or leave blank). / ব্যাংক অ্যাকাউন্ট নম্বর ৬–১৮ সংখ্যার হতে হবে (বা ফাঁকা রাখা যাবে)।');
    if(val.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(val.ifsc))return bad('ifsc','IFSC code looks wrong, e.g. SBIN0001234 (or leave blank). / IFSC কোড ভুল, যেমন SBIN0001234 (বা ফাঁকা রাখা যাবে)।');
-   if(!$('pvOk').checked){try{$('pvOk').scrollIntoView({block:'center'})}catch(_){}return perr('Tick the declaration to submit. / জমা দিতে ঘোষণায় টিক দিতে হবে।')}
-   const edit={};FIELDS.forEach(f=>{if(isLk(f[0]))return;if(ADDR.indexOf(f[0])>=0||val[f[0]]!==String(b[f[0]]==null?'':b[f[0]]).trim())edit[f[0]]=val[f[0]]});
+   if(pmOn()&&!((PVM.ph||b.hasPh)&&(PVM.sg||b.hasSg))){try{$('pvPmBox').scrollIntoView({block:'center'})}catch(_){}return perr('Photo and signature are compulsory for Class IX registration - upload both. / নবম শ্রেণির রেজিস্ট্রেশনের জন্য ছবি ও স্বাক্ষর দুটোই আবশ্যিক — দুটোই আপলোড করতে হবে।')}
+    if(!$('pvOk').checked){try{$('pvOk').scrollIntoView({block:'center'})}catch(_){}return perr('Tick the declaration to submit. / জমা দিতে ঘোষণায় টিক দিতে হবে।')}
+       const edit={};FIELDS.forEach(f=>{if(isLk(f[0]))return;if(ADDR.indexOf(f[0])>=0||val[f[0]]!==String(b[f[0]]==null?'':b[f[0]]).trim())edit[f[0]]=val[f[0]]});
+    if(pmOn()){if(PVM.ph)edit.pmPhoto=PVM.ph;if(PVM.sg)edit.pmSign=PVM.sg}
   $('pvGo').disabled=true;
   try{const ref=db.collection('pvStudents').doc(docId),now=Date.now(),uo={at:now,ua:String(navigator.userAgent||'').slice(0,80)};
    /* try the full write first; if the published rules are an older version, retry with fewer keys */
@@ -7221,7 +7231,7 @@ const PVC=(function(){
   const f=$('pvF').value,q=$('pvQ').value.trim().toUpperCase(),c={open:0,submitted:0,returned:0,verified:0};list.forEach(s=>c[s.status||'open']++);
   $('pvCnt').innerHTML='Total <b>'+list.length+'</b> · not submitted '+c.open+' · <b>waiting '+c.submitted+'</b> · returned '+c.returned+' · verified '+c.verified;
   const rows=list.filter(s=>(f==='all'||(s.status||'open')===f)&&(!q||(s.base.name+' '+s.base.roll+' '+(s.edit&&s.edit.mobile||s.base.mobile)+' '+s.base.cls).toUpperCase().indexOf(q)>=0));
-  $('pvTbl').innerHTML='<table class="am-t"><tr><th>Class</th><th>Roll</th><th>Name</th><th>Mobile</th><th>Status</th><th>Changes</th><th>Actions</th></tr>'+rows.map(s=>{const b=s.base,e=s.edit||{},st=s.status||'open',ch=Object.keys(e).map(k=>{const fl=FIELDS.find(x=>x[0]===k);return '<div><small>'+esc(fl?fl[1]:k)+':</small> <s style="color:#888">'+esc(b[k]||'—')+'</s> → <b>'+esc(e[k]||'—')+'</b></div>'}).join('');
+  $('pvTbl').innerHTML='<table class="am-t"><tr><th>Class</th><th>Roll</th><th>Name</th><th>Mobile</th><th>Status</th><th>Changes</th><th>Actions</th></tr>'+rows.map(s=>{const b=s.base,e=s.edit||{},st=s.status||'open',ch=Object.keys(e).filter(k=>k!=='pmPhoto'&&k!=='pmSign').map(k=>{const fl=FIELDS.find(x=>x[0]===k);return '<div><small>'+esc(fl?fl[1]:k)+':</small> <s style="color:#888">'+esc(b[k]||'—')+'</s> → <b>'+esc(e[k]||'—')+'</b></div>'}).join('')+(e.pmPhoto||e.pmSign?'<div><small>Photo / signature:</small> '+(e.pmPhoto?'<img src="'+e.pmPhoto+'" style="height:40px;vertical-align:middle"> ':'')+(e.pmSign?'<img src="'+e.pmSign+'" style="height:30px;vertical-align:middle;background:#fff;border:1px solid #ccc">':'')+'</div>':'');
    return '<tr><td>'+esc(b.cls+(b.sec?'-'+b.sec:''))+'</td><td>'+esc(b.roll)+'</td><td class="l">'+esc(b.name)+'</td><td>'+esc(e.mobile||b.mobile)+'</td><td><span class="pv-bd pv-'+st+'">'+st+'</span></td><td class="l">'+(ch||'<small>—</small>')+'</td><td style="white-space:nowrap">'+
    '<button class="dv-b g" data-a="cp" data-i="'+s._id+'">Copy link</button> '+(st==='submitted'?'<button class="dv-b" data-a="ok" data-i="'+s._id+'">✔ Verify</button> <button class="dv-b red" data-a="rt" data-i="'+s._id+'">↩ Return</button> ':'')+
    (st==='verified'?'<button class="dv-b amb" data-a="re" data-i="'+s._id+'">Reopen</button> ':'')+'<button class="dv-b g" data-a="rs" data-i="'+s._id+'" title="Set result text">✎ Result</button></td></tr>'}).join('')+'</table>'}
@@ -7235,6 +7245,9 @@ const PVC=(function(){
  async function approve(s,quiet){
   const db=C.db;try{
    const fresh=(await db.collection('pvStudents').doc(s._id).get()).data(),old=fresh.base,mg=Object.assign({},old,fresh.edit||{});
+    const pP=mg.pmPhoto||'',pS=mg.pmSign||'';delete mg.pmPhoto;delete mg.pmSign;
+    if(fresh.status==='submitted'||quiet){if(pP||pS){if(!PMEDIA.sid(mg)){msg('Cannot save the photo / signature of '+mg.name+': Banglar Siksha ID (14 digits) is missing.',true);return false}
+      const ex=(await PMEDIA.get(mg))||{},fp=pP||ex.photo||'',fs=pS||ex.sign||'';await PMEDIA.put(mg,fp,fs);if(fp)mg.hasPh=1;if(fs)mg.hasSg=1}}
    if(fresh.status!=='submitted'&&!quiet){msg('Student has not submitted (or already verified).',true);return}
    const ops=[];ops.push(b=>b.update(db.collection('pvStudents').doc(s._id),{base:mg,prevBase:old,edit:{},status:'verified',adminOk:{by:mail(),at:Date.now()}}));
    const y=dy(),nk=await pairKeys(y,mg),ok=await pairKeys(y,old),AU=firebase.firestore.FieldValue;
@@ -7246,7 +7259,7 @@ const PVC=(function(){
   catch(e){msg('Verify failed: '+(e.code||e.message),true);return false}}
  async function applyToRecords(key,mg){
   const db=C.db,f={name:mg.name,sex:mg.sex,father:mg.father,mother:mg.mother,dob:mg.dob,sikshaId:mg.sikshaId,mobile:mg.mobile,mobile2:mg.mobile2,caste:mg.caste,village:mg.village,po:mg.po,ps:mg.ps,dist:mg.dist,pin:mg.pin};
-  ['aadhaar','accNo','ifsc','remarks'].forEach(k=>{if(mg[k]!==undefined&&mg[k]!==null)f[k]=mg[k]});
+  ['aadhaar','accNo','ifsc','remarks','hasPh','hasSg'].forEach(k=>{if(mg[k]!==undefined&&mg[k]!==null)f[k]=mg[k]});
   const out=[];
   try{const q=await db.collection('admStudents').where('from','==',key).get();for(const d of q.docs)await d.ref.update(Object.assign({},f,{profileVerified:Date.now()}));out.push(q.size?'placed-student record updated':'')}catch(e){out.push('placed-student: '+(e.code||e.message))}
   try{const dyr=dy(),m=await db.collection('certDb').doc(dyr).get();if(m.exists){const n=m.data().chunks;let done=false;
