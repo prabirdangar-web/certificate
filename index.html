@@ -4821,15 +4821,39 @@ const PROMO=(function(){
 
 <script>
 (function(){
-let ME={role:null,email:'',uid:'',cls:null,sec:null},D={},ref=null,unsub=null,fbOk=false,AUTH=null,DB=null,REG=false,PC='V';
+let ME={role:null,email:'',uid:'',cls:null,sec:null},D={},ref=null,unsub=null,fbOk=false,AUTH=null,DB=null,REG=false,PC='V',LEG={},PR={},RG={},refPr=null,refRg=null,unsubP=null,unsubR=null,NEWOK=true,PASSL=null,WARNED=0,FBWARN=0;
 const ADMIN='prabir.dangar@gmail.com', USERM='vtc5006@gmail.com';
 // >>> PASTE your tfhs-portal web-app keys here (Firebase Console > Project settings > Your apps)
 const FIREBASE_CONFIG={apiKey:"AIzaSyCiqQFsnbSi6eCgUI_W3NTybzIkRmCI_54",authDomain:"tfhs-portal.firebaseapp.com",projectId:"tfhs-portal",appId:"1:316041012204:web:04ee8b19374c60f63716c9"};
-try{const app=firebase.apps.find(a=>a.name==='tfdb')||firebase.initializeApp(FIREBASE_CONFIG,'tfdb');AUTH=app.auth();DB=app.firestore();ref=DB.collection('tfhs').doc('portal');fbOk=true}catch(e){}
+try{const app=firebase.apps.find(a=>a.name==='tfdb')||firebase.initializeApp(FIREBASE_CONFIG,'tfdb');AUTH=app.auth();DB=app.firestore();ref=DB.collection('tfhs').doc('portal');refPr=DB.collection('tfhs').doc('portalProm');refRg=DB.collection('tfhs').doc('portalReg');fbOk=true}catch(e){}
 const CL=['V','VI','VII','VIII','IX','X','XI','XII'],C6=CL.slice(0,6),nxt=c=>CL[CL.indexOf(c)+1];
 const $=id=>document.getElementById(id),R={};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const W=o=>ref.set(o,{merge:true}),DEL=()=>firebase.firestore.FieldValue.delete();
+const DEL=()=>firebase.firestore.FieldValue.delete();
+const LIM=1048576;
+const isObj=v=>!!v&&typeof v=='object'&&Object.getPrototypeOf(v)===Object.prototype;
+/* STORAGE: promotion results (prom) and new-session registers (reg) live in their own Firestore documents
+   (tfhs/portalProm, tfhs/portalReg) so the main portal document never fills up. If Firestore rules do not
+   allow the new documents yet, everything silently falls back to the main document (old behaviour). */
+const W=o=>{
+ const pr=o.prom,rg=o.reg;
+ if((pr===undefined&&rg===undefined)||!NEWOK)return ref.set(o,{merge:true});
+ const rest={...o};delete rest.prom;delete rest.reg;
+ [['prom',pr],['reg',rg]].forEach(([k,v])=>{if(v===undefined)return;
+  if(isObj(v)){const L=LEG[k]||{},z={};Object.keys(v).forEach(c=>{if(L[c]!==undefined)z[c]=DEL()});if(Object.keys(z).length)rest[k]=z}
+  else if(LEG[k]!==undefined)rest[k]=DEL()});
+ const b=DB.batch();
+ if(Object.keys(rest).length)b.set(ref,rest,{merge:true});
+ if(pr!==undefined)b.set(refPr,{prom:pr},{merge:true});
+ if(rg!==undefined)b.set(refRg,{reg:rg},{merge:true});
+ return b.commit().catch(e=>{if(e&&e.code==='permission-denied'){NEWOK=false;if(!FBWARN){FBWARN=1;alert('Saved in the main document for now.\n\nFirestore rules do not yet allow the new documents tfhs/portalProm and tfhs/portalReg. Add the same rule you have for tfhs/portal to these two documents, then promotion data will move out of the main document automatically.')}return ref.set(o,{merge:true})}throw e})};
+function build(){D={...LEG,prom:{...(LEG.prom||{}),...PR},reg:{...(LEG.reg||{}),...RG}};if(PASSL!=null)D.pass=PASSL}
+function u8(t){let n=0;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);n+=c<128?1:c<2048?2:(c>=0xD800&&c<=0xDBFF)?(i++,4):3}return n}
+function fsSize(v){if(v==null)return 1;const t=typeof v;if(t=='boolean')return 1;if(t=='number')return 8;if(t=='string')return u8(v)+1;if(Array.isArray(v))return v.reduce((a,x)=>a+fsSize(x),0);if(t=='object'){if(typeof v.toMillis=='function')return 8;return Object.keys(v).reduce((a,k)=>a+u8(k)+1+fsSize(v[k]),0)}return 0}
+const docBytes=v=>fsSize(v)+60;
+/* short records: promotion entry = name, old sec, old roll, %, AB flag, medium (only if not Bengali) ; register entry = name, new sec, new roll, from, medium, repeater flag */
+function slimP(x){const o={n:x.n,sec:x.sec,roll:x.roll};if(typeof x.p=='number')o.p=x.p;if(x.ab)o.ab=1;const m=medN(x.med);if(m!=MED0)o.med=m;return o}
+function slimR(x){const o={n:x.n,sec:x.sec,roll:x.roll,from:x.from};const m=medN(x.med);if(m!=MED0)o.med=m;if(x.rep)o.rep=1;return o}
 const B=(t,c)=>`<span class="bdg ${c}">${t}</span>`,chk=(o,t)=>`<div class="st ${o?'ok':''}">${o?'✅':'⬜'} ${t}</div>`;
 const opt=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
 /* Class V has two sections: A (Bengali) and B (Santali medium) - B is fetched from the student profile medium */
@@ -4886,7 +4910,7 @@ async function pt_submitTeacherReg(){
  REG=false;
 }
 function pt_logout(){fbOk&&AUTH.signOut()}
-function showGate(){placeNewAdm(null);unsub&&unsub();unsub=null;D={};ME={role:null,email:'',uid:'',cls:null,sec:null};document.body.dataset.role='';$('gatekeeper').style.display='flex';if($('authMenu').style.display=='none'&&$('loginGuide').style.display=='none'&&$('regGuide').style.display=='none')pt_gv('authMenu')}
+function showGate(){placeNewAdm(null);unsub&&unsub();unsub=null;unsubP&&unsubP();unsubP=null;unsubR&&unsubR();unsubR=null;LEG={};PR={};RG={};D={};ME={role:null,email:'',uid:'',cls:null,sec:null};document.body.dataset.role='';$('gatekeeper').style.display='flex';if($('authMenu').style.display=='none'&&$('loginGuide').style.display=='none'&&$('regGuide').style.display=='none')pt_gv('authMenu')}
 function deny(t){AUTH.signOut().then(()=>{pt_gv('loginGuide');msg(t)})}
 if(fbOk)AUTH.onAuthStateChanged(async u=>{
  if(REG)return;
@@ -4894,7 +4918,10 @@ if(fbOk)AUTH.onAuthStateChanged(async u=>{
  ME.email=(u.email||'').toLowerCase();ME.uid=u.uid;ME.ud={};
  try{const s=await DB.collection('users').doc(u.uid).get();ME.ud=s.exists?s.data():{}}catch(e){}
  unsub&&unsub();
- unsub=ref.onSnapshot(s=>{if(!s.exists){W({session:2027});return}D=s.data();resolve()},e=>msg('Data error: '+e.code));
+ unsub=ref.onSnapshot(s=>{if(!s.exists){W({session:2027});return}LEG=s.data();build();szWarn();resolve()},e=>msg('Data error: '+e.code));
+  unsubP&&unsubP();unsubR&&unsubR();
+  unsubP=refPr.onSnapshot(s=>{PR=(s.exists&&s.data().prom)||{};build();ME.role&&render()},e=>{});
+  unsubR=refRg.onSnapshot(s=>{RG=(s.exists&&s.data().reg)||{};build();ME.role&&render()},e=>{});
 });
 function resolve(){try{if(typeof TFDB!=='undefined'&&TFDB.getSrc()!=='firebase')TFDB.load()}catch(e){}
  let r,ro=String(ME.ud.role||'').toLowerCase();ME.ct=0;ME.med='';
@@ -5031,7 +5058,7 @@ function meritOf(c){
  const secs=secsOf(c),M=D.marks||{},st={};
  const L=STUDENT_DB.filter(s=>s.cls==c).map(s=>{const k=secOfS(s),mk=M[c+'-'+k]||{},r=(mk.rows||{})[s.roll]||{},ab=ABR(c)&&r.ab?1:0,md=medOf(c,s.sec,r.m||s.medium),fin=mk.st=='final'||(mk.ms||{})[md]=='final';
   const q=st[md]=st[md]||{md,tot:new Set(),pend:new Set(),n:0};q.tot.add(k);q.n++;if(!fin)q.pend.add(k);
-  return{n:s.name,f:s.father||'',mo:s.mother||'',sec:s.sec,roll:+s.roll,p:ab?0:+r.p||0,ab,med:md}});
+  return{n:s.name,sec:s.sec,roll:+s.roll,p:ab?0:+r.p||0,ab,med:md}});
  L.sort(mcmp);
  const Mm=Object.values(st).map(q=>({md:q.md,n:q.n,tot:q.tot.size,pend:[...q.pend].sort(),ready:q.pend.size==0})).sort((a,b)=>medSort(a.md,b.md));
  return{secs,ok:Mm.length>0&&Mm.every(x=>x.ready),L,M:Mm};
@@ -5061,31 +5088,32 @@ R.merit=()=>{
    return `<div class="mblk"><h3>${title} ${done(x.md)?B('Promotion applied','ok'):''} <button class="dv-b noprint" onclick="pt_runProm('${PC}','${x.md}')">⚙ Apply Promotion${one?'':' — '+x.md} ${done(x.md)?'(re-run)':''}</button></h3><div class="tw"><table class="marks-table"><tr><th>Rank</th><th>Name</th><th>Sec–Roll</th><th>%</th><th>Result</th></tr>${rows}</table></div></div>`}).join('')+'</div>';
  }
  h+=`<h2>📒 New-Session Registers — lock class-wise</h2><div class="tw"><table class="marks-table"><tr><th>Class</th><th>Students</th><th>Status</th><th></th></tr>`+['V','VI','VII','VIII','IX','X','XII'].map(c=>`<tr><td><b>${c}</b></td><td>${((D.reg||{})[c]||[]).length}</td><td>${(D.plock||{})[c]?B('LOCKED','ok'):B('Open','wa')}</td><td>${(D.plock||{})[c]?`<button class="dv-b g" onclick="pt_unlockReg('${c}')">🔓 Unlock</button> <button class="dv-b g" onclick="pt_printReg2('${c}')">🖨 Roll list</button>`:`<button class="dv-b" onclick="pt_lockReg('${c}')">🔒 Assign Rolls & Lock</button>`}</td></tr>`).join('')+'</table></div><p class="mut">Order: promoted students (merit order) first, then repeaters; Bengali alternate A,B…, Santali to last section. A register can be locked only after promotion of <b>every</b> medium of the previous class is applied.</p>';
+ h+=pt_sizePanel();
  $('promBody').innerHTML=h;
 };
 function pt_runProm(c,md){
  const m=meritOf(c),run=m.M.filter(x=>x.ready&&(!md||x.md==md));
  if(!run.length)return alert(md?md+' medium: marks are not finalised in all its sections yet.':'No medium has all its marks finalised yet.');
- const p=ND(c)?0:+$('passMark').value,want=new Set(run.map(x=>x.md)),f=x=>({...x,from:`${c}-${x.sec}-${x.roll}`});
+ const p=ND(c)?0:+$('passMark').value,want=new Set(run.map(x=>x.md));
  if(!confirm('Apply promotion for Class '+c+' — '+run.map(x=>x.md).join(' + ')+' medium (pass mark '+p+'%)?'))return;
  const old=(D.prom||{})[c]||{},L=m.L.filter(x=>want.has(x.med)),keep=a=>(a||[]).filter(x=>!want.has(medN(x.med))),meds={};
  if(!old.meds&&(old.pass||old.fail))medsOf([...(old.pass||[]),...(old.fail||[])],x=>x.med).forEach(q=>{meds[q]=old.ts||Date.now()});
  run.forEach(x=>{meds[x.md]=Date.now()});
- W({pass:p,prom:{[c]:{pass:keep(old.pass).concat(L.filter(x=>x.p>=p).map(f)).sort(mcmp),fail:keep(old.fail).concat(L.filter(x=>x.p<p).map(f)).sort(mcmp),meds,ts:Date.now()}}});
+ W({pass:p,prom:{[c]:{pass:keep(old.pass).map(slimP).concat(L.filter(x=>x.p>=p).map(slimP)).sort(mcmp),fail:keep(old.fail).map(slimP).concat(L.filter(x=>x.p<p).map(slimP)).sort(mcmp),meds,ts:Date.now()}}});
 }
 function pt_runXI(){
- const L=STUDENT_DB.filter(s=>s.cls=='XI').map(s=>({n:s.name,f:s.father||'',mo:s.mother||'',med:medN(s.medium),sec:s.sec,roll:+s.roll}));
+ const L=STUDENT_DB.filter(s=>s.cls=='XI').map(s=>slimP({n:s.name,med:medN(s.medium),sec:s.sec,roll:+s.roll}));
  confirm('Promote '+L.length+' students XI → XII (same sec & roll)?')&&W({prom:{XI:{pass:L,fail:[],ts:Date.now()}}});
 }
 function pt_lockReg(T){
  const P=CL[CL.indexOf(T)-1],pr=D.prom||{};let list;
  const pend=c=>{const q=pr[c];return meritOf(c).M.filter(x=>!(q&&(q.meds?q.meds[x.md]:true))).map(x=>x.md)};
- if(T=='XII'){if(!pr.XI)return alert('Run XI promotion first.');list=pr.XI.pass.map(x=>({...x,from:'XI-'+x.sec+'-'+x.roll}))}
+ if(T=='XII'){if(!pr.XI)return alert('Run XI promotion first.');list=pr.XI.pass.map(x=>slimR({...x,from:'XI-'+x.sec+'-'+x.roll}))}
  else{const S=(D.secs||{})[T];
   if(!S||!S.lock)return alert('Create & lock sections of Class '+T+' first (Approvals & Setup).');
   if(T!='V'&&(!pr[P]||pend(P).length))return alert('Run promotion of Class '+P+' first'+(pr[P]&&pend(P).length?' — pending medium: '+pend(P).join(', '):'')+'.');
   if(T!='X'&&!ND(T)&&(!pr[T]||pend(T).length))return alert('Run promotion of Class '+T+' first (to know repeaters)'+(pr[T]&&pend(T).length?' — pending medium: '+pend(T).join(', '):'')+'.');
-  list=assign([...(T=='V'?[]:[...(pr[P].pass||[])].sort(mcmp)),...(T=='X'||ND(T)?[]:[...((pr[T]||{}).fail||[])].sort(mcmp)).map(x=>({...x,rep:1}))],S.list,T)}
+  list=assign([...(T=='V'?[]:[...(pr[P].pass||[])].sort(mcmp).map(x=>({...x,from:x.from||P+'-'+x.sec+'-'+x.roll}))),...(T=='X'||ND(T)?[]:[...((pr[T]||{}).fail||[])].sort(mcmp)).map(x=>({...x,from:x.from||T+'-'+x.sec+'-'+x.roll,rep:1}))],S.list,T).map(slimR)}
  if(!confirm('Assign rolls and LOCK Class '+T+' ('+list.length+' students)? New admission approval for this class will become active.'))return;
  W({reg:{[T]:list},plock:{[T]:true}});
 }
@@ -5095,15 +5123,61 @@ function pt_unlockReg(T){
 }
 function pt_printReg2(c){
  const L=[...((D.reg||{})[c]||[])].sort((a,b)=>a.sec.localeCompare(b.sec)||a.roll-b.roll);
- pt_printHTML('Class '+c+' Roll List',`<h3>Class ${c} — Session ${D.session||2027} Roll List</h3><table><tr><th>Sec</th><th>Roll</th><th>Name</th><th>Medium</th><th>Previous</th></tr>${L.map(x=>`<tr><td>${x.sec}</td><td>${x.roll}</td><td>${esc(x.n)}</td><td>${x.med}</td><td>${x.from||''}${x.rep?' (Repeater)':''}</td></tr>`).join('')}</table>`);
+ pt_printHTML('Class '+c+' Roll List',`<h3>Class ${c} — Session ${D.session||2027} Roll List</h3><table><tr><th>Sec</th><th>Roll</th><th>Name</th><th>Medium</th><th>Previous</th></tr>${L.map(x=>`<tr><td>${x.sec}</td><td>${x.roll}</td><td>${esc(x.n)}</td><td>${medN(x.med)}</td><td>${x.from||''}${x.rep?' (Repeater)':''}</td></tr>`).join('')}</table>`);
 }
 
 function pt_printHTML(t,b){const w=open('','_blank');if(!w)return alert('Allow pop-ups to print.');w.document.write(`<html><head><title>${t}</title><style>body{font-family:Arial;margin:14px}.rc{border:2px solid #145828;border-radius:8px;padding:12px;margin-bottom:16px;max-width:640px}.rh{text-align:center;color:#145828}h3{text-align:center;margin:8px 0}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #999;padding:5px;font-size:13px;text-align:left}th{background:#e8f2e9}.sg{display:flex;justify-content:space-between;margin-top:34px;font-size:12px}.noprint{display:none}.mblk~.mblk{page-break-before:always}</style></head><body>${b}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),400)}
 function pt_printMerit(){pt_printHTML('Merit List Class '+PC,$('meritOut').innerHTML)}
 function pt_saveSess(){W({session:+$('sess').value})}
-function pt_setPass(v){D.pass=+v;R.merit()}
+function pt_setPass(v){PASSL=+v;D.pass=PASSL;R.merit()}
 
-Object.assign(window,{pt_R:R,pt_gv,pt_ddToggle,pt_loginAs,pt_executeLogin,pt_googleLogin,pt_forgot,pt_submitTeacherReg,pt_logout,pt_go,pt_tAct,pt_tDel,pt_unlockM,pt_secLock,pt_saveMarks,pt_medChg,pt_rank,pt_abTog,pt_snap,pt_mk,pt_setPC,pt_runProm,pt_runXI,pt_lockReg,pt_unlockReg,pt_printReg2,pt_printHTML,pt_printMerit,pt_saveSess,pt_setPass});
+
+/* ---------- STORAGE HEALTH, BACKUP, MOVE, CLEAR ---------- */
+function szWarn(){if(WARNED||ME.email!==ADMIN)return;const n=docBytes(LEG);if(n>0.85*LIM){WARNED=1;setTimeout(()=>alert('⚠ Portal data is '+Math.round(n/1024)+' KB — about '+Math.round(100*n/LIM)+'% of the 1 MB Firestore document limit.\n\nOpen Merit List & Promotion → Storage health: download a backup, then clear old marks / move data. Saving will fail when it reaches 100%.'),800)}}
+function pt_sizePanel(){
+ const rows=[['Main portal document (marks, teachers, sections, XII, MP-27 …)',LEG],['Promotion results (own document)',{prom:PR}],['New-session registers (own document)',{reg:RG}]];
+ const bar=n=>{const q=n/LIM*100,c=q<50?'#2e7d32':q<80?'#ef9a00':'#c62828';return `<div style="background:#e5e8e5;border-radius:6px;height:10px;min-width:120px"><div style="width:${Math.min(100,q).toFixed(1)}%;background:${c};height:10px;border-radius:6px"></div></div>`};
+ const tr=rows.map(([t,v])=>{const n=docBytes(v);return `<tr><td>${t}</td><td>${(n/1024).toFixed(0)} KB</td><td>${(n/LIM*100).toFixed(1)}%</td><td>${bar(n)}</td></tr>`}).join('');
+ const top=Object.keys(LEG).map(k=>[k,fsSize(LEG[k])+u8(k)+1]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,n])=>esc(k)+' '+(n/1024).toFixed(0)+' KB').join(' · ');
+ const legacy=!!((LEG.prom&&Object.keys(LEG.prom).length)||(LEG.reg&&Object.keys(LEG.reg).length));
+ return `<h2>📊 Storage health</h2><div class="tw"><table class="marks-table"><tr><th>Firestore document</th><th>Size</th><th>of 1 MB limit</th><th></th></tr>${tr}</table></div>`+
+ `<p class="mut">Biggest parts of the main document: ${top||'—'}.<br>Storage mode: ${NEWOK?'promotion & registers in separate documents':'<b style="color:#c62828">main document (fallback — Firestore rules do not yet allow tfhs/portalProm and tfhs/portalReg)</b>'}.${legacy?' <b style="color:#b26a00">Old-format promotion/register data is still in the main document — use “Move” below.</b>':''}</p>`+
+ `<div class="row"><button class="dv-b g" onclick="pt_backup()">💾 Download backup (JSON)</button>${legacy?' <button class="dv-b" onclick="pt_migrateStore()">🔀 Move promotion & registers to separate documents</button>':''} <button class="dv-b er" onclick="pt_clearMarks()">🧹 Clear last session’s marks & promotion results</button> <button class="dv-b er" onclick="pt_clearReg()">🧹 Clear registers & locks (new promotion cycle)</button></div>`+
+ `<p class="mut">Clear marks &amp; results: do it after the new session’s student list is loaded and before class teachers enter new marks — registers and admission locks stay. Clear registers &amp; locks: only when you start the next promotion cycle (new-admission approval of those classes stops until each register is locked again). A backup file downloads automatically before any clearing.</p>`;
+}
+function pt_backup(){const o={app:'TFHS portal backup',session:D.session||'',savedAt:new Date().toISOString(),main:LEG,prom:PR,reg:RG};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='tfhs_portal_backup_'+(D.session||'')+'_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+async function pt_migrateStore(){
+ if(ME.role!='admin')return;
+ const lp=LEG.prom||{},lr=LEG.reg||{};
+ if(!Object.keys(lp).length&&!Object.keys(lr).length)return alert('Nothing to move — promotion results and registers are already in separate documents.');
+ if(!confirm('Move promotion results and registers to their own documents (short records only)?\n\nA backup file downloads first. Nothing else changes.'))return;
+ pt_backup();
+ const np={},nr={};
+ Object.keys(lp).forEach(c=>{if(PR[c])return;const q=lp[c]||{};np[c]={...q,pass:(q.pass||[]).map(slimP),fail:(q.fail||[]).map(slimP)}});
+ Object.keys(lr).forEach(c=>{if(RG[c])return;nr[c]=(lr[c]||[]).map(slimR)});
+ try{const b=DB.batch();
+  if(Object.keys(np).length)b.set(refPr,{prom:np},{merge:true});
+  if(Object.keys(nr).length)b.set(refRg,{reg:nr},{merge:true});
+  b.set(ref,{prom:DEL(),reg:DEL()},{merge:true});
+  await b.commit();NEWOK=true;alert('Done ✔ Promotion results and registers are now in their own documents.')}
+ catch(e){if(e.code==='permission-denied'){NEWOK=false;alert('Could not create the new documents — Firestore rules do not allow tfhs/portalProm and tfhs/portalReg yet. Your data is unchanged. Add the same rule you use for tfhs/portal to these two documents, then try again.')}else alert('Failed: '+(e.code||e.message))}
+}
+async function pt_clearMarks(){
+ if(ME.role!='admin')return;
+ if(!confirm('Clear ALL final-exam marks and promotion results of the finished session?\n\nKeeps: registers, admission locks, sections, teachers, XII / MP-27 data.\nA backup file downloads first.'))return;
+ pt_backup();
+ if(prompt('Backup downloaded. Type CLEAR to delete marks and promotion results:')!=='CLEAR')return;
+ try{await W({marks:DEL(),prom:DEL(),pass:DEL()});PASSL=null;alert('Cleared ✔')}catch(e){alert('Failed: '+(e.code||e.message))}
+}
+async function pt_clearReg(){
+ if(ME.role!='admin')return;
+ if(!confirm('Clear ALL new-session registers and register locks?\n\nNew-admission approval for every class stops until its register is locked again. Do this only when you start the next promotion cycle.\nA backup file downloads first.'))return;
+ pt_backup();
+ if(prompt('Backup downloaded. Type CLEAR to delete registers and locks:')!=='CLEAR')return;
+ try{await W({reg:DEL(),plock:DEL()});alert('Cleared ✔')}catch(e){alert('Failed: '+(e.code||e.message))}
+}
+
+Object.assign(window,{pt_R:R,pt_gv,pt_ddToggle,pt_loginAs,pt_executeLogin,pt_googleLogin,pt_forgot,pt_submitTeacherReg,pt_logout,pt_go,pt_tAct,pt_tDel,pt_unlockM,pt_secLock,pt_saveMarks,pt_medChg,pt_rank,pt_abTog,pt_snap,pt_mk,pt_setPC,pt_runProm,pt_runXI,pt_lockReg,pt_unlockReg,pt_printReg2,pt_printHTML,pt_printMerit,pt_saveSess,pt_setPass,pt_sizePanel,pt_backup,pt_migrateStore,pt_clearMarks,pt_clearReg});
 })();
 </script>
 <style>
