@@ -5087,7 +5087,7 @@ R.merit=()=>{
    const rows=L.map((y,i)=>{if(!y.ab&&(i==0||L[i-1].ab||y.p!=L[i-1].p))rk=i+1;return `<tr><td>${y.ab?'—':rk}</td><td>${esc(y.n)}</td><td>${y.sec}-${y.roll}</td><td>${y.ab?'AB':y.p}</td><td>${y.ab?B('AB / FAILED → Repeat '+PC,'er'):y.p>=pm?B('Promote → '+t,'ok'):B('Repeat '+PC,'er')}</td></tr>`}).join('');
    return `<div class="mblk"><h3>${title} ${done(x.md)?B('Promotion applied','ok'):''} <button class="dv-b noprint" onclick="pt_runProm('${PC}','${x.md}')">⚙ Apply Promotion${one?'':' — '+x.md} ${done(x.md)?'(re-run)':''}</button></h3><div class="tw"><table class="marks-table"><tr><th>Rank</th><th>Name</th><th>Sec–Roll</th><th>%</th><th>Result</th></tr>${rows}</table></div></div>`}).join('')+'</div>';
  }
- h+=`<h2>📒 New-Session Registers — lock class-wise</h2><div class="tw"><table class="marks-table"><tr><th>Class</th><th>Students</th><th>Status</th><th></th></tr>`+['V','VI','VII','VIII','IX','X','XII'].map(c=>`<tr><td><b>${c}</b></td><td>${((D.reg||{})[c]||[]).length}</td><td>${(D.plock||{})[c]?B('LOCKED','ok'):B('Open','wa')}</td><td>${(D.plock||{})[c]?`<button class="dv-b g" onclick="pt_unlockReg('${c}')">🔓 Unlock</button> <button class="dv-b g" onclick="pt_printReg2('${c}')">🖨 Roll list</button>`:`<button class="dv-b" onclick="pt_lockReg('${c}')">🔒 Assign Rolls & Lock</button>`}</td></tr>`).join('')+'</table></div><p class="mut">Order: promoted students (merit order) first, then repeaters; Bengali alternate A,B…, Santali to last section. A register can be locked only after promotion of <b>every</b> medium of the previous class is applied.</p>';
+ h+=`<h2>📒 New-Session Registers — lock class-wise</h2><div class="tw"><table class="marks-table"><tr><th>Class</th><th>Students</th><th>Status</th><th></th></tr>`+['V','VI','VII','VIII','IX','X','XII'].map(c=>`<tr><td><b>${c}</b></td><td>${((D.reg||{})[c]||[]).length}</td><td>${(D.plock||{})[c]?B('LOCKED','ok'):B('Open','wa')}</td><td>${(D.plock||{})[c]?`<button class="dv-b g" onclick="pt_unlockReg('${c}')">🔓 Unlock</button> <button class="dv-b g" onclick="pt_printReg2('${c}')">🖨 Roll list</button>${((D.reg||{})[c]||[]).length?` <button class="dv-b" onclick="pt_sendPv('${c}')">📤 Send to student page</button>`:''} ${(D.pvSent||{})[c]?B('Sent · '+(D.pvSent[c].n||'')+' students','ok'):''}`:`<button class="dv-b" onclick="pt_lockReg('${c}')">🔒 Assign Rolls & Lock</button>`}</td></tr>`).join('')+'</table></div><p class="mut">Order: promoted students (merit order) first, then repeaters; Bengali alternate A,B…, Santali to last section. A register can be locked only after promotion of <b>every</b> medium of the previous class is applied.</p>';
  h+=pt_sizePanel();
  $('promBody').innerHTML=h;
 };
@@ -5119,7 +5119,7 @@ function pt_lockReg(T){
 }
 function pt_unlockReg(T){
  if(Object.values(D.adm||{}).some(a=>a.status=='ok'&&a.cls==T))return alert('Approved admissions exist in Class '+T+'; cannot unlock.');
- confirm('Unlock register of Class '+T+'? Assigned rolls will be cleared.')&&W({reg:{[T]:DEL()},plock:{[T]:false}});
+ confirm('Unlock register of Class '+T+'? Assigned rolls will be cleared.')&&W({reg:{[T]:DEL()},plock:{[T]:false},pvSent:{[T]:DEL()}});
 }
 function pt_printReg2(c){
  const L=[...((D.reg||{})[c]||[])].sort((a,b)=>a.sec.localeCompare(b.sec)||a.roll-b.roll);
@@ -5131,6 +5131,37 @@ function pt_printMerit(){pt_printHTML('Merit List Class '+PC,$('meritOut').inner
 function pt_saveSess(){W({session:+$('sess').value})}
 function pt_setPass(v){PASSL=+v;D.pass=PASSL;R.merit()}
 
+
+
+/* ---------- SEND LOCKED REGISTER -> STUDENT PAGE (?pv=1) as DRAFT allotment sheets ---------- */
+async function pt_sendPv(T){
+ if(ME.role!='admin')return;
+ const reg=(D.reg||{})[T]||[];
+ if(!(D.plock||{})[T]||!reg.length)return alert('Lock the register of Class '+T+' first (it must contain students).');
+ if(!DB)return alert('Firebase is not available.');
+ const y=+D.session||new Date().getFullYear()+1,P=CL[CL.indexOf(T)-1],pr=D.prom||{},mk={};
+ [[P,pr[P]],[T,pr[T]]].forEach(([c,q])=>{if(!c||!q)return;[...(q.pass||[]),...(q.fail||[])].forEach(x=>{mk[c+'-'+x.sec+'-'+x.roll]=(x.ab||typeof x.p!='number')?'':String(x.p)})});
+ const idx={};STUDENT_DB.forEach(st=>{idx[String(st.cls).trim().toUpperCase()+'|'+String(st.sec||'').trim().toUpperCase()+'|'+String(st.roll).trim()]=st});
+ const by={};let miss=0;
+ reg.forEach(x=>{
+  const pp=String(x.from||'').split('-'),oc=pp[0],os=pp[1]||'',or=pp.slice(2).join('-');
+  const key=oc.toUpperCase()+'|'+os.toUpperCase()+'|'+or,st=idx[key];if(!st)miss++;const q=st||{};
+  (by[x.sec||'']=by[x.sec||'']||[]).push({key,name:q.name||x.n,sex:q.sex||'',father:q.father||'',mother:q.mother||'',dob:q.dob||'',sikshaId:q.sikshaId||'',mobile:q.mobile||'',caste:q.caste||'',village:q.village||'',medium:medN(x.med||q.medium),oc,os,or,roll:String(x.roll),mk:mk[oc+'-'+os+'-'+or]||''})});
+ const secs=Object.keys(by).sort();
+ try{
+  const q=await DB.collection('admAlloc').where('year','==',y).get(),ex={};q.docs.forEach(d=>{const v=d.data();if(v.cls===T)ex[d.id]=v});
+  const fin=Object.keys(ex).filter(k=>ex[k].status==='final');
+  if(fin.length)return alert('Class '+T+' already has FINAL allotment sheet(s): '+fin.join(', ')+'.\n\nUnlock them in Admission first — final sheets are never overwritten.');
+  const dr=Object.keys(ex);
+  if(!confirm('Send Class '+T+' register ('+reg.length+' students) to the student page?\n\nCreates DRAFT sheet(s) for session '+y+': '+secs.map(x=>T+'-'+x+' ('+by[x].length+')').join(', ')+'.'+(dr.length?'\n\nExisting draft sheet(s) of Class '+T+' will be REPLACED: '+dr.join(', ')+'.':'')+(miss?'\n\nNote: '+miss+' student(s) were not found in the student data — their name is kept, other details stay blank.':'')))return;
+  const b=DB.batch();
+  dr.forEach(k=>{if(!secs.some(x=>y+'_'+T+'_'+(x||'-')===k))b.delete(DB.collection('admAlloc').doc(k))});
+  secs.forEach(x=>b.set(DB.collection('admAlloc').doc(y+'_'+T+'_'+(x||'-')),{year:y,cls:T,sec:x,status:'draft',count:by[x].length,rows:by[x],by:ME.email,createdBy:ME.email,ts:firebase.firestore.FieldValue.serverTimestamp(),autoRule:'portal-merit-register'},{merge:true}));
+  await b.commit();
+  await W({pvSent:{[T]:{at:Date.now(),n:reg.length}}});
+  alert('Done ✔ '+reg.length+' students of Class '+T+' sent as DRAFT sheets.\n\nNow open the student page admin card (?pv=1), set “Show allotments” to “Include draft sheets”, and press Publish / refresh profiles.')}
+ catch(e){alert('Could not send: '+(e.code||e.message)+(e.code==='permission-denied'?'\n\nOnly the admin login can write allotment sheets.':''))}
+}
 
 /* ---------- STORAGE HEALTH, BACKUP, MOVE, CLEAR ---------- */
 function szWarn(){if(WARNED||ME.email!==ADMIN)return;const n=docBytes(LEG);if(n>0.85*LIM){WARNED=1;setTimeout(()=>alert('⚠ Portal data is '+Math.round(n/1024)+' KB — about '+Math.round(100*n/LIM)+'% of the 1 MB Firestore document limit.\n\nOpen Merit List & Promotion → Storage health: download a backup, then clear old marks / move data. Saving will fail when it reaches 100%.'),800)}}
@@ -5174,10 +5205,10 @@ async function pt_clearReg(){
  if(!confirm('Clear ALL new-session registers and register locks?\n\nNew-admission approval for every class stops until its register is locked again. Do this only when you start the next promotion cycle.\nA backup file downloads first.'))return;
  pt_backup();
  if(prompt('Backup downloaded. Type CLEAR to delete registers and locks:')!=='CLEAR')return;
- try{await W({reg:DEL(),plock:DEL()});alert('Cleared ✔')}catch(e){alert('Failed: '+(e.code||e.message))}
+ try{await W({reg:DEL(),plock:DEL(),pvSent:DEL()});alert('Cleared ✔')}catch(e){alert('Failed: '+(e.code||e.message))}
 }
 
-Object.assign(window,{pt_R:R,pt_gv,pt_ddToggle,pt_loginAs,pt_executeLogin,pt_googleLogin,pt_forgot,pt_submitTeacherReg,pt_logout,pt_go,pt_tAct,pt_tDel,pt_unlockM,pt_secLock,pt_saveMarks,pt_medChg,pt_rank,pt_abTog,pt_snap,pt_mk,pt_setPC,pt_runProm,pt_runXI,pt_lockReg,pt_unlockReg,pt_printReg2,pt_printHTML,pt_printMerit,pt_saveSess,pt_setPass,pt_sizePanel,pt_backup,pt_migrateStore,pt_clearMarks,pt_clearReg});
+Object.assign(window,{pt_R:R,pt_gv,pt_ddToggle,pt_loginAs,pt_executeLogin,pt_googleLogin,pt_forgot,pt_submitTeacherReg,pt_logout,pt_go,pt_tAct,pt_tDel,pt_unlockM,pt_secLock,pt_saveMarks,pt_medChg,pt_rank,pt_abTog,pt_snap,pt_mk,pt_setPC,pt_runProm,pt_runXI,pt_lockReg,pt_unlockReg,pt_printReg2,pt_printHTML,pt_printMerit,pt_saveSess,pt_setPass,pt_sizePanel,pt_backup,pt_migrateStore,pt_clearMarks,pt_clearReg,pt_sendPv});
 })();
 </script>
 <style>
@@ -7299,7 +7330,7 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
    const inc=$('pvAl').value==='all',al={},rk={};
    sh.docs.forEach(d=>{const s=d.data();if(!inc&&s.status!=='final')return;(s.rows||[]).forEach(r=>{if(r.on===false)return;const roll=String(r.roll||'').trim();if(!roll)return;
      al[r.key]={newCls:s.cls,newSec:s.sec||'',newRoll:roll,status:s.status,mk:r.mk==null?'':r.mk}})});
-   sh.docs.forEach(d=>(d.data().rows||[]).forEach(r=>{const mk=parseFloat(r.mk);if(!isFinite(mk))return;const oc=String(r.key).split('|')[0];(rk[oc]=rk[oc]||{})[r.key]=mk}));
+   sh.docs.forEach(d=>(d.data().rows||[]).forEach(r=>{const mk=parseFloat(r.mk);if(!isFinite(mk))return;const oc=String(r.key).split('|')[0]+'|'+(String(r.medium||'').trim()||'Bengali');(rk[oc]=rk[oc]||{})[r.key]=mk}));
    const pos={};Object.keys(rk).forEach(oc=>{const arr=Object.keys(rk[oc]).map(k=>[k,rk[oc][k]]).sort((a,b)=>b[1]-a[1]);arr.forEach((p,i)=>{const r=i>0&&arr[i-1][1]===p[1]?pos[arr[i-1][0]].pos:i+1;pos[p[0]]={pos:r,of:arr.length}})});
    const cf=$('pvCl').value,all=(typeof STUDENT_DB!=='undefined'?STUDENT_DB:[]).filter(x=>cf==='*'||String(x.cls).trim().toUpperCase()===cf);
    if(!all.length){msg('Student database is empty here — open Data & Year and load it first.',true);busy=false;return}
