@@ -1755,8 +1755,9 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
                 const gaps = Object.keys(out).filter(k => !out[k]);
                 note = gaps.length ? 'from profile (incomplete: fill ' + gaps.join(', ') + ')' : 'from profile';
             } else {
-                out = Object.assign({}, DEFAULT_ADDR);
-                note = 'default (not in profile)';
+                /* profile not updated: keep the address BLANK (no pre-filled Taldangra) so the office fills it from the student's documents */
+                out = { village: '', po: '', ps: '', dist: '', pin: '' };
+                note = 'BLANK - profile not updated, fill address manually';
             }
             ['village', 'po', 'ps', 'dist', 'pin'].forEach(k => { const el = document.getElementById(k); if (el) el.value = out[k]; });
             return note;
