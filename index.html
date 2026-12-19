@@ -75,6 +75,46 @@
     })();
     </script>
     <script>
+/* ===== Class VIII (2026) -> IX: student photo + signature, compulsory at profile update (stored in certDb/pm_<BSP-ID>) ===== */
+const PMEDIA=(function(){
+ const YEARS=['2026'],FROM='VIII',REQUIRED=true; /* REQUIRED=false makes photo/signature optional again; add '2027' etc. to YEARS for later batches */
+ const dbx=()=>{try{const a=firebase.apps.find(x=>x.name==='tfdb');return a?a.firestore():null}catch(e){return null}};
+ const sid=s=>{const d=String(s&&s.sikshaId||'').replace(/\D/g,'');return d.length===14?d:''};
+ const applies=(s,y)=>REQUIRED&&String(s&&s.cls||'').trim().toUpperCase()===FROM&&YEARS.indexOf(String(y))>=0;
+ async function get(s){const d=dbx(),i=sid(s);if(!d||!i)return null;const r=await d.collection('certDb').doc('pm_'+i).get();return r.exists?r.data():null}
+ async function put(s,photo,sign){const d=dbx(),i=sid(s);if(!d||!i)throw new Error('Banglar Siksha Portal ID (14 digits) is needed');
+  await d.collection('certDb').doc('pm_'+i).set({kind:'pm',sid:i,name:String(s.name||''),photo:photo||'',sign:sign||'',updated:Date.now()},{merge:true})}
+ /* students lacking photo or signature; null = could not check */
+ async function missing(rows){const out=[];if(!dbx())return null;
+  try{for(let i=0;i<rows.length;i+=20)await Promise.all(rows.slice(i,i+20).map(async s=>{const m=sid(s)?await get(s):null;const ph=!!(m&&m.photo),sg=!!(m&&m.sign);if(!ph||!sg)out.push({s,ph,sg,noId:!sid(s)})}))}catch(e){return null}
+  return out}
+ function listTxt(m){return m.slice(0,12).map(x=>'• '+x.s.name+(x.s.sec?' ('+x.s.sec+'-'+x.s.roll+')':'')+' - '+(x.noId?'no Banglar Siksha ID':(x.ph?'':'photo ')+(x.sg?'':'signature ')+'missing')).join('\n')+(m.length>12?'\n… and '+(m.length-12)+' more':'')}
+ const load=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Could not read that image (use JPG or PNG).'));im.src=r.result};r.onerror=()=>no(new Error('Could not read that file.'));r.readAsDataURL(f)});
+ async function photoFrom(f){const im=await load(f),MAXC=60000,MINC=30000;let o='';
+  const enc=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+  outer:for(const m of [500,450,400,350,300,250]){for(let q=.95;q>=.5;q-=.05){o=enc(m,q);if(o.length<=MAXC)break outer}}
+  if(o.length>MAXC)throw new Error('Could not compress the photo to under 50 KB. Try another photo.');
+  if(o.length<MINC)throw new Error('Photo is too small / low quality (needs about 20-50 KB). Use a clearer, larger photo.');return o}
+ async function signFrom(f){const im=await load(f),k=Math.min(1,420/im.width,170/im.height),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+  try{const id=x.getImageData(0,0,w,h),p=id.data,n=w*h,L=new Uint8Array(n),H=new Uint32Array(256);
+   for(let i=0;i<n;i++){const l=(p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11)|0;L[i]=l;H[l]++}
+   const at=f=>{let a=0;for(let v=0;v<256;v++){a+=H[v];if(a>=n*f)return v}return 255};
+   const lo=at(.01),wp=Math.max(lo+30,at(.6)-8);
+   if(wp-lo>=40){for(let i=0;i<n;i++){const v=Math.max(0,Math.min(255,Math.round((L[i]-lo)*255/(wp-lo))));p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255}x.putImageData(id,0,0)}}catch(e){}
+  let q=.85,o=c.toDataURL('image/jpeg',q);while(o.length>60000&&q>.4){q-=.1;o=c.toDataURL('image/jpeg',q)}return o}
+ const BP="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='88'%3E%3Crect width='70' height='88' fill='%23f3f3f3'/%3E%3Ctext x='35' y='48' font-size='10' text-anchor='middle' fill='%23888'%3EPhoto%3C/text%3E%3C/svg%3E",
+  BS="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='64'%3E%3Crect width='160' height='64' fill='%23fff'/%3E%3Ctext x='80' y='36' font-size='10' text-anchor='middle' fill='%23888'%3ESignature%3C/text%3E%3C/svg%3E";
+ function block(){return '<div id="pmBox" style="border:2px solid #b65e00;border-radius:10px;padding:10px 12px;margin:10px 0;background:#fffaf2"><b style="color:#b65e00">Photo &amp; signature - COMPULSORY (Class VIII '+YEARS.join(', ')+' &rarr; Class IX registration)</b>'+
+  '<div style="font-size:12px;color:#444;margin:4px 0 8px">Passport-size photo and the student\'s own signature (full signature in black ink on plain white paper, not block letters). Both are needed before this profile can be saved and before the student can be promoted to Class IX. They are linked to the Banglar Siksha Portal ID.</div>'+
+  '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="display:flex;gap:10px;align-items:center"><img id="pmPv" src="'+BP+'" style="width:70px;height:88px;object-fit:cover;border:1px solid #999"><label style="font-size:11px;font-weight:700">Student photo *<br><input type="file" id="pmPh" accept="image/*"></label></div>'+
+  '<div style="display:flex;gap:10px;align-items:center"><img id="pmSv" src="'+BS+'" style="width:160px;height:64px;object-fit:contain;border:1px solid #999;background:#fff"><label style="font-size:11px;font-weight:700">Student signature *<br><input type="file" id="pmSg" accept="image/*"></label></div></div><div id="pmSt" style="font-size:12px;margin-top:6px"></div></div>'}
+ async function wire(E,rec){const R=id=>document.getElementById(id),st=t=>{const e=R('pmSt');if(e){e.textContent=t||'';e.style.color='#b00020'}};
+  E.pm={ph:'',sg:'',nPh:'',nSg:''};
+  try{const m=await get(rec);if(m){E.pm.ph=m.photo||'';E.pm.sg=m.sign||'';if(E.pm.ph&&R('pmPv'))R('pmPv').src=E.pm.ph;if(E.pm.sg&&R('pmSv'))R('pmSv').src=E.pm.sg}}catch(e){st('Could not read saved photo / signature ('+(e.code||e.message)+'). Sign in as admin.')}
+  if(R('pmPh'))R('pmPh').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{E.pm.nPh=await photoFrom(f);R('pmPv').src=E.pm.nPh;st('')}catch(x){E.pm.nPh='';R('pmPh').value='';st(x.message)}};
+  if(R('pmSg'))R('pmSg').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{E.pm.nSg=await signFrom(f);R('pmSv').src=E.pm.nSg;st('')}catch(x){E.pm.nSg='';R('pmSg').value='';st(x.message)}}}
+ return{applies,get,put,missing,listTxt,block,wire,sid,YEARS,FROM}})();
 /* ===== Class IX Registration forms (W.B.B.S.E.) - generated from STUDENT_DB ===== */
 const REGF=(function(){
  const R=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -115,13 +155,15 @@ const REGF=(function(){
   '<div class="ln"><b>Class admitted 1st in school:</b> ___________ <small style="margin-left:12mm">(blank if not sure)</small></div>'+
   '<div class="ln"><b>Date of 1st admission:</b> _______________ <small style="margin-left:8mm">(blank if not sure)</small></div>'+
   '<div class="ln"><b>Aadhaar No.:</b> ___________________________________<small>(to be filled by student)</small></div>'+
-  '<div class="ph"><span>PASTE HERE<br>RECENT B/W<br>PASSPORT PHOTO</span></div><div class="sg"></div><div class="sgc">(Signature of the student,<br>use black ball-point pen only)</div>'+
+  '<div class="ph">'+(o.M&&o.M[PMEDIA.sid(s)]&&o.M[PMEDIA.sid(s)].photo?'<img src="'+o.M[PMEDIA.sid(s)].photo+'" style="width:100%;height:100%;object-fit:cover">':'<span>PASTE HERE<br>RECENT B/W<br>PASSPORT PHOTO</span>')+'</div><div class="sg">'+(o.M&&o.M[PMEDIA.sid(s)]&&o.M[PMEDIA.sid(s)].sign?'<img src="'+o.M[PMEDIA.sid(s)].sign+'" style="width:100%;height:100%;object-fit:contain">':'')+'</div><div class="sgc">(Signature of the student,<br>use black ball-point pen only)</div>'+
   '<div class="nt">Note: If any data above is found to be wrong, submit / produce supporting documents for correction.</div></div>'}
- function print(){
+ async function print(){
   const o={year:R('rgYear').value.trim()||'2026',cut:R('rgCut').value||'2013-10-31',fee:R('rgFee').value||'70'},sec=R('rgSec').value,from=parseInt(R('rgFrom').value,10),to=parseInt(R('rgTo').value,10);
   let L=STUDENT_DB.filter(s=>s.cls==='IX'&&(!sec||String(s.sec||'')===sec)&&(isNaN(from)||(+s.roll)>=from)&&(isNaN(to)||(+s.roll)<=to));
   L.sort((a,b)=>String(a.sec||'').localeCompare(String(b.sec||''))||((+a.roll)-(+b.roll)));
   if(!L.length){R('rgMsg').textContent='No Class IX students found for this selection.';R('rgMsg').style.color='#b00020';return}
+  const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the forms.');return}
+  o.M={};await Promise.all(L.map(async s=>{const i=PMEDIA.sid(s);if(!i)return;try{const m=await PMEDIA.get(s);if(m)o.M[i]=m}catch(e){}}));
   const bad=L.filter(s=>{const p=dobParts(s.dob);return p&&p.iso>=o.cut}).length;
   R('rgMsg').textContent=L.length+' form(s) generated'+(bad?' — '+bad+' student(s) with D.O.B. on/after the cut-off are marked NOT ELIGIBLE':'')+'.';R('rgMsg').style.color=bad?'#b00020':'#0b5a2b';
   let pages='';for(let i=0;i<L.length;i+=2)pages+='<div class="pg">'+form(L[i],o)+'<div class="cut"></div>'+(L[i+1]?form(L[i+1],o):'')+'</div>';
@@ -134,7 +176,6 @@ const REGF=(function(){
    '.bx{display:inline-block;width:3mm;height:3mm;border:.3mm solid #000;vertical-align:middle;margin-left:1mm}.fb{display:inline-block;height:5mm;border:.3mm solid #000;vertical-align:middle}small{font-size:6pt}'+
    '.ph{position:absolute!important;right:5mm;top:34mm;width:44mm;height:54mm;border:.3mm dotted #000;color:#cfcfcf;font-weight:700;font-size:8pt;text-align:center;display:flex;align-items:center;justify-content:center}.ph span{transform:rotate(-28deg);display:block;line-height:1.3}'+
    '.sg{position:absolute!important;right:5mm;top:93mm;width:56mm;height:19mm;border:.4mm solid #000}.sgc{position:absolute!important;right:5mm;top:114mm;width:56mm;font-size:6pt;line-height:1.4}.nt{position:absolute!important;left:5mm;bottom:3mm;font-size:6pt;font-style:italic}';
-  const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the forms.');return}
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>IX Registration Forms '+esc(o.year)+'</title><style>'+css+'</style></head><body>'+pages+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500)}
  return{print}
 })();
@@ -1484,7 +1525,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
    <label>Roll to <input id="rgTo" type="number" min="0"></label>
   </div>
   <div class="row" style="margin-top:8px"><button class="dv-b" type="button" onclick="REGF.print()">&#128424; Generate &amp; print IX registration forms</button><span id="rgMsg" style="font-size:12px;margin-left:8px"></span></div>
-  <p style="font-size:12px;color:#555;margin:6px 0 0">Filled from the student data: BSP-ID (Banglar Siksha ID), name, sex, D.O.B. (also in words), parents, mobile, caste and medium of writing. Village, P.O., District, PIN, religion, guardian, PWD, optional elective, Aadhaar and signature are left blank for the student to fill in by hand. Allow pop-ups to print.</p></div>
+  <p style="font-size:12px;color:#555;margin:6px 0 0">Filled from the student data: BSP-ID (Banglar Siksha ID), name, sex, D.O.B. (also in words), parents, mobile, caste and medium of writing. Village, P.O., District, PIN, religion, guardian, PWD, optional elective, Aadhaar is left blank for the student to fill in by hand; the photo and signature uploaded at the Class VIII profile update are printed in the boxes automatically (boxes stay blank if none is stored). Allow pop-ups to print.</p></div>
  <div class="fee-wrap"><div id="feeSheets"></div></div>
 </div>
 
@@ -3334,7 +3375,10 @@ const ADM=(function(){
  async function savePromo(){
   if(!need('amPMsg'))return;await roleP;if(!isAdmin()){msg('Direct save is admin-only now. Use the Promotion screen (draft → finalize → lock).',true,'amPMsg');return}const nc=NEXT[$('amFrom').value];if(!nc){msg('Class XII has no next class.',true,'amPMsg');return}
   await refresh(true);const trial=!!$('amTrial').checked;if(!trial&&placed.some(p=>p.trial)){msg('TRIAL records exist ('+placed.filter(p=>p.trial).length+'). Press “🧹 Wipe trial records (admin)” first, then save the real promotion.',true,'amPMsg');return}const sel=prom.filter(r=>r.on&&!r.done);
-  if(!sel.length){msg('Nothing selected.',true,'amPMsg');return}
+     if(!sel.length){msg('Nothing selected.',true,'amPMsg');return}
+   if(!trial&&$('amFrom').value==='VIII'&&PMEDIA.applies({cls:'VIII'},TFDB.getYear())){msg('Checking photo & signature…',false,'amPMsg');const mm=await PMEDIA.missing(sel.map(r=>r.src));
+    if(mm===null){msg('Could not verify photo / signature (sign in as admin and try again).',true,'amPMsg');return}
+    if(mm.length){msg(mm.length+' Class VIII student(s) have no photo / signature - promotion to IX blocked. Profile -> Edit and upload both.',true,'amPMsg');alert('Photo and signature are compulsory for Class IX registration.\n\nMissing for '+mm.length+' student(s):\n'+PMEDIA.listTxt(mm)+'\n\nUpload them from Profile -> Edit, then promote again.');return}}
   const seen={},existing={};placed.forEach(p=>existing[p.cls+'|'+secOf(p)+'|'+parseInt(p.roll,10)]=1);
   for(const r of sel){const rn=parseInt(r.roll,10);
    if(!(rn>0)){msg('Roll no. missing for '+r.src.name+'. Press “Auto roll no.” or type it.',true,'amPMsg');return}
@@ -3738,29 +3782,34 @@ const ADM=(function(){
    if(CORE_G.indexOf(g[0])<0&&!fs.some(f=>rec[f[0]]!==undefined&&rec[f[0]]!==''))return;
    fs.forEach(f=>{used[f[0]]=1;fields.push(f[0])});
    body+='<h3 style="margin:12px 0 6px;color:#145828;border-bottom:1px solid #ccc">'+g[0]+'</h3><div class="ed-g">'+fs.map(f=>fld(f[0],f[1],rec[f[0]])).join('')+'</div>'});
-  EDIT={kind,rec,fields,photo:''};const showPh=kind!=='c';
+  EDIT={kind,rec,fields,photo:''};const showPh=kind!=='c';const pmOn=kind==='c'&&PMEDIA.applies(rec,TFDB.getYear());EDIT.pmOn=pmOn;
   let m=$('edModal');if(!m){m=document.createElement('div');m.id='edModal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto';document.body.appendChild(m)}
   m.style.display='flex';
   m.innerHTML='<div style="background:#fff;border-radius:12px;max-width:900px;width:100%;padding:16px 20px;font-family:Segoe UI,Arial,sans-serif;color:#1d2b22"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding-bottom:8px;border-bottom:1px solid #ddd"><h2 style="margin:0;flex:1;font-size:17px">✎ Edit profile — '+esc(rec.name)+(rec.regNo?' · Reg. '+esc(regText(rec)):'')+' · '+esc(rec.year||TFDB.getYear())+' · '+esc(rec.cls||'')+(rec.sec?'-'+esc(rec.sec):'')+(rec.roll?' · Roll '+esc(rec.roll):'')+'</h2><button class="dv-b" type="button" onclick="ADM.saveEdit()">💾 Save</button><button class="dv-b g" type="button" onclick="ADM.closeEdit()">Cancel</button></div><p id="edMsg" class="am-msg"></p>'+
-   ''+(showPh?'<div style="display:flex;gap:12px;align-items:center;margin:8px 0"><img id="edImg" src="'+(rec.photo||'')+'" style="width:70px;height:88px;object-fit:cover;border:1px solid #999;background:#f3f3f3"><label style="font-size:11px;font-weight:700">Replace photo <input type="file" id="edPh" accept="image/*"></label></div>':'')+body+'</div>';
-  if($('edPh'))$('edPh').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,300/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);EDIT.photo=c.toDataURL('image/jpeg',.8);$('edImg').src=EDIT.photo};im.src=r.result};r.readAsDataURL(f)}}
+   ''+(showPh?'<div style="display:flex;gap:12px;align-items:center;margin:8px 0"><img id="edImg" src="'+(rec.photo||'')+'" style="width:70px;height:88px;object-fit:cover;border:1px solid #999;background:#f3f3f3"><label style="font-size:11px;font-weight:700">Replace photo <input type="file" id="edPh" accept="image/*"></label></div>':'')+(pmOn?PMEDIA.block():'')+body+'</div>';
+  if(pmOn)PMEDIA.wire(EDIT,rec);if($('edPh'))$('edPh').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,300/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);EDIT.photo=c.toDataURL('image/jpeg',.8);$('edImg').src=EDIT.photo};im.src=r.result};r.readAsDataURL(f)}}
  function closeEdit(){const m=$('edModal');if(m)m.style.display='none';EDIT=null}
  async function saveEdit(){
   if(!EDIT)return;if(!need('edMsg'))return;await roleP;if(!isAdmin()){msg('Only admin can save profile changes.',true,'edMsg');return}
   const e=EDIT,rec=e.rec,patch={},UPK=['name','father','mother','guardian','accName','ifsc'];
   e.fields.forEach(k=>{let v=String($('ed_'+k).value||'').trim();if(UPK.indexOf(k)>=0)v=up(v);if(String(rec[k]==null?'':rec[k])!==v)patch[k]=v});
   if(e.photo)patch.photo=e.photo;
-  if(!Object.keys(patch).length){msg('No changes to save.',true,'edMsg');return}
+  if(!Object.keys(patch).length&&!(e.pm&&(e.pm.nPh||e.pm.nSg))){msg('No changes to save.',true,'edMsg');return}
   const m=Object.assign({},rec,patch);
   if(!m.name||String(m.name).length<3){msg('Student name is required.',true,'edMsg');return}
   if(patch.mobile&&!/^\d{10}$/.test(patch.mobile)){msg('Primary mobile must be 10 digits.',true,'edMsg');return}
   if(patch.aadhaar&&!/^\d{12}$/.test(patch.aadhaar)){msg('Aadhaar must be 12 digits.',true,'edMsg');return}
   if(patch.sikshaId&&!/^\d{14}$/.test(patch.sikshaId)){msg('Banglar Siksha Portal ID must be 14 digits.',true,'edMsg');return}
-  if(e.kind==='c'){
+   let pmSave=false;
+   if(e.pmOn&&e.pm){const ph=e.pm.nPh||e.pm.ph,sg=e.pm.nSg||e.pm.sg;
+    if(!PMEDIA.sid(m)){msg('Class VIII: enter the 14-digit Banglar Siksha Portal ID first - the photo and signature are linked to it.',true,'edMsg');return}
+    if(!ph||!sg){msg('Class VIII ('+PMEDIA.YEARS.join(', ')+'): student PHOTO and SIGNATURE are both compulsory before admission to Class IX - '+(!ph?'photo ':'')+(!sg?'signature ':'')+'missing.',true,'edMsg');return}
+    pmSave=!!(e.pm.nPh||e.pm.nSg||patch.sikshaId);if(rec.hasPh!==1)patch.hasPh=1;if(rec.hasSg!==1)patch.hasSg=1}
+   if(e.kind==='c'){
    const nc=String(m.cls),ns=String(m.sec||''),nr=String(m.roll);
    if(!(parseInt(nr,10)>0)){msg('Roll no. must be a positive number.',true,'edMsg');return}
    if(STUDENT_DB.some(s=>s!==rec&&String(s.cls)===nc&&String(s.sec||'')===ns&&String(s.roll)===nr)){msg('Roll '+nr+' already exists in class '+nc+(ns?'-'+ns:'')+'.',true,'edMsg');return}
-   Object.assign(rec,patch);TFDB.touch();msg('Saving online…',false,'edMsg');
+   if(pmSave){try{await PMEDIA.put(m,e.pm.nPh||e.pm.ph,e.pm.nSg||e.pm.sg)}catch(x){msg('Photo / signature could not be saved: '+(x.code||x.message),true,'edMsg');return}}Object.assign(rec,patch);TFDB.touch();msg('Saving online…',false,'edMsg');
    const ok=await TFDB.saveOnline();closeEdit();summary();chips();profDraw();
    msg(ok?'Saved ✔ — profile updated in the online database (year '+TFDB.getYear()+').':'Changed on this screen only — online save FAILED (admin sign-in needed). Reloading will lose it.',!ok,'pfMsg');return}
   patch.editedBy=meMail();patch.editedAt=Date.now();
@@ -4479,7 +4528,10 @@ const PROMO=(function(){
   if(!canEdit(cur.c,cur.s)||status()==='final'){msg('This sheet cannot be edited.',true);return}
   const err=validate(true);if(err.length){msg(err.slice(0,6).join('\n')+(err.length>6?'\n… and '+(err.length-6)+' more':''),true);return}
   const on=rows.filter(r=>r.on);if(on.length>450){msg('Too many students for one sheet (max 450).',true);return}
-  if(!confirm('FINALIZE class '+label(cur.c,cur.s)+' for '+ses(cur.y)+' with '+on.length+' student(s)?\n\nThe sheet will be LOCKED. Only the admin can unlock it afterwards.'))return;
+     if(cur.c==='IX'&&PMEDIA.applies({cls:'VIII'},TFDB.getYear())){msg('Checking photo & signature…');const mm=await PMEDIA.missing(on);
+    if(mm===null){msg('Could not verify photo / signature. Check your sign-in and try again.',true);return}
+    if(mm.length){msg('Cannot finalize - photo / signature missing (compulsory for Class IX registration):\n'+PMEDIA.listTxt(mm)+'\nAsk the office/admin to upload them in Profile -> Edit.',true);return}}
+   if(!confirm('FINALIZE class '+label(cur.c,cur.s)+' for '+ses(cur.y)+' with '+on.length+' student(s)?\n\nThe sheet will be LOCKED. Only the admin can unlock it afterwards.'))return;
   msg('Checking and locking…');
   try{
    await persist();

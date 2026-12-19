@@ -202,7 +202,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
   </div>
   <div id="sigWrap">
   <div class="sigbox">
-   <h3>Student's signature <small style="font-weight:500;color:var(--mut)"><span id="sigNote">(optional upload)</span></small></h3>
+   <h3>Student's signature <small style="font-weight:500;color:var(--mut)"><span id="sigNote">(compulsory for Class IX)</span></small></h3>
    <ul class="sigrule"><li>Sign on <b>plain white paper</b> with a <b>black ink ball pen</b>.</li><li>Write your <b>full signature as you normally sign &mdash; not in block (capital) letters</b>.</li><li>Take a clear, well-lit photo or scan, crop close to the signature, then upload it here.</li></ul>
    <div class="photo">
     <img id="sv" class="sig" alt="signature preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Crect width='200' height='80' fill='%23fff'/%3E%3Ctext x='100' y='45' font-size='12' text-anchor='middle' fill='%23888'%3ESignature%3C/text%3E%3C/svg%3E">
@@ -487,7 +487,7 @@ $('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
   photo=o;$('pv').src=photo;$('photo').classList.remove('bad');$('err').textContent=''};
   im.onerror=()=>{$('err').textContent='Could not read that image.'};im.src=r.result};r.readAsDataURL(f)});
 /* ===== Student signature (optional upload): cleaned to dark-on-white and resized small ===== */
-const SIGN_REQUIRED=false; /* set to true to make the signature compulsory */
+const SIGN_REQUIRED=true; /* signature + photo compulsory for Class IX (set to false to make the signature optional) */
 let signImg='';
 const SIGN_BLANK=$('sv').src;
 function cleanSign(im){
@@ -513,7 +513,7 @@ const BN={cls:'ভর্তির শ্রেণি',medium:'শিক্ষা
 father:'পিতার নাম',fatherOcc:'পিতার পেশা (না থাকলে NA)',fatherOccO:'পিতার পেশা লিখুন',fatherEdu:'পিতার শিক্ষাগত যোগ্যতা (সর্বোচ্চ)',fatherEduO:'পিতার শিক্ষাগত যোগ্যতা লিখুন',fatherMob:'পিতার মোবাইল (ঐচ্ছিক)',mother:'মাতার নাম',motherOcc:'মাতার পেশা (না থাকলে NA)',motherOccO:'মাতার পেশা লিখুন',motherEdu:'মাতার শিক্ষাগত যোগ্যতা (সর্বোচ্চ)',motherEduO:'মাতার শিক্ষাগত যোগ্যতা লিখুন',motherMob:'মাতার মোবাইল (ঐচ্ছিক)',guardian:'অভিভাবকের নাম (পিতা-মাতা ভিন্ন হলে)',mobile:'প্রধান যোগাযোগের মোবাইল (প্রয়োজনে স্কুল এই নম্বরে যোগাযোগ করতে পারে)',guardianRel:'যোগাযোগকারীর সঙ্গে ছাত্র/ছাত্রীর সম্পর্ক',whatsapp:'হোয়াটসঅ্যাপ নম্বর (আলাদা হলে)',income:'বার্ষিক পারিবারিক আয়',email:'ইমেল (ঐচ্ছিক)',
 village:'গ্রাম / শহর',po:'ডাকঘর',ps:'থানা',block:'ব্লক',dist:'জেলা',pin:'পিন কোড',state:'রাজ্য',transport:'স্কুলে কীভাবে আসে',permAddr:'স্থায়ী ঠিকানা',
 prevSchool:'শেষ যে স্কুলে পড়েছে তার নাম',prevAddr:'সেই স্কুলের ঠিকানা',prevClass:'শেষ পাশ করা শ্রেণি',prevBoard:'বোর্ড / স্কুলের ধরন',prevYear:'পাশের সাল',prevMarks:'প্রাপ্ত নম্বর / শতাংশ',tcNo:'ছাড়পত্র (TC) নম্বর',tcDate:'TC-র তারিখ',sibling:'ভাই/বোন এই স্কুলে পড়ে? (নাম ও শ্রেণি)',
-accName:'অ্যাকাউন্ট হোল্ডারের নাম',bank:'ব্যাংক ও শাখা',accNo:'অ্যাকাউন্ট নম্বর',ifsc:'IFSC কোড',photo:'ছাত্র/ছাত্রীর পাসপোর্ট সাইজ ছবি (আবশ্যিক)',sign:'ছাত্র/ছাত্রীর স্বাক্ষরের ছবি (ঐচ্ছিক)',
+accName:'অ্যাকাউন্ট হোল্ডারের নাম',bank:'ব্যাংক ও শাখা',accNo:'অ্যাকাউন্ট নম্বর',ifsc:'IFSC কোড',photo:'ছাত্র/ছাত্রীর পাসপোর্ট সাইজ ছবি (আবশ্যিক)',sign:'ছাত্র/ছাত্রীর স্বাক্ষরের ছবি (আবশ্যিক)',
 mpRoll:'মাধ্যমিকের রোল ও নম্বর',mpYear:'মাধ্যমিক পাশের সাল',mpMarks:'মোট প্রাপ্ত নম্বর (৭০০-র মধ্যে)',mpPct:'মাধ্যমিক শতাংশ (নিজে থেকে হবে)',mpMA:'গণিত (১০০-র মধ্যে)',mpPS:'ভৌতবিজ্ঞান (১০০-র মধ্যে)',mpLS:'জীবনবিজ্ঞান (১০০-র মধ্যে)',mpGE:'ভূগোল (১০০-র মধ্যে)',lang1:'ভাষা ১ (নিজে থেকে)',lang2:'ভাষা ২ (নিজে থেকে)',trade:'বৃত্তিমূলক ট্রেড / কোর্স',el1:'ঐচ্ছিক বিষয় ১',el2:'ঐচ্ছিক বিষয় ২',el3:'ঐচ্ছিক বিষয় ৩',opt:'অতিরিক্ত ঐচ্ছিক বিষয় (বাধ্যতামূলক নয়)'};
 const BNH=[[/Admission sought/,'ভর্তির বিবরণ'],[/Student details/,'ছাত্র/ছাত্রীর তথ্য — * চিহ্নিত ঘর আবশ্যিক'],[/Parents/,'পিতা-মাতা / অভিভাবকের তথ্য'],[/Address/,'ঠিকানা — পিন কোড বা গ্রামের নাম লিখুন'],[/Previous school/,'পূর্বের স্কুলের তথ্য — সব ঘর আবশ্যিক'],[/Bank account/,'বৃত্তির জন্য ব্যাংক অ্যাকাউন্ট (ঐচ্ছিক)'],[/Madhyamik/,'মাধ্যমিক পরীক্ষার ফল'],[/Subjects for/,'একাদশ শ্রেণির বিষয় বাছাই'],[/Photo/,'ছবি ও ঘোষণা']];
 function addBn(){
