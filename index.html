@@ -7168,6 +7168,19 @@ html.pv-mode #pvView{display:block;max-width:640px;margin:0 auto;padding:14px}
 #pvSlipBox .sl-sg{position:absolute;left:18px;right:18px;bottom:40px;display:flex;justify-content:space-between;gap:20px}
 #pvSlipBox .sl-sg div{flex:1;text-align:center;border-top:1.5px solid #333;padding-top:3px;font-size:11.5px;font-weight:700}
 #pvSlipBox .sl-ft{position:absolute;left:0;right:0;bottom:0;background:#0f3d1c;color:#fff;padding:6px 14px;font-size:10.5px;display:flex;justify-content:space-between;gap:10px}
+#pvSlipBox .rc{height:558px;padding:10px 22px 8px;position:relative;border-bottom:2px dashed #7a8f80}
+#pvSlipBox .rc:last-of-type{border-bottom:0}
+#pvSlipBox .rc-h{text-align:center;background:linear-gradient(135deg,#0f3d1c,#1c7a38);color:#fff;border-radius:8px;padding:6px 8px}
+#pvSlipBox .rc-h b{display:block;font-size:19px}#pvSlipBox .rc-h i{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.6px}#pvSlipBox .rc-h small{font-size:10.5px;opacity:.9}
+#pvSlipBox .rc-t{display:flex;justify-content:space-between;align-items:center;margin:7px 0 4px;font-weight:800;font-size:15px;color:#0f3d1c}
+#pvSlipBox .rc-t span{font-size:11px;background:#0f3d1c;color:#fff;border-radius:99px;padding:2px 10px}
+#pvSlipBox .rc-pv{display:inline-block;margin-left:8px;border:2px solid #b53a00;color:#b53a00;border-radius:6px;padding:0 8px;font-size:13px;letter-spacing:1px;transform:rotate(-3deg)}
+#pvSlipBox .rc-pv.fin{border-color:#145828;color:#145828}
+#pvSlipBox .rc-kv td{padding:3px 5px;font-size:12px;border-bottom:1px dotted #b7c7bb}#pvSlipBox .rc-kv td.k{color:#4b5d51;font-weight:700;width:19%;font-size:11px}#pvSlipBox .rc-kv td.v{font-weight:700;width:31%}
+#pvSlipBox .rc-fee{margin-top:5px}#pvSlipBox .rc-fee td{padding:2px 4px;font-size:12px}
+#pvSlipBox .rc-sg{position:absolute;left:22px;right:22px;bottom:9px;display:flex;justify-content:space-between;gap:16px;font-size:11px;font-weight:700}
+#pvSlipBox .rc-sg div{flex:1;text-align:center;border-top:1.5px solid #333;padding-top:2px}
+#pvSlipBox .rc-rc{margin-top:6px;font-size:12px;border:1.5px solid #145828;border-radius:6px;padding:5px 8px}
 @media print{
  html.pv-slip #pvView{display:none!important}
  html.pv-slip body{background:#fff!important}
@@ -7339,6 +7352,24 @@ function admDates(nc){
    '<div class="sl-nt"><b>Note / বিঃদ্রঃ</b> Keep this slip safe and show it (printed copy or screenshot) at the school office on the admission date. Details are as entered by the student and are subject to verification by the school. / এই স্লিপ যত্নে রাখতে হবে এবং ভর্তির দিন বিদ্যালয় অফিসে (প্রিন্ট বা স্ক্রিনশট) দেখাতে হবে। তথ্য ছাত্রছাত্রীর দেওয়া, বিদ্যালয়ের যাচাই সাপেক্ষে।</div></div>'+
    '<div class="sl-sg"><div>Signature of Student / Guardian<br>ছাত্রছাত্রী / অভিভাবকের স্বাক্ষর</div><div>Received by (Office)<br>গ্রহণকারীর স্বাক্ষর (অফিস)</div><div>Headmaster<br>প্রধান শিক্ষক</div></div>'+
    '<div class="sl-ft"><span>'+esc(SL[st]||st)+'</span><span>Generated on '+esc(new Date().toLocaleString('en-GB'))+'</span></div>'}
+function recCopy(label,o){
+  return '<div class="rc"><div class="rc-h"><b>তালডাংরা ফুলমতি উচ্চ বিদ্যালয় (উ.মা.)</b><i>TALDANGRA FULMATI HIGH SCHOOL [H.S.]</i><small>P.O. Taldangra · Dist. Bankura · PIN 722152 · H.S. Code 114071 · DISE 19132104401</small></div>'+
+   '<div class="rc-t"><div>ADMISSION FEE RECEIPT / ভর্তির ফি রসিদ <span class="rc-pv'+(o.fin?' fin':'')+'">'+(o.fin?'FINAL':'PROVISIONAL')+'</span></div><span>'+label+'</span></div>'+
+   '<table class="rc-kv"><tr><td class="k">Receipt No.</td><td class="v">&nbsp;</td><td class="k">Date</td><td class="v">&nbsp;</td></tr>'+
+   '<tr><td class="k">Name / নাম</td><td class="v" colspan="3">'+esc(o.name)+'</td></tr>'+
+   '<tr><td class="k">Father / পিতা</td><td class="v">'+esc(o.father||'—')+'</td><td class="k">BS ID</td><td class="v">'+esc(o.sid||'—')+'</td></tr>'+
+   '<tr><td class="k">Present class</td><td class="v">'+esc(o.cur)+'</td><td class="k">Admission into</td><td class="v">'+esc(o.nw)+(o.fin?'':' (provisional)')+'</td></tr>'+
+   '<tr><td class="k">Session</td><td class="v">'+esc(o.ses)+'</td><td class="k">Admission date</td><td class="v">'+esc(o.dt||'To be announced')+'</td></tr></table>'+
+   '<div class="rc-fee">'+o.fee+'</div>'+
+   '<div class="rc-rc">Amount received: Rs. ______________ &nbsp; (in words) ____________________________________ &nbsp; Mode: Cash / Other</div>'+
+   '<div class="rc-sg"><div>Student / Guardian</div><div>Received by (Office)</div><div>Headmaster</div></div></div>'}
+ function recHtml(){
+  const v=cur(),b=D.base||{},a=D.alloc||{},nc=a.newCls||NEXTC[b.cls]||'';
+  const y0=+(D.year||$('pvSearch').dataset.year)||new Date().getFullYear(),ay=y0+1,ses=nc==='XI'?ay+'-'+String(ay+1).slice(2):String(ay);
+  const fin=a.status==='final'&&!!a.newCls,dd=admDates(nc);
+  const o={name:v.name,father:v.father,sid:v.sikshaId,fin:fin,cur:b.cls+(b.sec?' – '+b.sec:'')+' · Roll '+b.roll,
+   nw:nc?nc+(a.newSec?' – '+a.newSec:'')+(a.newRoll?' · Roll '+a.newRoll:''):'—',ses:ses,dt:dd.map(x=>x.t).join(' | '),fee:feeSlip(nc)};
+  return recCopy('OFFICE COPY / অফিস কপি',o)+recCopy('STUDENT COPY / ছাত্রছাত্রীর কপি',o)}
  function slipFit(){const bx=$('pvSlipBox'),h=$('pvSlipHold');if(!bx||!h)return;const sc=Math.min(1,(window.innerWidth-16)/794);bx.style.transform='scale('+sc+')';h.style.width=(794*sc)+'px';h.style.height=(1120*sc)+'px'}
  function slipClose(){const w=$('pvSlipWrap');if(w){w.className='';w.innerHTML=''}document.documentElement.classList.remove('pv-slip');document.body.style.overflow=''}
  function slipPrint(){
@@ -7347,10 +7378,10 @@ function admDates(nc){
   bx.style.transform='none';h.style.width='794px';h.style.height='1120px';
   const done=()=>{st.remove();if($('pvSlipBox')){bx.style.transform=t;h.style.width=hw;h.style.height=hh}window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),60)}
- function slipOpen(){
+ function slipOpen(mode){
   if(!D)return;
   let w=$('pvSlipWrap');if(!w){w=document.createElement('div');w.id='pvSlipWrap';document.body.appendChild(w)}
-  w.innerHTML='<div class="pv-bar"><button type="button" class="p" id="pvSlP">🖨 Print / Save PDF</button><button type="button" id="pvSlS">📷 Screenshot view</button><button type="button" id="pvSlX">✖ Close</button><small>To keep a copy: Print / Save PDF. To show at school: tap 📷, take a screenshot, then tap the screen to bring the buttons back. / প্রিন্ট বা PDF সেভ করুন; অথবা 📷 চেপে স্ক্রিনশট নিন।</small></div><div id="pvSlipHold"><div id="pvSlipBox">'+slipHtml()+'</div></div>';
+  w.innerHTML='<div class="pv-bar"><button type="button" class="p" id="pvSlP">🖨 Print / Save PDF</button><button type="button" id="pvSlS">📷 Screenshot view</button><button type="button" id="pvSlX">✖ Close</button><small>To keep a copy: Print / Save PDF. To show at school: tap 📷, take a screenshot, then tap the screen to bring the buttons back. / প্রিন্ট বা PDF সেভ করুন; অথবা 📷 চেপে স্ক্রিনশট নিন।</small></div><div id="pvSlipHold"><div id="pvSlipBox">'+(mode==='rec'?recHtml():slipHtml())+'</div></div>';
   w.className='on';document.documentElement.classList.add('pv-slip');document.body.style.overflow='hidden';w.scrollTop=0;slipFit();
   $('pvSlP').onclick=slipPrint;$('pvSlX').onclick=slipClose;
   $('pvSlS').onclick=()=>{w.classList.add('shot');w.scrollTop=0};
@@ -7397,7 +7428,7 @@ function admDates(nc){
   else if(st==='returned')h+='<div class="pv-st rt"><b>Returned by school for correction. / সংশোধনের জন্য বিদ্যালয় ফেরত পাঠিয়েছে।</b>'+(D.returnNote?'<br>'+esc(D.returnNote):'')+'</div>';
   else if(st==='verified')h+='<div class="pv-st ok">✔ <b>Verified by the school.</b> Your profile is saved and locked. To change anything, contact the school office.<br>✔ <b>বিদ্যালয় যাচাই করেছে।</b> প্রোফাইল সংরক্ষিত ও লক করা। কিছু বদলাতে হলে বিদ্যালয় অফিসে যোগাযোগ করতে হবে।</div>';
   else h+='<div class="pv-st wt">Please check every detail below, fill your address, tick the declaration and press <b>Submit</b>.<br>নিচের সব তথ্য ভালো করে দেখে নিতে হবে, ঠিকানা লিখতে হবে, ঘোষণায় টিক দিয়ে <b>Submit</b> বোতাম চাপতে হবে।</div>';
-  h+=allocBox()+feeBox(nc)+dateBox(nc)+'<button class="pv-b g pv-noprint pvSlipBtn" type="button">📋 Admission slip — print / screenshot / ভর্তির স্লিপ</button></div><div class="pv-card"><h2>Your details / ছাত্রছাত্রীর তথ্য</h2>';
+  h+=allocBox()+feeBox(nc)+dateBox(nc)+'<button class="pv-b g pv-noprint pvSlipBtn" type="button">📋 Admission slip — print / screenshot / ভর্তির স্লিপ</button><button class="pv-b pv-noprint pvRecBtn" type="button" style="background:#b53a00">🧾 Fee receipt (provisional until promotion is final) / ফি রসিদ</button></div><div class="pv-card"><h2>Your details / ছাত্রছাত্রীর তথ্য</h2>';
   h+='<div class="pv-box" style="font-size:13px">ℹ️ If your <b>date of birth, BS ID, class or roll</b> shown here is wrong, you cannot change it here — please <b>contact the school office</b> with your documents (birth certificate / admit card).<br>ℹ️ এখানে <b>জন্মতারিখ, BS আইডি, শ্রেণি বা রোল</b> ভুল থাকলে এখানে বদলানো যাবে না — কাগজপত্র (জন্ম সনদ / অ্যাডমিট কার্ড) নিয়ে <b>বিদ্যালয় অফিসে যোগাযোগ করতে হবে</b>।</div>';
   const lk3=[['Class / শ্রেণি',b.cls],['Section / বিভাগ',b.sec||'—'],['Roll no. / রোল নং',b.roll]].map(x=>'<label>'+esc(x[0])+' 🔒<input value="'+esc(x[1])+'" disabled></label>').join('');
    h+='<div class="pv-g2">'+lk3+FIELDS.filter(f=>ADDR.indexOf(f[0])<0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
@@ -7409,8 +7440,8 @@ function admDates(nc){
      (lock?'':'<div class="pv-g2"><div style="display:flex;gap:10px;align-items:center"><img id="pvPmP" src="'+(PVM.ph||PMEDIA.BP)+'" style="width:70px;height:88px;object-fit:cover;border:1px solid #999"><label>Student photo / ছবি'+(had?'':' *')+'<input type="file" id="pvPmPh" accept="image/*"></label></div><div style="display:flex;gap:10px;align-items:center"><img id="pvPmS" src="'+(PVM.sg||PMEDIA.BS)+'" style="width:160px;height:64px;object-fit:contain;border:1px solid #999;background:#fff"><label>Signature / স্বাক্ষর'+(had?'':' *')+'<input type="file" id="pvPmSg" accept="image/*"></label></div></div><div id="pvPmE"></div>')}
    h+='<p class="s" style="margin:0 0 8px">🔒 = locked / লক করা</p>';
    if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct. / আমি উপরের সব তথ্য দেখেছি এবং ঘোষণা করছি যে তা সঠিক।</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification / যাচাইয়ের জন্য জমা দেওয়া</button>';
-  h+='<button class="pv-b g pv-noprint pvSlipBtn" type="button">📋 Admission slip — print / screenshot / ভর্তির স্লিপ (প্রিন্ট / স্ক্রিনশট)</button></div>';
-  $('pvProfile').innerHTML=h;$('pvProfile').style.display='block';document.querySelectorAll('.pvSlipBtn').forEach(e=>{e.onclick=slipOpen});
+  h+='<button class="pv-b g pv-noprint pvSlipBtn" type="button">📋 Admission slip — print / screenshot / ভর্তির স্লিপ (প্রিন্ট / স্ক্রিনশট)</button><button class="pv-b pv-noprint pvRecBtn" type="button" style="background:#b53a00">🧾 Fee receipt / ফি রসিদ (প্রিন্ট / স্ক্রিনশট)</button></div>';
+  $('pvProfile').innerHTML=h;$('pvProfile').style.display='block';document.querySelectorAll('.pvSlipBtn').forEach(e=>{e.onclick=()=>slipOpen('slip')});document.querySelectorAll('.pvRecBtn').forEach(e=>{e.onclick=()=>slipOpen('rec')});
   if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit;pvVil();pvPm();FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e&&f[2]==='text'&&!e.disabled)e.addEventListener('blur',()=>{const u=PVC.up(e.value);if(u!==e.value){e.value=u;e.dispatchEvent(new Event('input'))}})})}}
  function pvPm(){const e=t=>{const x=$('pvPmE');if(x)x.innerHTML=t?'<div class="pm-err" style="margin:6px 0">'+esc(t)+'</div>':''};
    if($('pvPmPh'))$('pvPmPh').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{PVM.ph=await PMEDIA.photoFrom(f);$('pvPmP').src=PVM.ph;e('')}catch(x){PVM.ph='';$('pvPmPh').value='';e(x.message+' / ছবিটি ব্যবহার করা গেল না, অন্য ছবি দিতে হবে।')}};
@@ -7474,6 +7505,10 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
  '<div class="am-row" style="margin-top:8px"><span class="am-link" id="pvGen"></span><button class="dv-b g" type="button" id="pvGenCp">Copy the ONE common search link — send to all students</button></div><div id="pvQr" style="margin-top:6px"></div></div>'+
  '<div class="am-row"><input id="pvQ" type="search" placeholder="search name / roll / mobile" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px;min-width:190px"><select id="pvF" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px"><option value="all">All</option><option value="open">Not submitted</option><option value="submitted" selected>Submitted — waiting for admin</option><option value="returned">Returned</option><option value="verified">Verified</option></select><span id="pvCnt" class="am-msg" style="margin:0"></span></div>'+
  '<div id="pvTbl" class="am-box" style="max-height:520px"></div>'+
+ '<details class="am-d" style="margin-top:8px"><summary><b>🧹 Clean-up after promotion is over (admin)</b> — free Firebase storage</summary>'+
+ '<p class="am-msg" style="margin:6px 0;color:#333">Use this <b>only after every class is finalised, the profiles are verified and Data &amp; Year is published</b>. <b>Step 1</b> downloads a backup file. <b>Step 2</b> deletes the student profile-check records (with their uploaded photos / signatures) and their search index for the <b>student data year</b> selected above. The new-session students, roll counters and Data &amp; Year are <b>not</b> touched. Profiles still waiting for verification block the clean-up.</p>'+
+ '<label style="font-size:12px;font-weight:700;display:flex;gap:6px;align-items:flex-start;margin:4px 0"><input type="checkbox" id="pvCkSh" style="margin-top:3px"> Also delete the finalised allotment sheets of the new session. They are small and are your unlock / edit trail, so keep them unless you really need the space.</label>'+
+ '<div class="am-row"><button class="dv-b g" type="button" id="pvBk">① ⬇ Backup file</button><button class="dv-b red" type="button" id="pvCl">② 🧹 Clean up</button></div></details>'+
  '<details class="am-d"><summary><b>One-time Firebase setup (Firestore rules) — required</b></summary><pre>'+
  'match /pvIdx/{h} {\n  allow get: if true;            // exact key only (needs DOB) — no listing\n  allow list: if false;\n  allow create, update, delete: if isAdmin();   // t = list of student ids\n}\nmatch /pvStudents/{id} {\n  allow get: if true;            // secret random id acts as the link\n  allow list: if isAdmin() || isMarksStaff();\n  allow create, delete: if isAdmin();\n  allow update: if isAdmin()\n    || (resource.data.status in [\'open\',\'returned\',\'submitted\']\n        &amp;&amp; request.resource.data.status == \'submitted\'\n        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([\'edit\',\'status\',\'userOk\',\'updated\'])\n        &amp;&amp; request.resource.data.edit.keys().size() &lt; 20);\n}\n// admConfig/main must stay publicly readable (already so) — it carries the published fees (feePub).</pre></details>';
  host.appendChild(card);
@@ -7578,6 +7613,52 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
  $('pvGenCp').onclick=async()=>{const l=base()+'?pv=1';try{await navigator.clipboard.writeText(l);msg('Search link copied ✔')}catch(e){prompt('Copy:',l)}
   try{$('pvQr').innerHTML='';new QRCode($('pvQr'),{text:l,width:140,height:140})}catch(e){}};
  $('pvPub').onclick=publish;$('pvLoad').onclick=loadList;$('pvAppAll').onclick=approveAll;$('pvF').onchange=draw;$('pvQ').oninput=draw;
+ /* ---------- clean-up after promotion is over: backup first, then delete profile-check data ---------- */
+ let bkDone=null;
+ async function pvBackup(){
+  if(!admin||busy)return;busy=true;
+  try{msg('Reading records for the backup…');
+   const y=dy(),ay=+y+1,db=C.db;
+   const r=await Promise.all([db.collection('pvStudents').where('year','==',y).get(),db.collection('admAlloc').where('year','==',ay).get()]);
+   const data={app:'TFHS promotion backup',year:y,exported:new Date().toISOString(),pvStudents:r[0].docs.map(d=>Object.assign({_id:d.id},d.data())),admAlloc:r[1].docs.map(d=>Object.assign({_id:d.id},d.data()))};
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+   a.download='TFHS_promotion_backup_'+y+'_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();
+   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+   bkDone={y:y,n:r[0].size,sh:r[1].size};
+   msg('Backup downloaded ✔ ('+r[0].size+' profile records, '+r[1].size+' sheets). Keep the file safe, then press ② Clean up.')}
+  catch(e){msg('Backup failed: '+(e.code||e.message),true)}
+  busy=false}
+ async function pvClean(){
+  if(!admin||busy)return;
+  const y=dy(),ay=+y+1,db=C.db;
+  if(!bkDone||bkDone.y!==y){msg('First press ① Backup file for this year, then Clean up.',true);return}
+  busy=true;
+  try{msg('Checking…');
+   const q=await db.collection('pvStudents').where('year','==',y).get();
+   const docs=q.docs.map(d=>Object.assign({_id:d.id},d.data()));
+   const waiting=docs.filter(s=>(s.status||'open')==='submitted').length;
+   if(waiting){msg(waiting+' profile(s) are still WAITING for verification. Verify or return them first - nothing was deleted.',true);busy=false;return}
+   if(!docs.length){msg('No profile-check records found for '+y+'.',true);busy=false;return}
+   let sheets=[];
+   if($('pvCkSh').checked){const sh=await db.collection('admAlloc').where('year','==',ay).get();
+    const dr=sh.docs.filter(d=>d.data().status!=='final').length;
+    if(dr){msg('Promotion is not over: '+dr+' allotment sheet(s) are still DRAFT. Finalise them first - nothing was deleted.',true);busy=false;return}
+    sheets=sh.docs}
+   const t=prompt('CLEAN-UP (admin only)\n\nThis will permanently DELETE for student data year '+y+':\n• '+docs.length+' profile-check record(s) (with photos / signatures) and their search index'+(sheets.length?'\n• '+sheets.length+' finalised allotment sheet(s) of '+ay:'')+'\n\nBackup taken: '+bkDone.n+' record(s) / '+bkDone.sh+' sheet(s).\nNew-session students and Data & Year are NOT touched.\n\nType CLEANUP to confirm:','');
+   if(t===null){msg('Clean-up cancelled.');busy=false;return}
+   if(t.trim().toUpperCase()!=='CLEANUP'){msg('Not cleaned - confirmation word did not match.',true);busy=false;return}
+   msg('Deleting the search index…');
+   const ks={};for(const s of docs){try{(await pairKeys(y,s.base)).forEach(k=>ks[k]=1)}catch(e){}}
+   const idx=Object.keys(ks),del=async refs=>{for(let i=0;i<refs.length;i+=400){const b=db.batch();refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}};
+   await del(idx.map(k=>db.collection('pvIdx').doc(k)));
+   msg('Deleting '+docs.length+' profile record(s)…');
+   await del(docs.map(s=>db.collection('pvStudents').doc(s._id)));
+   if(sheets.length){msg('Deleting '+sheets.length+' sheet(s)…');await del(sheets.map(d=>d.ref))}
+   bkDone=null;list=[];draw();
+   msg('Clean-up done ✔ '+docs.length+' profile record(s), '+idx.length+' index entr'+(idx.length===1?'y':'ies')+(sheets.length?' and '+sheets.length+' sheet(s)':'')+' removed. Backup file is your only copy of them.')}
+  catch(e){msg('Clean-up stopped: '+(e.code||e.message)+' - some records may be left; press Clean up again.',true)}
+  busy=false}
+ $('pvBk').onclick=pvBackup;$('pvCl').onclick=pvClean;
 })();
 </script>
 
