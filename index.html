@@ -3277,13 +3277,13 @@ const FEE=(function(){
   const m=$('fcMsg'),bad=t=>{m.textContent=t;m.className='bad'};
   const r=remote();
   if(!r||!r.auth.currentUser)return bad('Sign in first (sidebar → Sign in) — the draft promotion sheets are read from the online database.');
-  const y=window.ADM?ADM.year():new Date().getFullYear(),ses=$('fcSes').value.trim()||(y+'-'+String(y+1).slice(-2));
+  const ses0=$('fcSes').value.trim(),y=parseInt(ses0,10)||(new Date().getFullYear()+1),ses=ses0||(y+'-'+String(y+1).slice(-2));
   const c0=$('fcCls').value,s0=$('fcSec').value,a=$('fcFrom').value,b=$('fcTo').value,useRoll=$('fcRoll').value==='old';
   m.textContent='Loading draft sheets…';m.className='';
   let docs;
   try{docs=(await r.db.collection('admAlloc').where('year','==',y).get()).docs.map(d=>d.data())}catch(e){return bad('Could not read draft sheets: '+(e.code||e.message))}
   const sheets=docs.filter(x=>x.status!=='final');
-  if(!sheets.length)return bad('No DRAFT (not finalized) promotion sheet found for admission year '+y+'. Finalized sheets are already admitted — use "Admission list" mode for them.');
+  if(!sheets.length)return bad('No DRAFT (not finalized) promotion sheet found for session '+ses+' (admission year '+y+'). Check the Session box (e.g. 2027-28). Finalized sheets are already admitted — use "Admission list" mode for them.');
   let list=[];
   sheets.forEach(sh=>{const cls=String(sh.cls||'').trim().toUpperCase(),sec=String(sh.sec||'').trim();
    (sh.rows||[]).forEach(x=>{if(x.on===false)return;list.push({name:x.name,cls,sec,roll:String(x.roll==null?'':x.roll).trim(),stream:x.stream||''})})});
