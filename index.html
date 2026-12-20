@@ -5007,15 +5007,19 @@ function pt_medChg(){pt_snap(pt_mk());R.marks()}
 function pt_rank(){document.querySelectorAll('.mk-tbl').forEach(t=>{const rs=[...t.querySelectorAll('.mk-row')].map(r=>{const cb=r.querySelector('.mk-ab'),v=r.querySelector('.mk-p').value;return{r,v:((cb&&cb.checked)||v==='')?null:+v}});const vs=rs.filter(x=>x.v!=null).map(x=>x.v);rs.forEach(x=>{x.r.querySelector('.mk-rk').textContent=x.v==null?'—':(1+vs.filter(y=>y>x.v).length)})})}
 function PT_IMPBAR(fin){return fin?'':'<div class="row" style="margin:8px 0;padding:8px;background:#eef6ff;border:1px dashed #3b82c4;border-radius:8px;gap:8px;align-items:center;flex-wrap:wrap"><button class="dv-b" onclick="document.getElementById(\'mkImpF\').click()">&#128229; Import % from CSV (ALL_students.csv)</button><input type="file" id="mkImpF" accept=".csv,text/csv,.txt" style="display:none" onchange="pt_impFile(this)"><span class="mut" style="font-size:12px">Fills &ldquo;% of Marks&rdquo; by Roll for this class-section only. Check the numbers, then Save Draft.</span></div><div id="mkImpMsg" style="margin:4px 0 8px;font-size:13px"></div>'}
 function pt_csv(t){t=t.replace(/^\uFEFF/,'');const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f='';R.push(r);r=[]}else f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
-function pt_impFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{pt_impApply(String(fr.result||''));inp.value=''};fr.onerror=()=>{document.getElementById('mkImpMsg').innerHTML='<span style="color:#b00020">Could not read the file.</span>'};fr.readAsText(f,'utf-8')}
+function pt_impFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const _m=document.getElementById('mkImpMsg');if(_m)_m.innerHTML='Reading '+esc(f.name)+' ...';const fr=new FileReader();fr.onload=()=>{pt_impApply(String(fr.result||''));inp.value=''};fr.onerror=()=>{document.getElementById('mkImpMsg').innerHTML='<span style="color:#b00020">Could not read the file.</span>'};fr.readAsText(f,'utf-8')}
+function pt_cls(x){let u=String(x||'').trim().toUpperCase();const M={5:'V',6:'VI',7:'VII',8:'VIII',9:'IX',10:'X'};if(/^\d+$/.test(u))return M[+u]||u;return u.replace(/[L1|!]/g,'I')}
 function pt_impApply(txt){
- const out=document.getElementById('mkImpMsg'),R=pt_csv(txt).filter(r=>r.some(x=>String(x).trim()!==''));
- if(R.length<2){out.innerHTML='<span style="color:#b00020">File is empty.</span>';return}
- const H=R[0].map(x=>String(x).trim().toLowerCase()),ix=n=>H.indexOf(n),iC=ix('class'),iS=ix('section'),iR=ix('roll'),iN=ix('student name'),iP=ix('percentage');
- if(iC<0||iS<0||iR<0||iP<0){out.innerHTML='<span style="color:#b00020">This is not ALL_students.csv (columns Class, Section, Roll, Percentage are needed).</span>';return}
- const k=pt_mk(),pc=k.split('-')[0],ps=k.split('-')[1],M={},dup=[];let inFile=0;
- R.slice(1).forEach(r=>{if(String(r[iC]).trim().toUpperCase()!==pc||String(r[iS]).trim().toUpperCase()!==ps)return;inFile++;const key=String(parseInt(r[iR],10));if(M[key])dup.push(key);M[key]={name:iN>=0?r[iN]:'',pct:r[iP]}});
- if(!inFile){out.innerHTML='<span style="color:#b00020">No rows for Class '+esc(pc)+' &ndash; Sec '+esc(ps)+' in this file. (Check the Class / Section shown on the report cards.)</span>';return}
+ const out=document.getElementById('mkImpMsg');
+ try{
+ const R=pt_csv(txt).filter(r=>r.some(x=>String(x).trim()!==''));
+ if(R.length<2){out.innerHTML='<span style="color:#b00020">File is empty (only '+R.length+' line). Run extract_students.py again.</span>';return}
+ const H=R[0].map(x=>String(x).replace(/^\uFEFF/,'').trim().toLowerCase()),ix=n=>H.indexOf(n),iC=ix('class'),iS=ix('section'),iR=ix('roll'),iN=ix('student name'),iP=ix('percentage');
+ if(iC<0||iS<0||iR<0||iP<0){out.innerHTML='<span style="color:#b00020">Columns not found. This file has: '+esc(H.join(', '))+'. Need Class, Section, Roll, Percentage.</span>';return}
+ const k=pt_mk(),pc=k.split('-')[0],ps=k.split('-')[1],M={},dup=[],seen={};let inFile=0;
+ R.slice(1).forEach(r=>{const c=pt_cls(r[iC]),s=String(r[iS]||'').trim().toUpperCase().charAt(0),lab=(c||'?')+'-'+(s||'?');seen[lab]=(seen[lab]||0)+1;if(c!==pc||s!==ps)return;inFile++;const key=String(parseInt(r[iR],10));if(M[key])dup.push(key);M[key]={name:iN>=0?r[iN]:'',pct:r[iP]}});
+ const seenTxt=Object.keys(seen).map(x=>esc(x)+' ('+seen[x]+')').join(', ');
+ if(!inFile){out.innerHTML='<span style="color:#b00020">No rows for Class '+esc(pc)+' &ndash; Sec '+esc(ps)+' in this file.</span> File has '+(R.length-1)+' rows: '+seenTxt+'. Pick the matching class &amp; section above, or check Class / Section columns in the CSV.';return}
  const tok=s=>String(s||'').toUpperCase().replace(/[^A-Z ]/g,' ').split(/\s+/).filter(Boolean);
  let ok=0,locked=0;const miss=[],bad=[];
  document.querySelectorAll('.mk-row').forEach(tr=>{
@@ -5024,17 +5028,19 @@ function pt_impApply(txt){
   const d=M[String(parseInt(roll,10))];
   if(!d){miss.push(roll+' '+nm);return}
   const a=tok(nm),b=tok(d.name);
-  if(a.length&&b.length&&a.filter(x=>b.includes(x)).length<Math.min(a.length,b.length)){bad.push(roll+' '+nm+' &#8800; '+esc(d.name));return}
+  if(a.length&&b.length&&a.filter(x=>b.includes(x)).length<Math.min(a.length,b.length)){bad.push(roll+' '+nm+' != '+d.name);return}
   const p=parseFloat(d.pct);
   if(isNaN(p)||p<0||p>100){bad.push(roll+' '+nm+' (no valid %)');return}
   inp.value=Math.round(p*100)/100;ok++});
  pt_rank();pt_snap(k);
- let h='<b style="color:#0a6b2d">&#10004; '+ok+' filled</b> from '+inFile+' rows of Class '+esc(pc)+'-'+esc(ps)+' in the file.';
+ let h='<b style="color:'+(ok?'#0a6b2d':'#b00020')+'">'+(ok?'&#10004; ':'')+ok+' filled</b> from '+inFile+' rows of Class '+esc(pc)+'-'+esc(ps)+' in the file.';
  if(locked)h+=' '+locked+' row(s) locked / absent skipped.';
  if(dup.length)h+='<div style="color:#b00020">Duplicate roll in file: '+esc([...new Set(dup)].join(', '))+' (last one used)</div>';
- if(bad.length)h+='<div style="color:#b00020">Not filled &ndash; name differs or % missing (type manually): '+bad.map(x=>esc(x).replace(/&amp;#8800;/g,'&ne;')).join(' &bull; ')+'</div>';
- if(miss.length)h+='<div style="color:#8a5a00">Not in file (type manually): '+miss.map(esc).join(' &bull; ')+'</div>';
- out.innerHTML=h}
+ if(bad.length)h+='<div style="color:#b00020">Not filled &ndash; name differs or % missing (type manually): '+bad.map(esc).join(' &bull; ')+'</div>';
+ if(miss.length)h+='<div style="color:#8a5a00">Roll not in file (type manually): '+miss.map(esc).join(' &bull; ')+'</div>';
+ out.innerHTML=h;
+ }catch(e){out.innerHTML='<span style="color:#b00020">Import error: '+esc((e&&e.message)||String(e))+'</span>'}
+}
 R.marks=()=>{
  const adm=ME.role=='admin',pc=adm?($('mkC')?$('mkC').value:'VI'):ME.cls,ps=adm?($('mkS')?$('mkS').value:'A'):ME.sec;
  $('marksSel').innerHTML=adm?`<div class="row">Class <select id="mkC" onchange="pt_R.marks()">${opt(C6,pc)}</select> Sec <select id="mkS" onchange="pt_R.marks()">${opt(['A','B','C','D'],ps)}</select></div>`:'';
