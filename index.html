@@ -1494,7 +1494,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
 <div id="feeView">
  <div class="dv-c fee-ctl"><h3>Admission fee receipts — class-wise (next year or this year, plus new admission)</h3>
   <div class="fc-grid">
-   <label>Receipt for <select id="fcMode" onchange="FEE.mode()"><option value="next">Next year — promote to next class</option><option value="same">This year (2026) — same class</option><option value="adm">Admission list — final class / section / roll</option><option value="fill">Form fill-up (sent-up) — Class X &amp; XII</option></select></label>
+   <label>Receipt for <select id="fcMode" onchange="FEE.mode()"><option value="next">Next year — promote to next class</option><option value="same">This year (2026) — same class</option><option value="adm">Admission list — final class / section / roll</option><option value="draft">Old students — NOT finalized (draft promotion sheets) — provisional</option><option value="fill">Form fill-up (sent-up) — Class X &amp; XII</option></select></label>
    <label>Session <input id="fcSes" type="text"></label>
    <label>Roll No. on receipt <select id="fcRoll"><option value="blank">Leave blank (write by hand)</option><option value="old">Use current roll no.</option></select></label>
    <label>XI / XII stream on receipt <select id="fcStream"><option value="SCI">Science</option><option value="ARTS">Arts (without PHIL)</option><option value="PHIL">Arts with PHIL</option></select></label>
@@ -3237,8 +3237,10 @@ const FEE=(function(){
   rowsHtml(fk,f,amt,o)+
   '<tr class="fr-tot"><td class="fr-r">TOTAL -</td><td class="fr-r">'+t.toFixed(2)+'</td></tr></tbody></table></div>'+
   '<div><div class="fr-words">'+(fr?'<strong>FREE ADMISSION</strong> — fee waived'+(o.note?' ('+esc(o.note)+')':'')+'. Total in words: Nil Only':'<strong>Total in words:</strong> '+words(t))+'</div><div class="fr-foot"><div class="fr-seal">SCHOOL SEAL</div><div class="fr-sig">Receiving Officer</div></div></div></div>'}
- function mode(){const y=new Date().getFullYear(),m=$('fcMode').value,same=m==='same'||m==='fill';$('fcSes').value=m==='adm'&&window.ADM?ADM.ses(ADM.year()):(same?y+'-'+String(y+1).slice(-2):(y+1)+'-'+String(y+2).slice(-2))}
+ function mode(){const y=new Date().getFullYear(),m=$('fcMode').value,same=m==='same'||m==='fill';$('fcSes').value=(m==='adm'||m==='draft')&&window.ADM?ADM.ses(ADM.year()):(same?y+'-'+String(y+1).slice(-2):(y+1)+'-'+String(y+2).slice(-2));
+  if(m==='draft'){$('fcRoll').value='old';if($('fcMsg')){$('fcMsg').textContent='Draft mode: reads the NOT-finalized (draft) promotion sheets of the admission year online. Class / Section / Roll filters below now mean the NEW class, section and roll on the draft sheet. Receipts are marked PROVISIONAL. Sign in, then press Generate.';$('fcMsg').className=''}}}
  function gen(){
+  if($('fcMode').value==='draft')return genDraft();
   const md=$('fcMode').value,adm=md==='adm',fill=md==='fill',same=md==='same'||adm||fill,ses=$('fcSes').value.trim(),c0=$('fcCls').value,s0=$('fcSec').value,a=$('fcFrom').value,b=$('fcTo').value,keep=$('fcKeep').checked,useRoll=adm||$('fcRoll').value==='old',onlyNew=$('fcOnlyNew').checked;
   const names=$('fcNames').value.split('\n').map(x=>x.trim()).filter(Boolean),nn=names.length||(+$('fcNew').value||0),nc=$('fcNewCls').value;
   const tgt=c=>same?c:NEXT[c];
@@ -3257,8 +3259,36 @@ const FEE=(function(){
   $('feeSheets').innerHTML=html;
   $('fcMsg').textContent=n?('Generated '+n+' receipt sheet(s), 2 copies each ('+(n*2)+' receipts) for session '+ses+'. Press Print / Save PDF.'):'No students matched this filter.';
   $('fcMsg').className=n?'':'bad'}
+
+ /* ---- Old students whose promotion / admission is NOT finalized yet: read DRAFT allotment sheets (admAlloc) and print provisional 2-copy receipts ---- */
+ async function genDraft(){
+  const m=$('fcMsg'),bad=t=>{m.textContent=t;m.className='bad'};
+  const r=remote();
+  if(!r||!r.auth.currentUser)return bad('Sign in first (sidebar → Sign in) — the draft promotion sheets are read from the online database.');
+  const y=window.ADM?ADM.year():new Date().getFullYear(),ses=$('fcSes').value.trim()||(y+'-'+String(y+1).slice(-2));
+  const c0=$('fcCls').value,s0=$('fcSec').value,a=$('fcFrom').value,b=$('fcTo').value,useRoll=$('fcRoll').value==='old';
+  m.textContent='Loading draft sheets…';m.className='';
+  let docs;
+  try{docs=(await r.db.collection('admAlloc').where('year','==',y).get()).docs.map(d=>d.data())}catch(e){return bad('Could not read draft sheets: '+(e.code||e.message))}
+  const sheets=docs.filter(x=>x.status!=='final');
+  if(!sheets.length)return bad('No DRAFT (not finalized) promotion sheet found for admission year '+y+'. Finalized sheets are already admitted — use "Admission list" mode for them.');
+  let list=[];
+  sheets.forEach(sh=>{const cls=String(sh.cls||'').trim().toUpperCase(),sec=String(sh.sec||'').trim();
+   (sh.rows||[]).forEach(x=>{if(x.on===false)return;list.push({name:x.name,cls,sec,roll:String(x.roll==null?'':x.roll).trim(),stream:x.stream||''})})});
+  list=list.filter(x=>{if(!ORDER.includes(x.cls))return false;if(c0&&x.cls!==c0)return false;
+   if(s0==='__'?x.sec!=='':(s0&&x.sec.toUpperCase()!==s0))return false;
+   const rn=parseInt(x.roll,10)||0;if(a!==''&&rn<+a)return false;if(b!==''&&rn>+b)return false;return true});
+  list.sort((p,q)=>ORDER.indexOf(p.cls)-ORDER.indexOf(q.cls)||p.sec.localeCompare(q.sec)||((parseInt(p.roll,10)||9e9)-(parseInt(q.roll,10)||9e9))||String(p.name).localeCompare(String(q.name)));
+  const seen={},ser={};let html='',n=0;
+  list.forEach(x=>{const st=stOf(x),key=fkey(x.cls,st),sl=(x.sec.match(/[A-C]/i)||[''])[0].toUpperCase(),k=x.cls+sl;ser[k]=(ser[k]||0)+1;
+   const roll=useRoll?x.roll:'';let no=ses+'_'+x.cls+sl+(roll||String(ser[k]).padStart(3,'0'));if(seen[no]){seen[no]++;no+='-'+seen[no]}else seen[no]=1;
+   const sec2=(x.cls==='XI'||x.cls==='XII')?[x.sec,STL[st]].filter(Boolean).join(' / '):x.sec,o={key};
+   html+='<div class=\"fee-page\">'+card('COUNTERPART (SCHOOL COPY) — PROVISIONAL',no,x.name,x.cls,sec2,roll,ses,null,o)+card('ORIGINAL (STUDENT COPY) — PROVISIONAL',no,x.name,x.cls,sec2,roll,ses,null,o)+'</div>';n++});
+  $('feeSheets').innerHTML=html;
+  m.textContent=n?('Generated '+n+' PROVISIONAL receipt sheet(s), 2 copies each ('+(n*2)+' receipts) from '+sheets.length+' draft sheet(s) for session '+ses+'. Press Print / Save PDF.'):'No students matched this filter on the draft sheets.';
+  m.className=n?'':'bad'}
  function one(s,sesStr){const no=sesStr+'_'+s.cls+(s.sec||'')+s.roll,reg=s.type==='new'?(ADM.regText(s)||''):null;$('feeSheets').innerHTML='<div class="fee-page">'+card('COUNTERPART (SCHOOL COPY)',no,s.name,s.cls,s.sec||'',s.roll,sesStr,reg,{free:!!s.feeFree,note:s.feeNote,trial:!!s.trial,row:s})+card('ORIGINAL (STUDENT COPY)',no,s.name,s.cls,s.sec||'',s.roll,sesStr,reg,{free:!!s.feeFree,note:s.feeNote,trial:!!s.trial,row:s})+'</div>';print()}
- function print(){if(!$('feeSheets').innerHTML)gen();if(!$('feeSheets').innerHTML)return;document.body.classList.add('print-fee');const d=()=>{document.body.classList.remove('print-fee');window.removeEventListener('afterprint',d)};window.addEventListener('afterprint',d);window.print()}
+ function print(){if(!$('feeSheets').innerHTML){gen();if($('fcMode').value==='draft'){$('fcMsg').textContent='Generating from draft sheets… press Print again once the receipts appear.';return}}if(!$('feeSheets').innerHTML)return;document.body.classList.add('print-fee');const d=()=>{document.body.classList.remove('print-fee');window.removeEventListener('afterprint',d)};window.addEventListener('afterprint',d);window.print()}
  mode();drawFees();
  try{const r=remote();if(r)r.auth.onAuthStateChanged(u=>{if(u)pull()})}catch(e){}
  setTimeout(pull,1800);
