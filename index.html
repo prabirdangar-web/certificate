@@ -2890,7 +2890,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
   <div class="am-row" style="margin-top:0"><span class="am-link" id="amLink"></span><button class="dv-b" type="button" onclick="ADM.copyLink()">Copy link</button><a class="dv-b g" id="amOpen" target="_blank" style="text-decoration:none">Open form ↗</a></div>
   <div class="am-row" style="margin-top:6px"><span class="am-link" id="amLinkXI"></span><button class="dv-b" type="button" onclick="ADM.copyLink(true)">Copy Class XI link</button><a class="dv-b g" id="amOpenXI" target="_blank" style="text-decoration:none">Open XI form ↗</a></div>
   <p class="am-msg" id="amAMsg">Admission QR codes and links are now on the main page (open to everyone, no sign-in). Staff can <b>verify</b> an application; the <b>admin approves and finalizes</b> it (class, section, auto roll no. and admission-register Sl. No.). Admin can correct any profile with ✎ before or after admission.</p>
-  <div class="am-row"><label style="font-size:11px;font-weight:700">Show <select id="apFilt" onchange="ADM.drawApps()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved — ready to admit</option><option value="admitted">Admitted</option><option value="rejected">Rejected</option><option value="tc">TC taken</option><option value="all">All</option></select></label>
+  <div class="am-row"><label style="font-size:11px;font-weight:700">Show <select id="apFilt" onchange="ADM.drawApps()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="open">Open (pending / verified / approved)</option><option value="pending">Waiting for staff verification</option><option value="verified">Waiting for admin approval</option><option value="approved">Approved — ready to admit</option><option value="admitted">Admitted</option><option value="reverted">Sent back to student</option><option value="rejected">Rejected</option><option value="tc">TC taken</option><option value="all">All</option></select></label>
    <button class="dv-b g" type="button" onclick="ADM.loadApps()">⟳ Load applications</button><span id="amRole" class="am-msg" style="margin:0"></span></div>
   <div id="amApps" class="am-box" style="display:none"></div>
   <div class="am-box" style="margin-top:12px;border:1px solid #c9d6cc;border-radius:10px;padding:10px 12px">
@@ -2922,7 +2922,16 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
             &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['staffOk', 'staffNote', 'status', 'rejectReason', 'admitted'])
             &amp;&amp; request.resource.data.status != 'approved'
-            &amp;&amp; (request.resource.data.status != 'admitted' || 'adminOk' in resource.data));
+            &amp;&amp; (request.resource.data.status != 'admitted' || 'adminOk' in resource.data))
+        // STUDENT RE-SUBMIT (new): only when the school has REVERTED the application — same Portal ID, back to 'pending'
+        || (resource.data.status == 'reverted'
+            &amp;&amp; request.resource.data.status == 'pending'
+            &amp;&amp; request.resource.data.sikshaId == resource.data.sikshaId
+            &amp;&amp; request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &lt; 120
+            &amp;&amp; request.resource.data.keys().size() &lt; 90
+            &amp;&amp; request.resource.data.get('photo', '').size() &lt; 150000
+            &amp;&amp; !('staffOk' in request.resource.data) &amp;&amp; !('adminOk' in request.resource.data)
+            &amp;&amp; admIsOpen(request.resource.data));
       allow delete: if isAdmin();
     }
     // Placed students (promoted + new) and roll-number counters, per admission year
@@ -2942,7 +2951,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
     // =================================================================================================</pre>
    <p><small>Roles: <b>admin</b> approves and can delete; <b>staff / teacher</b> verify, admit and place students. “Publish to Data &amp; Year” writes <code>certDb</code>, which your rules allow for admin only.</small></p></details>
  </div>
-  <div class="dv-c u-ok" id="amApprCard" style="border-top:4px solid #145828"><h3>✅ Approved admissions — print fee receipt</h3>
+  <div class="dv-c u-ok" id="amApprCard" style="border-top:4px solid #145828"><h3>✅ Approved admissions — view &amp; print admission form</h3>
    <p class="am-msg" id="amApprMsg">Students approved by the Admin appear here, newest first. Press <b>🖨 Print receipt</b> beside a student to print the 2-copy fee receipt.</p>
    <div class="am-row" style="margin-top:0"><label style="font-size:11px;font-weight:700">Search <input id="apprQ" type="search" placeholder="name / ref / mobile" oninput="ADM.drawApproved()" style="padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc;min-width:190px"></label>
     <label style="font-size:11px;font-weight:700">Show <select id="apprF" onchange="ADM.drawApproved()" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"><option value="all">All approved</option><option value="todo">Receipt not printed yet</option></select></label>
@@ -3528,13 +3537,14 @@ const ADM=(function(){
  const rcGet=()=>{try{return JSON.parse(localStorage.getItem(rcKey())||'{}')}catch(e){return {}}};
  const rcSet=id=>{try{const o=rcGet();o[id]=Date.now();localStorage.setItem(rcKey(),JSON.stringify(o))}catch(e){}};
  function printApprovedReceipt(id){
+  if(document.body.dataset.role==='user'){alert('Money receipts are printed by the Admin. Use View / Print form here.');return}
   const a=A(id);if(!a)return;
   const p=placed.find(x=>x.appId===a._id);
   if(p)FEE.one(p,ses(p.year||yr()));
   else FEE.one({name:up(a.name),cls:a._cls||a.cls,sec:a._sec||'',roll:'',type:'new',feeFree:false,feeNote:'',trial:false},ses(yr()));
   rcSet(id);setTimeout(drawApproved,400)}
  function drawApproved(){
-  const box=$('amApproved');if(!box)return;
+  const box=$('amApproved');if(!box)return;const usr=document.body.dataset.role==='user';
   const q=String(($('apprQ')||{}).value||'').trim().toLowerCase(),f=($('apprF')||{}).value||'all',done=rcGet();
   let list=apps.filter(a=>a.status==='approved'||a.status==='admitted');
   list.sort((x,y)=>((y.adminOk&&y.adminOk.at)||0)-((x.adminOk&&x.adminOk.at)||0));
@@ -3542,13 +3552,14 @@ const ADM=(function(){
   if(q)list=list.filter(a=>[a.name,a.ref,a.mobile,a.father].join(' ').toLowerCase().indexOf(q)>=0);
   const m=$('amApprMsg');
   if(!apps.length){box.innerHTML='<p style="padding:10px;font-size:13px">Loading approved admissions… press <b>⟳ Refresh</b> if nothing appears.</p>';return}
-  box.innerHTML=list.length?'<table class="am-t"><tr><th>#</th><th>Ref</th><th>Name</th><th>Class</th><th>Mobile</th><th>Approved</th><th>Status</th><th>Receipt</th></tr>'+list.map((a,i)=>{
+  box.innerHTML=list.length?'<table class="am-t"><tr><th>#</th><th>Ref</th><th>Name</th><th>Class</th><th>Mobile</th><th>Approved</th><th>Status</th><th>'+(usr?'Admission form':'Form / Receipt')+'</th></tr>'+list.map((a,i)=>{
    const p=placed.find(x=>x.appId===a._id),adm=a.status==='admitted'||p;
    const cls=p?(p.cls+(p.sec?'-'+p.sec:'')):(a._cls||a.cls)+(a._sec?'-'+a._sec:'');
    const st=adm?'<b style="color:#0b5a2b">Admitted'+(p&&p.roll?' · Roll '+esc(p.roll):'')+'</b>':'<span style="color:#8a5600;font-weight:700">Approved — roll no. pending</span>';
    const pr=done[a._id];
-   return '<tr><td>'+(i+1)+'</td><td><small>'+esc(a.ref||'')+'</small></td><td class="l"><b>'+esc(a.name)+'</b><br><small>'+esc(a.father||'')+(a.village?' · '+esc(a.village):'')+'</small></td><td><b>'+esc(cls)+'</b>'+((p&&p.medium)||a.medium?'<br><small>'+esc((p&&p.medium)||a.medium)+'</small>':'')+'</td><td>'+esc(a.mobile||'')+'</td><td><small>'+esc(when(a.adminOk&&a.adminOk.at))+'</small></td><td>'+st+'</td><td><button class="dv-b" type="button" onclick="ADM.printApprovedReceipt(\''+a._id+'\')">🖨 Print receipt</button>'+(pr?'<br><small style="color:#145828">✓ printed '+esc(when(pr))+'</small>':'')+'</td></tr>'}).join('')+'</table>':'<p style="padding:10px;font-size:13px">No approved admissions in this view.</p>';
-  if(m)m.innerHTML='<b>'+list.length+'</b> approved admission(s) shown. Press <b>🖨 Print receipt</b> beside a student to print the 2-copy fee receipt'+(list.some(a=>!(a.status==='admitted'||placed.find(x=>x.appId===a._id)))?' (roll no. is blank until the Admin admits the student — write it by hand).':'.')}
+   return '<tr><td>'+(i+1)+'</td><td><small>'+esc(a.ref||'')+'</small></td><td class="l"><b>'+esc(a.name)+'</b><br><small>'+esc(a.father||'')+(a.village?' · '+esc(a.village):'')+'</small></td><td><b>'+esc(cls)+'</b>'+((p&&p.medium)||a.medium?'<br><small>'+esc((p&&p.medium)||a.medium)+'</small>':'')+'</td><td>'+esc(a.mobile||'')+'</td><td><small>'+esc(when(a.adminOk&&a.adminOk.at))+'</small></td><td>'+st+'</td><td style="white-space:nowrap"><button class="dv-b g" type="button" onclick="ADM.view(\''+a._id+'\')">👁 View</button> <button class="dv-b" type="button" onclick="ADM.printApp(\''+a._id+'\')">🖨 Print form</button>'+(usr?'':'<br><button class="dv-b g" type="button" onclick="ADM.printApprovedReceipt(\''+a._id+'\')">🖨 Receipt</button>'+(pr?'<br><small style="color:#145828">✓ printed '+esc(when(pr))+'</small>':''))+'</td></tr>'}).join('')+'</table>':'<p style="padding:10px;font-size:13px">No approved admissions in this view.</p>';
+  if(m)m.innerHTML='<b>'+list.length+'</b> approved admission(s) shown. Press <b>🖨 Print receipt</b> beside a student to print the 2-copy fee receipt'+(list.some(a=>!(a.status==='admitted'||placed.find(x=>x.appId===a._id)))?' (roll no. is blank until the Admin admits the student — write it by hand).':'.');
+  if(m&&usr)m.innerHTML='<b>'+list.length+'</b> approved admission(s) shown. Press <b>👁 View</b> or <b>🖨 Print form</b> beside a student for the filled admission form.'}
  function toReceipts(){document.querySelector('.tf-side button[data-v=fees]').click();const m=$('fcMode');m.value='adm';FEE.mode();$('fcSes').value=ses(yr());$('fcMsg').textContent='Source: admission list ('+ses(yr())+'). Pick class/section and press Generate.'}
 
  /* ---------- 3. online applications: staff verify -> admin approve -> admit ---------- */
@@ -3566,7 +3577,7 @@ const ADM=(function(){
   ['Previous school',[['prevSchool','School'],['prevAddr','Address'],['prevClass','Last class'],['prevBoard','Board'],['prevYear','Year'],['prevMarks','Marks / %'],['tcNo','TC no.'],['tcDate','TC date'],['sibling','Sibling in school']]],
   ['Bank (scholarship)',[['accName','Account holder'],['bank','Bank & branch'],['accNo','A/C no.'],['ifsc','IFSC']]]];
  const when=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';
- const stText={pending:'Waiting for staff verification',verified:'Verified by staff — waiting for admin',approved:'Approved — ready to admit',admitted:'Admitted',rejected:'Rejected',tc:'TC taken \u2014 seat vacated'};
+ const stText={pending:'Waiting for staff verification',verified:'Verified by staff — waiting for admin',approved:'Approved — ready to admit',admitted:'Admitted',rejected:'Rejected',reverted:'Sent back to student \u2014 waiting for re-submit',tc:'TC taken \u2014 seat vacated'};
  function link(xi){if(xi==='pv')return TFHS_BASE()+'?pv=1';return new URL(xi==='h'?'admission-hostel.html':xi?'admission-xi.html':'admission.html',TFHS_BASE()).href+'?y='+yr()}
  function copyLink(xi){const t=link(xi);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Link copied. Upload admission.html and admission-xi.html next to index.html first.',false,'amAMsg')).catch(()=>{const r=document.createRange();r.selectNodeContents($(xi?'amLinkXI':'amLink'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('Select-copy the link shown.',false,'amAMsg')})}
  async function loadApps(){
@@ -3576,26 +3587,28 @@ const ADM=(function(){
    $('amRole').textContent='You are signed in as '+(isAdmin()?'ADMIN':'STAFF')+' ('+meMail()+(role&&role!=='?'?', role: '+role:'')+')';drawApps();drawApproved();msg(apps.length+' application(s) for '+ses(yr())+'.',false,'amAMsg')}
   catch(e){msg('Load failed: '+(e.code||e.message),true,'amAMsg')}}
  function drawApps(){const b=$('amApps');b.style.display='block';const f=$('apFilt').value;
-  const list=apps.filter(a=>f==='all'||(f==='open'?['pending','verified','approved'].indexOf(a.status)>=0:a.status===f));
+  const list=apps.filter(a=>f==='all'||(f==='open'?['pending','verified','approved','reverted'].indexOf(a.status)>=0:a.status===f));
   const chip=(o,t)=>o?'<span style="color:#145828;font-weight:700">✓ '+esc(String(o.by).split('@')[0])+'</span><br><small>'+esc(when(o.at))+'</small>':'<span style="color:#999">'+t+'</span>';
   b.innerHTML=list.length?'<table class="am-t"><tr><th>Ref</th><th>Photo</th><th>Name</th><th>Class</th><th>Mobile</th><th>1 · Staff</th><th>2 · Admin</th><th>Action</th></tr>'+list.map(a=>{
-   let act='<button class="dv-b g" onclick="ADM.view(\''+a._id+'\')">View</button> ';
+   let act='<button class="dv-b g" onclick="ADM.view(\''+a._id+'\')">👁 View</button> <button class="dv-b g" onclick="ADM.printApp(\''+a._id+'\')">🖨 Form</button> ';
    if(a.status==='pending')act+='<button class="dv-b" onclick="ADM.verify(\''+a._id+'\')">Verify (staff)</button>';
    else if(a.status==='verified')act+=isAdmin()?'<button class="dv-b" style="background:#8a5600" onclick="ADM.approve(\''+a._id+'\')">Approve (admin)</button>':'<small>needs admin</small>';
    else if(a.status==='approved')act+=!isAdmin()?'<small>waiting for admin to admit</small>':'<select onchange="ADM._a(\''+a._id+'\',\'_cls\',this.value)">'+CLS.map(c=>'<option'+(c===a._cls?' selected':'')+'>'+c+'</option>').join('')+'</select>'+(STREAM(a._cls)?'<select onchange="ADM._a(\''+a._id+'\',\'_sec\',this.value)">'+['A','B','C'].map(x=>'<option value="'+x+'"'+(x===a._sec?' selected':'')+'>'+x+'</option>').join('')+'</select>':'<small>Sec: auto</small>')+' <button class="dv-b" onclick="ADM.admit(\''+a._id+'\')">Admit</button>';
    else if(a.status==='admitted'&&a.admitted)act+='<b>'+esc(a.admitted.cls)+(a.admitted.sec?'-'+esc(a.admitted.sec):'')+' / Roll '+esc(a.admitted.roll)+'</b>';
    else if(a.status==='rejected')act+='<small>'+esc(a.rejectReason||'')+'</small>';
+   else if(a.status==='reverted')act+='<small style="color:#8a5600">Sent back: '+esc(a.rejectReason||'')+'</small>';
    else if(a.status==='tc')act+='<b style="color:#b00020">TC taken '+esc(a.tcDate||'')+'</b><br><small>'+esc(a.tcReason||'')+'</small>';
    if(isAdmin()&&(a.status==='approved'||a.status==='admitted'))act+=' <button class="dv-b g" style="color:#b00020" title="Student took TC \u2014 free the seat" onclick="ADM.tc(\''+a._id+'\')">\ud83d\udcc4 TC taken</button>';
    if(a.status!=='admitted')act+=' <button class="dv-b g" onclick="ADM.edit(\'a\',\''+a._id+'\')">✎ Edit</button>';
    if(['pending','verified','approved'].indexOf(a.status)>=0)act+=' <button class="dv-b g" style="color:#b00020" onclick="ADM.reject(\''+a._id+'\')">✕</button>';
+   if(['pending','verified','approved','rejected'].indexOf(a.status)>=0)act+=' <button class="dv-b g" style="color:#8a5600" title="Send back to the student to correct and re-submit" onclick="ADM.revert(\''+a._id+'\')">↩ Revert</button>';
    if(isAdmin())act+=' <button class="dv-b g" style="color:#b00020" title="Permanently delete (test data)" onclick="ADM.delApp(\''+a._id+'\')">🗑 Delete</button>';
    return '<tr><td><small>'+esc(a.ref||'')+'</small></td><td>'+(a.photo?'<img src="'+a.photo+'" style="width:34px;height:42px;object-fit:cover;border-radius:4px">':'')+'</td><td class="l"><b>'+esc(a.name)+'</b><br><small>'+esc(a.father)+' · '+esc(a.village)+'</small></td><td><b>'+esc(a.cls)+'</b>'+(a.stream?'<br><small>'+esc(a.stream)+'</small>':'')+(a.medium?'<br><small>'+esc(a.medium)+'</small>':'')+'</td><td>'+esc(a.mobile)+'</td><td>'+chip(a.staffOk,'—')+'</td><td>'+chip(a.adminOk,'—')+'</td><td>'+act+'</td></tr>'}).join('')+'</table>':'<p style="padding:10px;font-size:13px">No applications in this view.</p>'}
  function _a(id,k,v){const a=A(id);if(a)a[k]=v}
  async function upd(id,patch){await db.collection('admApps').doc(id).update(patch);Object.assign(A(id),patch);stSync(A(id),patch)}
  /* public status lookup: admStatus/{ref} (read by applicants with ref + mobile on admission.html / admission-xi.html) */
  function stSync(a,patch){try{if(!a||!a.ref||!patch||!patch.status)return;const o={ref:a.ref,status:patch.status,kind:String(a.cls||'').trim().toUpperCase()==='XI'?'xi':'school',year:+a.year||0,name:a.name||'',cls:a.cls||'',sex:a.sex||'',m4:String(a.mobile||'').slice(-4),at:Date.now()};
-  if(patch.status==='rejected')o.rej=String(patch.rejectReason||'').slice(0,160);
+  if(patch.status==='rejected'||patch.status==='reverted')o.rej=String(patch.rejectReason||'').slice(0,160);
   if(patch.status==='admitted'&&patch.admitted)o.adm={cls:patch.admitted.cls||'',sec:patch.admitted.sec||'',roll:patch.admitted.roll||''};
   db.collection('admStatus').doc(a.ref).set(o,{merge:true}).catch(()=>{})}catch(e){}}
  async function verify(id){
@@ -3610,6 +3623,13 @@ const ADM=(function(){
  async function reject(id){
   if(!need('amAMsg'))return;const a=A(id);const r=prompt('Reject application of '+a.name+'?\nReason:','');if(r===null)return;
   try{await upd(id,{status:'rejected',rejectReason:r+' ('+meMail().split('@')[0]+')'});drawApps()}catch(e){msg('Failed: '+(e.code||e.message),true,'amAMsg')}}
+ async function revert(id){
+  if(!need('amAMsg'))return;await roleP;const a=A(id);if(!a)return;
+  if(a.status==='admitted'||a.status==='tc'){msg('This student is already admitted — cannot be sent back.',true,'amAMsg');return}
+  if(a.status==='approved'&&!isAdmin()){msg('Only admin can send back an approved application.',true,'amAMsg');return}
+  const r=prompt('SEND BACK application of '+a.name+' to the student?\nWrite what must be corrected (the student sees this in "Check application status"). The student can then fill the SAME online form again with the SAME Banglar Siksha Portal ID and re-submit.\n\nReason:','');if(r===null)return;
+  if(!r.trim()){msg('Write a short reason so the student knows what to correct.',true,'amAMsg');return}
+  try{await upd(id,{status:'reverted',rejectReason:r.trim()+' ('+meMail().split('@')[0]+')'});drawApps();drawApproved();dash();msg('Sent back ✔ '+a.name+' can now correct and re-submit the online form (Admission link must be ON).',false,'amAMsg')}catch(e){msg('Failed: '+(e.code||e.message),true,'amAMsg')}}
  async function delApp(id){
   if(!need('amAMsg'))return;await roleP;if(!isAdmin()){msg('Only admin can permanently delete an application.',true,'amAMsg');alert('Only an ADMIN login can delete applications.');return}
   const a=A(id);if(!a)return;await refresh(true);
@@ -3674,6 +3694,18 @@ const ADM=(function(){
   GROUPS.forEach(g=>{const rows=g[1].filter(f=>a[f[0]]!==undefined&&a[f[0]]!=='');if(!rows.length)return;h+='<h3 style="margin:12px 0 4px;color:#145828;border-bottom:1px solid #ccc">'+g[0]+'</h3><table style="width:100%;border-collapse:collapse;font-size:13px">'+rows.map(f=>'<tr><td style="width:36%;padding:2px 4px;color:#555">'+f[1]+'</td><td style="padding:2px 4px"><b>'+esc(a[f[0]])+'</b></td></tr>').join('')+'</table>'});
   h+='<h3 style="margin:12px 0 4px;color:#145828;border-bottom:1px solid #ccc">Verification</h3><table style="width:100%;font-size:13px"><tr><td style="width:36%;color:#555">1 · Staff</td><td>'+(a.staffOk?'<b>✓ '+esc(a.staffOk.by)+'</b> '+esc(when(a.staffOk.at))+' — '+esc(a.staffNote||''):'pending')+'</td></tr><tr><td style="color:#555">2 · Admin</td><td>'+(a.adminOk?'<b>✓ '+esc(a.adminOk.by)+'</b> '+esc(when(a.adminOk.at))+' — '+esc(a.adminNote||''):'pending')+'</td></tr>'+(a.admitted?'<tr><td style="color:#555">Admitted as</td><td><b>'+esc(a.admitted.cls)+' '+esc(a.admitted.sec)+' Roll '+esc(a.admitted.roll)+'</b></td></tr>':'')+'</table>';
   return h}
+ function formModal(title,html){let m=$('apModal');if(!m){m=document.createElement('div');m.id='apModal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';document.body.appendChild(m)}
+  m.style.display='flex';m.innerHTML='<div style="background:#fff;border-radius:12px;max-width:860px;width:100%;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#1d2b22"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><b style="flex:1">'+esc(title)+'</b><button class="dv-b" id="apPrintBtn">🖨 Print form</button><button class="dv-b g" onclick="document.getElementById(\'apModal\').style.display=\'none\'">Close</button></div><iframe id="apFrame" style="width:100%;height:78vh;border:1px solid #ccc;border-radius:6px;background:#fff"></iframe></div>';
+  $('apFrame').srcdoc=html;$('apPrintBtn').onclick=()=>OFFF.openPrint(html)}
+ /* old / placed student -> filled admission form (class applied for = next class for current-year students) */
+ function stuFormData(i){const src=$('pfSrc').value,r=pfRows[i];if(!r)return null;const d=Object.assign({},r);
+  d.ref=r.ref||'';d.year=yr();d.cls=(src==='cur'&&NEXT[r.cls])?NEXT[r.cls]:r.cls;if(d.type==='new'&&r.cls)d.cls=r.cls;
+  delete d.ts;return d}
+ function stuForm(mode,i){const d=stuFormData(i);if(!d)return;const h=OFFF.fill(d);
+  if(mode==='p')OFFF.openPrint(h);else formModal('Admission form · '+(d.name||'')+' · Class '+d.cls,h)}
+ function stuFee(i){const src=$('pfSrc').value,r=pfRows[i];if(!r)return;
+  if(src==='cur'||src==='ex')FEE.one({name:up(r.name),cls:(NEXT[r.cls]||r.cls),sec:'',roll:'',type:'new',feeFree:false,feeNote:'',trial:false},ses(yr()));
+  else FEE.one(r,ses(r.year||yr()))}
  function view(id){const a=A(id);if(!a)return;let m=$('apModal');if(!m){m=document.createElement('div');m.id='apModal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';document.body.appendChild(m)}
   m.style.display='flex';m.innerHTML='<div style="background:#fff;border-radius:12px;max-width:860px;width:100%;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;color:#1d2b22"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><b style="flex:1">Application '+esc(a.ref||a._id)+' &middot; '+esc(stText[a.status]||a.status)+'</b><button class="dv-b" onclick="ADM.printApp(\''+id+'\')">🖨 Print form</button><button class="dv-b g" onclick="document.getElementById(\'apModal\').style.display=\'none\'">Close</button></div><iframe id="apFrame" style="width:100%;height:78vh;border:1px solid #ccc;border-radius:6px;background:#fff"></iframe></div>';
   $('apFrame').srcdoc=OFFF.fill(a)}
@@ -3763,7 +3795,7 @@ const ADM=(function(){
   let rows=(cur?STUDENT_DB.slice():placed.slice()).filter(s=>(src==='ex'?!!String(s.tcDate||'').trim():src==='cur'?!String(s.tcDate||'').trim():true)&&(!c||String(s.cls).toUpperCase()===c)&&(!q||up([s.name,s.father,s.mother,s.mobile,s.sikshaId,s.cls+' '+(s.sec||'')+' '+s.roll,s.cls+(s.sec||'')+s.roll].join(' ')).indexOf(q)>=0));
   rows.sort(sorter);const tot=rows.length;rows=rows.slice(0,80);pfRows=rows;
   $('pfInfo').textContent=(cur?(src==='ex'?'Ex-students (TC issued) · Year '+TFDB.getYear()+' · '+tot+' ex-students':'Current database · Year '+TFDB.getYear()+' · '+STUDENT_DB.filter(s=>!String(s.tcDate||'').trim()).length+' students'):'New session '+ses(yr())+' · '+placed.length+' placed students'+((db&&auth&&auth.currentUser)?'':' (sign in to load)'))+' · '+(tot>rows.length?'showing first '+rows.length+' of '+tot+' — type in Search to narrow':tot+' match(es)');
-  box.innerHTML=rows.length?'<table class="am-t"><tr><th>Class</th><th>Sec</th><th>Roll</th><th>Name</th><th>Father</th><th>Mobile</th><th></th></tr>'+rows.map((s,i)=>'<tr><td>'+esc(s.cls)+'</td><td>'+esc(secOf(s))+'</td><td><b>'+esc(s.roll)+'</b></td><td class="l"><b>'+esc(s.name)+'</b></td><td class="l">'+esc(s.father)+'</td><td>'+esc(s.mobile)+'</td><td style="white-space:nowrap"><button class="dv-b" onclick="ADM.edit(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">✎ Edit</button>'+(s.tcDate?' <button class="dv-b g" title="Undo TC" onclick="ADM.tcUndo(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">↩ TC '+esc(s.tcDate)+'</button>':' <button class="dv-b g" style="color:#b00020" title="Student took TC" onclick="ADM.tcMark(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">📄 TC</button>')+'</td></tr>').join('')+'</table>':'<p style="padding:10px;font-size:13px">No student found.'+(cur?' <button class="dv-b" type="button" onclick="ADM.addCur()">➕ Add this student to current year</button>':'')+'</p>';
+  box.innerHTML=rows.length?'<table class="am-t"><tr><th>Class</th><th>Sec</th><th>Roll</th><th>Name</th><th>Father</th><th>Mobile</th><th></th></tr>'+rows.map((s,i)=>'<tr><td>'+esc(s.cls)+'</td><td>'+esc(secOf(s))+'</td><td><b>'+esc(s.roll)+'</b></td><td class="l"><b>'+esc(s.name)+'</b></td><td class="l">'+esc(s.father)+'</td><td>'+esc(s.mobile)+'</td><td style="white-space:nowrap"><button class="dv-b g" title="View the filled admission form (before verification)" onclick="ADM.stuForm(\'v\','+i+')">👁 Form</button> <button class="dv-b g" title="Print the filled admission form" onclick="ADM.stuForm(\'p\','+i+')">🖨 Form</button> <button class="dv-b g" title="Print the fee slip only" onclick="ADM.stuFee('+i+')">🖨 Fee</button> <button class="dv-b" onclick="ADM.edit(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">✎ Edit</button>'+(s.tcDate?' <button class="dv-b g" title="Undo TC" onclick="ADM.tcUndo(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">↩ TC '+esc(s.tcDate)+'</button>':' <button class="dv-b g" style="color:#b00020" title="Student took TC" onclick="ADM.tcMark(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">📄 TC</button>')+'</td></tr>').join('')+'</table>':'<p style="padding:10px;font-size:13px">No student found.'+(cur?' <button class="dv-b" type="button" onclick="ADM.addCur()">➕ Add this student to current year</button>':'')+'</p>';
   const ar=$('pfAddRow');if(ar)ar.style.display=cur?'flex':'none'}
 
  /* ---------- ADMIN-ONLY: add a missing student to the CURRENT-YEAR database (Admission view only) ---------- */
@@ -4214,7 +4246,7 @@ h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
   w.document.write('<html><head><title>XI merit list</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Arial,sans-serif;font-size:11px;color:#000}h2{text-align:center;margin:0}h3{margin:12px 0 2px}table{width:100%;border-collapse:collapse;margin-top:4px}th,td{border:1px solid #000;padding:2px 4px;text-align:left}th{background:#eee}p{margin:2px 0}</style></head><body><h2>TALDANGRA FULMATI HIGH SCHOOL [H.S.]</h2><p style="text-align:center"><b>Class XI admission &mdash; merit / selection list on Madhyamik %, session '+ses(yr())+'</b></p>'+xiHtml(xiRes,true).replace(/class="am-t"/g,'').replace(/ style="color:#[0-9a-f]+;font-weight:700"/g,' style="font-weight:700"')+'<p style="margin-top:26px">Headmaster: ______________</p></body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300)}
- return{tc,tcPlaced,tcMark,tcUndo,hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave}
+ return{tc,tcPlaced,tcMark,tcUndo,hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,revert,stuForm,stuFee,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave}
 })();
 </script>
 
@@ -5532,12 +5564,13 @@ body[data-role=user] #admView>*:not(.u-ok){display:none!important}
 body[data-role=user] #admView details,body[data-role=user] #amLink,body[data-role=user] #amLinkXI{display:none!important}
 body[data-role=user] #admView .u-ok .am-row:has(#amLink),body[data-role=user] #admView .u-ok .am-row:has(#amLinkXI){display:none!important}
 #amApproved{max-height:none}
+body[data-role=user] label:has(#apprF){display:none!important}
 #amApproved .dv-b{white-space:nowrap}
 @media(max-width:860px){#amApproved{overflow-x:auto}#amApproved .am-t{min-width:640px}}
 </style>
 <script>
 (function(){function lab(){var r=document.body.dataset.role,b=document.querySelector('.tf-side button[data-v=adm] .l');if(b)b.textContent=r==='user'?'Applications':'Admission';
- var t=document.getElementById('tfT');if(r==='user'&&document.body.dataset.view==='adm'&&t)t.textContent='Applications & Fee Receipts'}
+ var t=document.getElementById('tfT');if(r==='user'&&document.body.dataset.view==='adm'&&t)t.textContent='Applications & Admission Forms'}
  new MutationObserver(lab).observe(document.body,{attributes:true,attributeFilter:['data-role','data-view']});lab()})();
 </script>
 <style id="tfGateLayer">
