@@ -766,7 +766,7 @@ $('f').addEventListener('submit',async ev=>{
  d.ts=firebase.firestore.FieldValue.serverTimestamp();
  $('btn').disabled=true;$('btn').textContent='Submitting…';
  try{
-  /* one document per Portal ID + session: a 2nd attempt is an "update", which the public rules refuse */
+  /* one document per Portal ID + session: a 2nd attempt is an update: allowed by the rules ONLY when the school has set the application to 'reverted' (sent back for correction) */
   await db.collection('admApps').doc('P'+d.sikshaId+'_'+YEAR).set(d);
   try{await db.collection('admStatus').doc(d.ref).set({ref:d.ref,status:'pending',kind:'xi',year:YEAR,name:d.name,cls:d.cls,m4:String(d.mobile).slice(-4),at:Date.now()})}catch(x){}
   $('f').classList.add('hide');
@@ -779,7 +779,7 @@ $('f').addEventListener('submit',async ev=>{
   window.scrollTo(0,0);feeLive(d);
   if(DRIVE_URL){try{fetch(DRIVE_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DRIVE_KEY,session:SES,cls:d.cls,stream:d.stream||'',ref:d.ref,portal:d.sikshaId,aadhaar:d.aadhaar,name:d.name,photo:photo})}).catch(()=>{})}catch(x){}}}
  catch(e){$('btn').disabled=false;$('btn').textContent='Submit application';
-  if(e.code==='permission-denied'){$('sikshaId').classList.add('bad');$('err').textContent='An application with Banglar Siksha Portal ID '+d.sikshaId+' has already been submitted for session '+SES+'. A duplicate application is not allowed.\nIf you think this is a mistake, please contact the school.'}
+  if(e.code==='permission-denied'){$('sikshaId').classList.add('bad');$('err').textContent='An application with Banglar Siksha Portal ID '+d.sikshaId+' has already been submitted for session '+SES+'. A duplicate application is not allowed.\nIf the school has SENT BACK your application for correction, first open "Check application status" above to see what to correct; if it shows "Sent back" and you still cannot submit, the admission link may be switched OFF \u2014 contact the school.'}
   else $('err').textContent='Could not submit ('+(e.code||e.message)+'). Please try again later or contact the school.'}
 });
 addBn();paint();loadGate();
@@ -838,6 +838,7 @@ addBn();paint();loadGate();
     var nm='<b>'+E(d.name)+'</b> · '+E(d.ref)+'<br>',st=d.status;
     if(st==='approved'||st==='admitted')box('#dff3e3','#145828','✔ <b>APPROVED</b> — '+nm+(st==='admitted'&&d.adm?'Admitted: Class '+E(d.adm.cls)+(d.adm.sec?'-'+E(d.adm.sec):'')+', Roll '+E(d.adm.roll)+'<br>':'')+'Please come to the school office with the original documents and complete the remaining formalities (fee receipt'+(KIND==='hostel'?' / hostel joining':'')+'). <i>আপনার আবেদন অনুমোদিত হয়েছে। মূল নথিপত্র নিয়ে স্কুল অফিসে এসে বাকি প্রক্রিয়া (ফি জমা ও রসিদ'+(KIND==='hostel'?' / ছাত্রাবাসে যোগদান':'')+') সম্পূর্ণ করুন।</i>');
     else if(st==='verified')box('#e3e7ff','#1b2370','✔ Verified by school staff — '+nm+'Waiting for the Headmaster / Admin approval. <i>স্কুলের যাচাই সম্পন্ন — প্রধান শিক্ষক / প্রশাসকের অনুমোদনের অপেক্ষায়।</i>');
+    else if(st==='reverted')box('#fff3c4','#8a5600','↩ <b>Sent back for correction</b> — '+nm+(d.rej?'What to correct: <b>'+E(d.rej)+'</b><br>':'')+'Please <b>fill this form again</b> with the <b>same Banglar Siksha Portal ID</b>, correct the details and press <b>Submit</b>. You will get a new reference number. <i>আপনার আবেদনটি সংশোধনের জন্য ফেরত পাঠানো হয়েছে। একই বাংলার শিক্ষা পোর্টাল আইডি দিয়ে ফর্মটি আবার পূরণ করে সঠিক তথ্য-সহ জমা দিন; নতুন রেফারেন্স নম্বর পাবেন।</i><br><button type="button" class="sec" style="margin-top:8px" onclick="document.getElementById(\'f\').scrollIntoView({behavior:\'smooth\'})">Fill the form again / আবার ফর্ম পূরণ করুন</button>');
     else if(st==='rejected')box('#fde0e0','#b00020','✖ <b>Not approved</b> — '+nm+(d.rej?'Reason: '+E(d.rej)+'<br>':'')+'Please contact the school office. <i>আবেদন অনুমোদিত হয়নি। স্কুল অফিসে যোগাযোগ করুন।</i>');
     else box('#fff3c4','#8a5600','🕒 Application received — '+nm+'Waiting for verification. Have you deposited the <b>signed form + documents + applicable fee</b> at the school office? Verification starts after that. <i>আবেদন গৃহীত — যাচাইয়ের অপেক্ষায়। সই করা ফর্ম, নথিপত্র ও প্রযোজ্য ফি স্কুল অফিসে জমা দিয়েছেন তো?</i>')}
   }catch(e){box('#fde0e0','#b00020','Could not check ('+E(e.code||e.message)+'). Try again later.')}
