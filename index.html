@@ -3795,7 +3795,7 @@ const ADM=(function(){
   let rows=(cur?STUDENT_DB.slice():placed.slice()).filter(s=>(src==='ex'?!!String(s.tcDate||'').trim():src==='cur'?!String(s.tcDate||'').trim():true)&&(!c||String(s.cls).toUpperCase()===c)&&(!q||up([s.name,s.father,s.mother,s.mobile,s.sikshaId,s.cls+' '+(s.sec||'')+' '+s.roll,s.cls+(s.sec||'')+s.roll].join(' ')).indexOf(q)>=0));
   rows.sort(sorter);const tot=rows.length;rows=rows.slice(0,80);pfRows=rows;
   $('pfInfo').textContent=(cur?(src==='ex'?'Ex-students (TC issued) · Year '+TFDB.getYear()+' · '+tot+' ex-students':'Current database · Year '+TFDB.getYear()+' · '+STUDENT_DB.filter(s=>!String(s.tcDate||'').trim()).length+' students'):'New session '+ses(yr())+' · '+placed.length+' placed students'+((db&&auth&&auth.currentUser)?'':' (sign in to load)'))+' · '+(tot>rows.length?'showing first '+rows.length+' of '+tot+' — type in Search to narrow':tot+' match(es)');
-  box.innerHTML=rows.length?'<table class="am-t"><tr><th>Class</th><th>Sec</th><th>Roll</th><th>Name</th><th>Father</th><th>Mobile</th><th></th></tr>'+rows.map((s,i)=>'<tr><td>'+esc(s.cls)+'</td><td>'+esc(secOf(s))+'</td><td><b>'+esc(s.roll)+'</b></td><td class="l"><b>'+esc(s.name)+'</b></td><td class="l">'+esc(s.father)+'</td><td>'+esc(s.mobile)+'</td><td style="white-space:nowrap"><button class="dv-b g" title="View the filled admission form (before verification)" onclick="ADM.stuForm(\'v\','+i+')">👁 Form</button> <button class="dv-b g" title="Print the filled admission form" onclick="ADM.stuForm(\'p\','+i+')">🖨 Form</button> <button class="dv-b g" title="Print the fee slip only" onclick="ADM.stuFee('+i+')">🖨 Fee</button> <button class="dv-b" onclick="ADM.edit(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">✎ Edit</button>'+(s.tcDate?' <button class="dv-b g" title="Undo TC" onclick="ADM.tcUndo(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">↩ TC '+esc(s.tcDate)+'</button>':' <button class="dv-b g" style="color:#b00020" title="Student took TC" onclick="ADM.tcMark(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">📄 TC</button>')+'</td></tr>').join('')+'</table>':'<p style="padding:10px;font-size:13px">No student found.'+(cur?' <button class="dv-b" type="button" onclick="ADM.addCur()">➕ Add this student to current year</button>':'')+'</p>';
+  box.innerHTML=rows.length?'<table class="am-t"><tr><th>Class</th><th>Sec</th><th>Roll</th><th>Name</th><th>Father</th><th>Mobile</th><th></th></tr>'+rows.map((s,i)=>'<tr><td>'+esc(s.cls)+'</td><td>'+esc(secOf(s))+'</td><td><b>'+esc(s.roll)+'</b></td><td class="l"><b>'+esc(s.name)+'</b></td><td class="l">'+esc(s.father)+'</td><td>'+esc(s.mobile)+'</td><td style="white-space:nowrap">'+(src==='new'?'<button class="dv-b g" title="View the filled admission form" onclick="ADM.stuForm(\'v\','+i+')">👁 Form</button> <button class="dv-b g" title="Print the filled admission form" onclick="ADM.stuForm(\'p\','+i+')">🖨 Form</button> ':'')+'<button class="dv-b g" title="Print the fee slip only" onclick="ADM.stuFee('+i+')">🖨 Fee</button> <button class="dv-b" onclick="ADM.edit(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">✎ Edit</button>'+(s.tcDate?' <button class="dv-b g" title="Undo TC" onclick="ADM.tcUndo(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">↩ TC '+esc(s.tcDate)+'</button>':' <button class="dv-b g" style="color:#b00020" title="Student took TC" onclick="ADM.tcMark(\''+(cur?'c\','+i:'s\',\''+s._id+'\'')+')">📄 TC</button>')+'</td></tr>').join('')+'</table>':'<p style="padding:10px;font-size:13px">No student found.'+(cur?' <button class="dv-b" type="button" onclick="ADM.addCur()">➕ Add this student to current year</button>':'')+'</p>';
   const ar=$('pfAddRow');if(ar)ar.style.display=cur?'flex':'none'}
 
  /* ---------- ADMIN-ONLY: add a missing student to the CURRENT-YEAR database (Admission view only) ---------- */
@@ -7446,6 +7446,11 @@ function recCopy(label,o){
    nw:nc?nc+(a.newSec?' – '+a.newSec:'')+(a.newRoll?' · Roll '+a.newRoll:''):'—',ses:ses,dt:dd.map(x=>x.t).join(' | '),fee:feeSlip(nc)};
   return recCopy('OFFICE COPY / অফিস কপি',o)+recCopy('STUDENT COPY / ছাত্রছাত্রীর কপি',o)}
  function slipFit(){const bx=$('pvSlipBox'),h=$('pvSlipHold');if(!bx||!h)return;const sc=Math.min(1,(window.innerWidth-16)/794);bx.style.transform='scale('+sc+')';h.style.width=(794*sc)+'px';h.style.height=(1120*sc)+'px'}
+ window.PV_SLIP=async function(data,doPrint){
+   D=data;
+   try{const c=await db.collection('admConfig').doc('main').get();fee=c.exists?(c.data().feePub||null):null;cfg=c.exists?c.data():null}catch(e){fee=null;cfg=null}
+   try{const w=await db.collection('tfhs').doc('website').get();cal=w.exists&&Array.isArray(w.data().calEvents)?w.data().calEvents:[]}catch(e){cal=[]}
+   slipOpen('slip',true);if(doPrint)setTimeout(slipPrint,400)};
  function slipClose(){const w=$('pvSlipWrap');if(w){w.className='';w.innerHTML=''}document.documentElement.classList.remove('pv-slip');document.body.style.overflow=''}
  function slipPrint(){
   const st=document.createElement('style');st.id='pvPgSt';st.textContent='@page{size:A4 portrait;margin:0}';document.head.appendChild(st);
@@ -7453,12 +7458,12 @@ function recCopy(label,o){
   bx.style.transform='none';h.style.width='794px';h.style.height='1120px';
   const done=()=>{st.remove();if($('pvSlipBox')){bx.style.transform=t;h.style.width=hw;h.style.height=hh}window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),60)}
- function slipOpen(mode){
+ function slipOpen(mode,adm){
   if(!D)return;
   let w=$('pvSlipWrap');if(!w){w=document.createElement('div');w.id='pvSlipWrap';document.body.appendChild(w)}
-  w.innerHTML='<div class="pv-bar"><button type="button" id="pvSlS">📷 Screenshot view</button><button type="button" id="pvSlX">✖ Close</button><small>Tap Screenshot view, take a screenshot of the slip and show it at school; tap the screen to bring the buttons back. / স্ক্রিনশট ভিউ চাপুন, স্লিপের স্ক্রিনশট নিয়ে স্কুলে দেখান; বোতাম ফিরে পেতে পর্দায় চাপুন।</small></div><div id="pvSlipHold"><div id="pvSlipBox">'+(mode==='rec'?recHtml():slipHtml())+'</div></div>';
+  w.innerHTML='<div class="pv-bar">'+(adm?'<button type="button" class="p" id="pvSlP">🖨 Print / Save PDF</button>':'')+'<button type="button" id="pvSlS">📷 Screenshot view</button><button type="button" id="pvSlX">✖ Close</button><small>Tap Screenshot view, take a screenshot of the slip and show it at school; tap the screen to bring the buttons back. / স্ক্রিনশট ভিউ চাপুন, স্লিপের স্ক্রিনশট নিয়ে স্কুলে দেখান; বোতাম ফিরে পেতে পর্দায় চাপুন।</small></div><div id="pvSlipHold"><div id="pvSlipBox">'+(mode==='rec'?recHtml():slipHtml())+'</div></div>';
   w.className='on';document.documentElement.classList.add('pv-slip');document.body.style.overflow='hidden';w.scrollTop=0;slipFit();
-  $('pvSlX').onclick=slipClose;
+  if(adm)$('pvSlP').onclick=slipPrint;$('pvSlX').onclick=slipClose;
   $('pvSlS').onclick=()=>{w.classList.add('shot');w.scrollTop=0};
   w.onclick=e=>{if(w.classList.contains('shot'))w.classList.remove('shot')}}
  window.addEventListener('resize',slipFit);
@@ -7641,15 +7646,7 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
    return '<tr><td>'+esc(b.cls+(b.sec?'-'+b.sec:''))+'</td><td>'+esc(b.roll)+'</td><td class="l">'+esc(b.name)+'</td><td>'+esc(e.mobile||b.mobile)+'</td><td><span class="pv-bd pv-'+st+'">'+st+'</span></td><td class="l">'+(ch||'<small>—</small>')+'</td><td style="white-space:nowrap">'+
    '<button class="dv-b g" data-a="cp" data-i="'+s._id+'">Copy link</button> <button class="dv-b g" data-a="vw" data-i="'+s._id+'" title="View the student profile / admission form before verifying">👁 View</button> <button class="dv-b g" data-a="pf" data-i="'+s._id+'" title="Print the filled admission form">🖨 Form</button> '+(st==='submitted'?'<button class="dv-b" data-a="ok" data-i="'+s._id+'">✔ Verify</button> <button class="dv-b red" data-a="rt" data-i="'+s._id+'">↩ Return</button> ':'')+
    (st==='verified'?'<button class="dv-b amb" data-a="re" data-i="'+s._id+'">Reopen</button> ':'')+'<button class="dv-b g" data-a="rs" data-i="'+s._id+'" title="Set result text">✎ Result</button></td></tr>'}).join('')+'</table>'}
- function pvForm(s,a){
-   if(typeof OFFF==='undefined'){alert('Admission form module not loaded.');return}
-   const b=s.base||{},e=s.edit||{},d=Object.assign({},b,e),NX={V:'VI',VI:'VII',VII:'VIII',VIII:'IX',IX:'X',X:'XI',XI:'XII'},nc=(s.alloc&&s.alloc.newCls)||NX[b.cls]||b.cls;
-   d.cls=nc;d.year=+dy()||undefined;d.ref=d.ref||'';if(e.pmPhoto)d.photo=e.pmPhoto;if(e.pmSign)d.sign=e.pmSign;delete d.pmPhoto;delete d.pmSign;
-   const h=OFFF.fill(d);
-   if(a==='pf'){OFFF.openPrint(h);return}
-   let m=document.getElementById('pvFormModal');if(!m){m=document.createElement('div');m.id='pvFormModal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';document.body.appendChild(m)}
-   m.style.display='flex';m.innerHTML='<div style="background:#fff;border-radius:12px;max-width:860px;width:100%;padding:12px 14px"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><b style="flex:1">'+esc(b.name)+' · '+esc(s.status||'open')+' · Class '+esc(nc)+'</b><button class="dv-b" id="pvFmP">🖨 Print form</button><button class="dv-b g" id="pvFmX">Close</button></div><iframe style="width:100%;height:78vh;border:1px solid #ccc;border-radius:6px;background:#fff"></iframe></div>';
-   m.querySelector('iframe').srcdoc=h;document.getElementById('pvFmP').onclick=()=>OFFF.openPrint(h);document.getElementById('pvFmX').onclick=()=>{m.style.display='none'}}
+ function pvForm(s,a){if(typeof window.PV_SLIP!=='function'){alert('Slip module not loaded.');return}window.PV_SLIP(s,a==='pf')}
   $('pvTbl').onclick=async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const s=list.find(x=>x._id===b.dataset.i);if(!s)return;const a=b.dataset.a;
   if(a==='cp'){const l=link(s._id);try{await navigator.clipboard.writeText(l);msg('Link copied for '+s.base.name+' ✔')}catch(e){prompt('Copy this link:',l)}}
   else if(a==='vw'||a==='pf')pvForm(s,a);
