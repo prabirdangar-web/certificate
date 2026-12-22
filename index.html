@@ -5214,7 +5214,7 @@ R.merit=()=>{
  else{const m=meritOf(PC),mm=m.M,one=mm.length<2,done=md=>!!pr&&(pr.meds?!!pr.meds[md]:true);
   h+=chk((sk[PC]||{}).lock,'Sections of Class '+PC+' locked (Approvals & Setup)')+chk((sk[t]||{}).lock,'Sections of Class '+t+' locked (Approvals & Setup)');
   h+=mm.map(x=>chk(x.ready,(one?'All sections':x.md+' medium')+' finalised by Class Teachers ('+(x.tot-x.pend.length)+'/'+x.tot+')'+(x.pend.length?' — pending: Sec '+x.pend.join(', '):'')+(done(x.md)?' · promotion applied':''))).join('');
-  h+=`<div class="row">${ND(PC)?'<input id="passMark" type="hidden" value="0">'+B('No-detention policy: all promoted','ok'):'Pass mark % <input id="passMark" type="number" value="'+pm+'" style="width:70px;padding:6px" onchange="pt_setPass(this.value)">'} ${one?'':`<button class="dv-b" ${mm.some(x=>x.ready)?'':'disabled'} onclick="pt_runProm('${PC}')">⚙ Apply Promotion — all ready mediums</button> `}<button class="dv-b g" onclick="pt_printMerit()">🖨 Print Merit List</button></div>`;
+  h+=`<div class="row">${ND(PC)?'<input id="passMark" type="hidden" value="0">'+B('No-detention policy: all promoted','ok'):'Pass mark % <input id="passMark" type="number" value="'+pm+'" style="width:70px;padding:6px" onchange="pt_setPass(this.value)">'} ${one?'':`<button class="dv-b" ${mm.some(x=>x.ready)?'':'disabled'} onclick="pt_runProm('${PC}')">⚙ Apply Promotion — all ready mediums</button> `}<select id="mpOpt" style="padding:6px" onchange="MPOPT=this.value">${[['all','All students (merit list)'],['pass','Pass candidates only'],['new','Pass candidates — new roll, section-wise']].map(o=>`<option value="${o[0]}" ${o[0]==MPOPT?'selected':''}>${o[1]}</option>`).join('')}</select> <button class="dv-b g" onclick="pt_printMerit()">🖨 Print Merit List</button></div>`;
   h+='<p class="mut">Each medium has its own merit position and its own promotion — a medium whose marks are final does not wait for the other. Equal % share the same rank; the new section/roll is still assigned in a strict order (% → name), so rolls never repeat.</p>';
   h+='<div id="meritOut">'+mm.map(x=>{
    const L=m.L.filter(y=>y.med==x.md),title=`Class ${PC} — ${one?'':x.md+' Medium '}Merit List`;
@@ -5263,7 +5263,40 @@ function pt_printReg2(c){
 }
 
 function pt_printHTML(t,b){const w=open('','_blank');if(!w)return alert('Allow pop-ups to print.');w.document.write(`<html><head><title>${t}</title><style>body{font-family:Arial;margin:14px}.rc{border:2px solid #145828;border-radius:8px;padding:12px;margin-bottom:16px;max-width:640px}.rh{text-align:center;color:#145828}h3{text-align:center;margin:8px 0}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #999;padding:5px;font-size:13px;text-align:left}th{background:#e8f2e9}.sg{display:flex;justify-content:space-between;margin-top:34px;font-size:12px}.noprint{display:none}.mblk~.mblk{page-break-before:always}</style></head><body>${b}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),400)}
-function pt_printMerit(){pt_printHTML('Merit List Class '+PC,$('meritOut').innerHTML)}
+let MPOPT='all';
+/* pass candidates of class c with the new class section & roll: locked register if present, otherwise the same rule pt_lockReg uses */
+function mpPass(c){
+ const T=nxt(c),pr=(D.prom||{})[c],pm=ND(c)?0:+(($('passMark')||{}).value||0),m=meritOf(c),ready=m.M.filter(x=>x.ready);
+ const done=ready.filter(x=>pr&&(pr.meds?!!pr.meds[x.md]:true)).map(x=>x.md),todo=ready.map(x=>x.md).filter(x=>!done.includes(x));
+ const list=[...((pr||{}).pass||[]).filter(x=>done.includes(medN(x.med))),...m.L.filter(x=>todo.includes(x.med)&&!x.ab&&x.p>=pm)].map(x=>({n:x.n,sec:x.sec,roll:x.roll,p:x.p,med:medN(x.med)})).sort(mcmp);
+ const key=x=>c+'-'+x.sec+'-'+x.roll,locked=!!((D.plock||{})[T]&&((D.reg||{})[T]||[]).length),S=(D.secs||{})[T],nw={};
+ if(locked)D.reg[T].forEach(x=>{if(!x.rep)nw[x.from]={sec:x.sec,roll:x.roll}});
+ else if(S&&S.lock)assign(list,S.list,T).forEach((x,i)=>{nw[key(list[i])]={sec:x.sec,roll:x.roll}});
+ const rk={},last={};
+ list.forEach(x=>{const k=x.med;rk[k]=(rk[k]||0)+1;if(!last[k]||last[k].p!==x.p)last[k]={p:x.p,r:rk[k]};x.rank=last[k].r;x.old=x.sec+'-'+x.roll;x.nw=nw[key(x)]||null});
+ const pend=m.M.filter(x=>!x.ready).map(x=>x.md);
+ let note=locked?'New rolls as per the locked Class '+T+' register.':S&&S.lock?'PROVISIONAL new rolls — Class '+T+' register is not locked yet.':'Sections of Class '+T+' are not locked — new roll not available.';
+ if(todo.length&&!locked)note+=' Promotion not yet applied: '+todo.join(', ')+'.';
+ if(pend.length)note+=' Marks not final, not included: '+pend.join(', ')+'.';
+ return{T,list,note,meds:m.M.map(x=>x.md)};
+}
+function mpHTML(c,opt){
+ const q=mpPass(c),ses=D.session||2027;
+ if(!q.list.length)return '';
+ const blk=(title,head,rows)=>`<div class="mblk"><h3>${title}</h3><p style="text-align:center;font-size:12px;margin:2px 0 8px">Session ${ses} · ${q.note} Total: ${rows.length}</p><table><thead><tr>${head.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table><div class="sg"><span>Class Teacher</span><span>Head of the Institution</span></div></div>`;
+ if(opt=='pass')return q.meds.map(md=>{const L=q.list.filter(x=>x.med==md);if(!L.length)return '';
+  return blk(`Class ${c} → ${q.T} — ${q.meds.length>1?md+' Medium ':''}Pass Candidates (Merit Order)`,['Rank','Name','Old Sec–Roll','%','New Sec–Roll'],L.map(x=>[x.rank,esc(x.n),x.old,x.p,x.nw?x.nw.sec+'-'+x.nw.roll:'—']))}).join('');
+ const L=q.list.filter(x=>x.nw);
+ return [...new Set(L.map(x=>x.nw.sec))].sort().map(sec=>blk(`Class ${q.T} — Section ${sec} — New Roll List`,['New Roll','Name','Medium','Old Sec–Roll','%'],L.filter(x=>x.nw.sec==sec).sort((a,b)=>a.nw.roll-b.nw.roll).map(x=>[x.nw.roll,esc(x.n),x.med,c+' '+x.old,x.p]))).join('');
+}
+function pt_printMerit(){
+ const opt=($('mpOpt')||{}).value||'all';
+ if(opt=='all')return pt_printHTML('Merit List Class '+PC,$('meritOut').innerHTML);
+ if(opt=='new'&&!((D.plock||{})[nxt(PC)]||((D.secs||{})[nxt(PC)]||{}).lock))return alert('Lock the sections of Class '+nxt(PC)+' first (Approvals & Setup). New rolls need them.');
+ const h=mpHTML(PC,opt);
+ if(!h)return alert('No pass candidates to print yet. Check that marks are finalised.');
+ pt_printHTML((opt=='new'?'New Roll List Class '+nxt(PC):'Pass List Class '+PC),h);
+}
 function pt_saveSess(){W({session:+$('sess').value})}
 function pt_setPass(v){PASSL=+v;D.pass=PASSL;R.merit()}
 
@@ -7628,6 +7661,7 @@ try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.queryS
  const dy=()=>$('pvDY').value;
  const selCls=()=>Array.from(document.querySelectorAll('.pvCk')).filter(x=>x.checked).map(x=>x.value);
  let clT=null;
+ const tmo=(p,ms,what)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(Object.assign(new Error(what+' is taking too long'),{code:'timeout'})),ms))]);
  const ss=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((r,y)=>(r[y]=x[y],r),{}):x);
  async function qCls(db,y){const cls=selCls();try{return await db.collection('pvStudents').where('year','==',y).where('base.cls','in',cls).get()}catch(e){if(e.code!=='failed-precondition'&&e.code!=='invalid-argument')throw e;const q=await db.collection('pvStudents').where('year','==',y).get();return {docs:q.docs.filter(d=>cls.indexOf(String((d.data().base||{}).cls||'').toUpperCase())>=0)}}}
  const rand=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a).map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
@@ -7641,11 +7675,12 @@ try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.queryS
  $('pvDY').onchange=async()=>{await ensureYearCfg();loadList()};
  /* publish */
  async function publish(){
-  if(!admin||busy)return;busy=true;const db=C.db,y=dy();
+  if(!admin)return;if(busy){msg('Another action is still running. Wait for it to finish, or reload the page and try again.',true);return}busy=true;const db=C.db,y=dy();
   try{
    msg('Reading existing profiles and allotment sheets…');
    const cls=selCls();if(!cls.length){msg('Tick at least one class first.',true);busy=false;return}
-    const ay=+($('pmYear')||{}).value||(+y+1),[ex,sh]=await Promise.all([qCls(db,y),db.collection('admAlloc').where('year','==',ay).get()]);
+    const ay=+($('pmYear')||{}).value||(+y+1),[ex,sh]=await tmo(Promise.all([qCls(db,y),db.collection('admAlloc').where('year','==',ay).get()]),60000,'Reading from Firebase');
+    msg('Read '+ex.docs.length+' existing profile(s) and '+sh.size+' allotment sheet(s). Preparing...');await new Promise(r=>setTimeout(r,0));
    const have={};ex.docs.forEach(d=>have[d.data().fk]={id:d.id,d:d.data()});
    const inc=$('pvAl').value==='all',al={},rk={};
    sh.docs.forEach(d=>{const s=d.data();if(!inc&&s.status!=='final')return;(s.rows||[]).forEach(r=>{if(r.on===false)return;const roll=String(r.roll||'').trim();if(!roll)return;
@@ -7663,9 +7698,9 @@ try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.queryS
      ops.push(b=>b.set(ref,{year:y,fk:key,base:b0,alloc:a,edit:{},status:'open',created:Date.now()}));
     }
     if(h?rb:true){const ks=await pairKeys(y,(h&&h.d.status==='verified')?h.d.base:b0),id=h?h.id:newId;ks.forEach(k=>ops.push(bb=>bb.set(db.collection('pvIdx').doc(k),{t:firebase.firestore.FieldValue.arrayUnion(id)},{merge:true})))}
-    n++;if(ops.length>=380){await flush();msg('Published '+n+' / '+all.length+'…')}}
+    n++;if(n%40===0){msg('Checking '+n+' / '+all.length+' ...');await new Promise(r=>setTimeout(r,0))}if(ops.length>=380){await flush();msg('Published '+n+' / '+all.length+'…')}}
    await flush();msg('Done \u2014 classes '+cls.join(', ')+': '+n+' profile(s) checked, '+(n-skip)+' written, '+skip+' unchanged (not written), '+nw+' new link(s) created. Marks/allotments from '+sh.size+' sheet(s).');await loadList()}
-  catch(e){msg('Publish failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the pvStudents / pvIdx rules first (see setup below).':''),true)}
+  catch(e){msg('Publish failed: '+(e.code||e.message)+(e.code==='resource-exhausted'?' - the Firebase daily quota is used up; it resets once a day (about 1:30 PM India time). Try again then.':'')+(e.code==='timeout'?' - check the internet; if it keeps happening the Firebase daily quota may be used up.':'')+(e.code==='permission-denied'?' — publish the pvStudents / pvIdx rules first (see setup below).':''),true)}
   busy=false}
  /* list */
  async function loadList(){
