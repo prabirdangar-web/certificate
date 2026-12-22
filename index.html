@@ -3074,7 +3074,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700">Open from (optional) <input type="datetime-local" id="ctlGFrom" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label>
    <label style="font-size:11px;font-weight:700">Close at (optional) <input type="datetime-local" id="ctlGTo" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700;flex:1;min-width:220px">Notice shown to visitors (optional, Bengali / English) <input id="ctlGNote" maxlength="160" style="width:100%;padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
-   <button class="dv-b" type="button" onclick="ADM.ctlSave('gen')">&#128190; Save &amp; apply</button>
+   <button class="dv-b" type="button" onclick="ADM.ctlSave('gen')">&#128190; Save &amp; apply</button> <button class="dv-b" type="button" style="background:#145828" title="Switch ACTIVE and remove the open / close time limits" onclick="ADM.ctlNow('gen')">&#9889; Activate now (no time limit)</button>
   </div>
   <div style="border:1px solid #c9d6cc;border-radius:12px;padding:10px 12px">
    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>Form 2 &middot; Class XI</b><span id="ctlXPill" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#eee">—</span></div>
@@ -3087,7 +3087,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700">Open from (optional) <input type="datetime-local" id="ctlXFrom" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label>
    <label style="font-size:11px;font-weight:700">Close at (optional) <input type="datetime-local" id="ctlXTo" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700;flex:1;min-width:220px">Notice shown to visitors (optional, Bengali / English) <input id="ctlXNote" maxlength="160" style="width:100%;padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
-   <button class="dv-b" type="button" onclick="ADM.ctlSave('xi')">&#128190; Save &amp; apply</button>
+   <button class="dv-b" type="button" onclick="ADM.ctlSave('xi')">&#128190; Save &amp; apply</button> <button class="dv-b" type="button" style="background:#145828" title="Switch ACTIVE and remove the open / close time limits" onclick="ADM.ctlNow('xi')">&#9889; Activate now (no time limit)</button>
   </div>
   <div style="border:1px solid #c9d6cc;border-radius:12px;padding:10px 12px">
    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>Form 3 &middot; Hostel (ছাত্রাবাস)</b><span id="ctlHPill" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#eee">—</span></div>
@@ -3099,7 +3099,7 @@ body.apply-mode #applyView{display:block;max-width:640px;margin:0 auto;padding:1
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700">Open from (optional) <input type="datetime-local" id="ctlHFrom" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label>
    <label style="font-size:11px;font-weight:700">Close at (optional) <input type="datetime-local" id="ctlHTo" style="padding:6px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
    <div class="am-row" style="margin:4px 0"><label style="font-size:11px;font-weight:700;flex:1;min-width:220px">Notice shown to visitors (optional, Bengali / English) <input id="ctlHNote" maxlength="160" style="width:100%;padding:6px 9px;border-radius:8px;border:1px solid #c9d6cc"></label></div>
-   <button class="dv-b" type="button" onclick="ADM.ctlSave('hostel')">&#128190; Save &amp; apply</button>
+   <button class="dv-b" type="button" onclick="ADM.ctlSave('hostel')">&#128190; Save &amp; apply</button> <button class="dv-b" type="button" style="background:#145828" title="Switch ACTIVE and remove the open / close time limits" onclick="ADM.ctlNow('hostel')">&#9889; Activate now (no time limit)</button>
   </div>
   </div>
   <details class="am-d"><summary><b>One-time Firebase setup &mdash; rules for this switch (publish once)</b></summary><pre>// ===== EASIEST: paste the complete ready file "firestore.rules" (only 3 additive changes vs yours) =====
@@ -3350,10 +3350,10 @@ const ADM=(function(){
    if(k==='gen'){const ci=c.classInfo||{};CTLCL.forEach(x=>{const z=ci[x]||{};$('ctlGd_'+x).value=ctlFmt(z)})}
    if(k==='xi'){$('ctlXd').value=ctlFmt(c);$('ctlXdB').value=ctlFmt({dates:c.datesBoys});$('ctlXdG').value=ctlFmt({dates:c.datesGirls});$('ctlXSS').value=c.seatSci||75;$('ctlXSA').value=c.seatArts||300;$('ctlXSV').value=c.seatVoc||30;[['SC',c.seatSci||75],['ART',c.seatArts||300],['VOC',c.seatVoc||30]].forEach(a=>{const e=$('xiSeat'+a[0]);if(e)e.value=a[1]})}
    if(k==='hostel'){const cl=c.classes||HCL;HCL.forEach(x=>{$('ctlHc_'+x).checked=cl.indexOf(x)>=0});$('ctlHd').value=ctlFmt(c);$('ctlHSC').value=c.seatSC||20;$('ctlHST').value=c.seatST||59}
-   let t='INACTIVE',bg='#fde0e0',fg='#b00020';
+   let t='INACTIVE \u2014 switch is OFF (choose ACTIVE and Save, or press Activate now)',bg='#fde0e0',fg='#b00020';
    if(c.open===true){if(+c.year!==yr()){t='ACTIVE for '+ses(+c.year||0)+' (not the selected year)';bg='#fff3c4';fg='#8a5600'}
-    else if(c.from&&n<c.from){t='ACTIVE — waiting for start time';bg='#fff3c4';fg='#8a5600'}
-    else if(c.to&&n>c.to){t='ACTIVE — but time window ended';bg='#fff3c4';fg='#8a5600'}
+    else if(c.from&&n<c.from){t='ACTIVE \u2014 but waiting for the start time';bg='#fff3c4';fg='#8a5600'}
+    else if(c.to&&n>c.to){t='CLOSED AUTOMATICALLY \u2014 the close time has passed. Press Activate now to remove the time limit';bg='#fff3c4';fg='#8a5600'}
     else{t='ACTIVE — accepting applications';bg='#dff3e3';fg='#145828'}}
    const e=$(p+'Pill');e.textContent=t;e.style.background=bg;e.style.color=fg})}
  async function ctlLoad(){
@@ -3362,7 +3362,9 @@ const ADM=(function(){
   try{const sn=await db.collection('admConfig').doc('main').get();ctlData=sn.exists?sn.data():{};ctlPaint();
    msg(sn.exists?'Status loaded.':'Nothing saved yet — both forms are CLOSED. Set ACTIVE and Save to open one.',false,'amCtlMsg')}
   catch(e){msg('Load failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the admConfig rule first (see setup below).':''),true,'amCtlMsg')}}
- async function ctlSave(k){
+ const ctlArm={};const ctlM=(t,b)=>{msg(t,b,'amCtlMsg');try{$('amCtlMsg').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}};
+ async function ctlNow(k){const p=CTLP[k];$(p+'On').value='1';$(p+'From').value='';$(p+'To').value='';return ctlSave(k)}
+ async function ctlSave(k,force){
   if(!need('amCtlMsg'))return;await roleP;
   if(!isAdmin()){msg('Only an ADMIN login can control the admission links.',true,'amCtlMsg');return}
   const p=CTLP[k],on=$(p+'On').value==='1',from=$(p+'From').value?new Date($(p+'From').value).getTime():0,to=$(p+'To').value?new Date($(p+'To').value).getTime():0;
@@ -3372,11 +3374,14 @@ const ADM=(function(){
   if(k==='xi'){const pd=ctlParse($('ctlXd').value);if(pd.bad){msg('Class XI admission date "'+pd.bad+'" is not valid. Use dd-mm-yyyy, separate several dates with commas.',true,'amCtlMsg');return}const pb=ctlParse($('ctlXdB').value),pg=ctlParse($('ctlXdG').value);if(pb.bad||pg.bad){msg('Class XI admission date "'+(pb.bad||pg.bad)+'" is not valid. Use dd-mm-yyyy, separate several dates with commas.',true,'amCtlMsg');return}o.datesBoys=pb.dates;o.datesGirls=pg.dates;o.dateTextBoys=ctlFmt({dates:pb.dates});o.dateTextGirls=ctlFmt({dates:pg.dates});o.dates=pd.dates;o.date=pd.dates[0]||'';o.dateText=ctlFmt(o);o.seatSci=Math.max(0,+$('ctlXSS').value||0);o.seatArts=Math.max(0,+$('ctlXSA').value||0);o.seatVoc=Math.max(0,+$('ctlXSV').value||0)}
   if(k==='gen'){o.classInfo={};for(const x of CTLCL){const pd=ctlParse($('ctlGd_'+x).value);if(pd.bad){msg('Class '+x+' admission date "'+pd.bad+'" is not valid. Use dd-mm-yyyy, separate several dates with commas.',true,'amCtlMsg');return}const z={dates:pd.dates,date:pd.dates[0]||''};z.dateText=ctlFmt(z);o.classInfo[x]=z}}
   if(k==='hostel'){const pd=ctlParse($('ctlHd').value);if(pd.bad){msg('Hostel admission date "'+pd.bad+'" is not valid. Use dd-mm-yyyy, separate several dates with commas.',true,'amCtlMsg');return}o.dates=pd.dates;o.date=pd.dates[0]||'';o.dateText=ctlFmt(o);o.classes=HCL.filter(x=>$('ctlHc_'+x).checked);o.seatSC=Math.max(0,+$('ctlHSC').value||0);o.seatST=Math.max(0,+$('ctlHST').value||0);if(on&&!o.classes.length){msg('Tick at least one class that may apply for the hostel.',true,'amCtlMsg');return}}
-  if(on&&!confirm('Make the '+(k==='xi'?'Class XI':k==='hostel'?'HOSTEL (classes '+(o.classes||[]).join(', ')+'; seats SC '+o.seatSC+', ST '+o.seatST+')':'Classes '+(o.classes||[]).join(', '))+' form ACTIVE for session '+ses(yr())+'?\nAnyone with the link can then submit an application.'))return;
-  try{await db.collection('admConfig').doc('main').set({[k]:o,updated:{by:meMail(),at:Date.now()}},{merge:true});
-   ctlData=Object.assign({},ctlData,{[k]:o});ctlPaint();
-   msg((k==='xi'?'Class XI':k==='hostel'?'Hostel':'Classes V–IX')+' form is now '+(on?'ACTIVE':'INACTIVE')+' ✔',false,'amCtlMsg')}
-  catch(e){msg('Save failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the admConfig rule first (see setup below).':''),true,'amCtlMsg')}}
+  if(on&&!(force||(ctlArm[k]&&Date.now()-ctlArm[k]<15000))){ctlArm[k]=Date.now();ctlM('Press the SAME button once more within 15 seconds to CONFIRM: make the '+(k==='xi'?'Class XI':k==='hostel'?'HOSTEL':'Classes '+(o.classes||[]).join(', '))+' form ACTIVE for session '+ses(yr())+'. Anyone with the link can then submit.',false);return}
+   ctlArm[k]=0;
+  try{await db.collection('admConfig').doc('main').set({[k]:o,updated:{by:meMail(),at:Date.now()}},{mergeFields:[k,'updated']});
+    let sv=null;try{const sn=await db.collection('admConfig').doc('main').get({source:'server'});sv=sn.exists?sn.data():{}}catch(x){}
+    if(sv&&((sv[k]||{}).open===true)!==on){ctlM('Saved, but the server still shows the old status. Check your internet and press again.',true);return}
+    ctlData=Object.assign({},sv||ctlData,{[k]:o});ctlPaint();
+    ctlM((k==='xi'?'Class XI':k==='hostel'?'Hostel':'Classes V-IX')+' form is now '+(on?'ACTIVE':'INACTIVE')+(on&&!o.from&&!o.to?' (no time limit)':'')+' \u2714 confirmed from the server.',false)}
+  catch(e){ctlM('Save failed: '+(e.code||e.message)+(e.code==='permission-denied'?' - log in as ADMIN, and publish the admConfig rule.':''),true)}}
  const docId=(y,c,s,r)=>y+'_'+c+'_'+(s||'-')+'_'+r;
  const cntId=(y,c,s)=>y+'_'+c+'_'+(s||'-');
  const maxRoll=(c,s)=>placed.filter(p=>p.cls===c&&secOf(p)===(s||'')).reduce((m,p)=>Math.max(m,parseInt(p.roll,10)||0),0);
@@ -4246,7 +4251,7 @@ h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
   w.document.write('<html><head><title>XI merit list</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Arial,sans-serif;font-size:11px;color:#000}h2{text-align:center;margin:0}h3{margin:12px 0 2px}table{width:100%;border-collapse:collapse;margin-top:4px}th,td{border:1px solid #000;padding:2px 4px;text-align:left}th{background:#eee}p{margin:2px 0}</style></head><body><h2>TALDANGRA FULMATI HIGH SCHOOL [H.S.]</h2><p style="text-align:center"><b>Class XI admission &mdash; merit / selection list on Madhyamik %, session '+ses(yr())+'</b></p>'+xiHtml(xiRes,true).replace(/class="am-t"/g,'').replace(/ style="color:#[0-9a-f]+;font-weight:700"/g,' style="font-weight:700"')+'<p style="margin-top:26px">Headmaster: ______________</p></body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300)}
- return{tc,tcPlaced,tcMark,tcUndo,hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,revert,stuForm,stuFee,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave}
+ return{tc,tcPlaced,tcMark,tcUndo,hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,revert,stuForm,stuFee,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave,ctlNow}
 })();
 </script>
 
