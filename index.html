@@ -3359,13 +3359,26 @@ const ADM=(function(){
  async function ctlLoad(){
   if(!need('amCtlMsg'))return;await roleP;
   if(!isAdmin()){msg('Only an ADMIN login can control the admission links.',true,'amCtlMsg');return}
-  try{const sn=await db.collection('admConfig').doc('main').get();ctlData=sn.exists?sn.data():{};ctlPaint();
+  try{const sn=await db.collection('admConfig').doc('main').get();ctlData=sn.exists?sn.data():{};ctlPaint();ctlOk=true;
    msg(sn.exists?'Status loaded.':'Nothing saved yet — both forms are CLOSED. Set ACTIVE and Save to open one.',false,'amCtlMsg')}
   catch(e){msg('Load failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the admConfig rule first (see setup below).':''),true,'amCtlMsg')}}
- const ctlArm={};const ctlM=(t,b)=>{msg(t,b,'amCtlMsg');try{$('amCtlMsg').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}};
- async function ctlNow(k){const p=CTLP[k];$(p+'On').value='1';$(p+'From').value='';$(p+'To').value='';return ctlSave(k)}
+ let ctlOk=false;const ctlArm={},ctlArm2={};const ctlM=(t,b)=>{msg(t,b,'amCtlMsg');try{$('amCtlMsg').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}};
+ async function ctlNow(k){
+  if(!need('amCtlMsg'))return;await roleP;
+  if(!isAdmin()){ctlM('Only an ADMIN login can control the admission links.',true);return}
+  if(!ctlOk){ctlM('Press "Load status" first.',true);return}
+  if(!(ctlArm[k]&&Date.now()-ctlArm[k]<15000)){ctlArm[k]=Date.now();ctlM('Press the SAME button once more within 15 seconds to CONFIRM: make this form ACTIVE with no time limit for session '+ses(yr())+'. Your saved admission dates, seats and classes are NOT changed.',false);return}
+  ctlArm[k]=0;const old=ctlData[k]||{},o={open:true,year:yr(),from:0,to:0};
+  if(k==='gen'&&!(old.classes&&old.classes.length))o.classes=['V','VI','VII','VIII','IX'];
+  if(k==='hostel'&&!(old.classes&&old.classes.length))o.classes=HCL.slice();
+  try{await db.collection('admConfig').doc('main').set({[k]:o,updated:{by:meMail(),at:Date.now()}},{merge:true});
+   const sn=await db.collection('admConfig').doc('main').get({source:'server'});ctlData=sn.exists?sn.data():ctlData;
+   if(((ctlData[k]||{}).open!==true)){ctlM('Saved, but the server still shows INACTIVE. Check your internet and press again.',true);return}
+   ctlPaint();ctlM('Form is now ACTIVE (no time limit) \u2714 confirmed from the server. Saved dates were left untouched.',false)}
+  catch(e){ctlM('Activate failed: '+(e.code||e.message)+(e.code==='permission-denied'?' - log in as ADMIN, and publish the admConfig rule.':''),true)}}
  async function ctlSave(k,force){
   if(!need('amCtlMsg'))return;await roleP;
+  if(!ctlOk){ctlM('Press "Load status" first, so your saved admission dates are not overwritten with blanks.',true);return}
   if(!isAdmin()){msg('Only an ADMIN login can control the admission links.',true,'amCtlMsg');return}
   const p=CTLP[k],on=$(p+'On').value==='1',from=$(p+'From').value?new Date($(p+'From').value).getTime():0,to=$(p+'To').value?new Date($(p+'To').value).getTime():0;
   if(from&&to&&to<=from){msg('Close time must be after the open time.',true,'amCtlMsg');return}
@@ -3374,7 +3387,13 @@ const ADM=(function(){
   if(k==='xi'){const pd=ctlParse($('ctlXd').value);if(pd.bad){msg('Class XI admission date "'+pd.bad+'" is not valid. Use dd-mm-yyyy, separate several dates with commas.',true,'amCtlMsg');return}const pb=ctlParse($('ctlXdB').value),pg=ctlParse($('ctlXdG').value);if(pb.bad||pg.bad){msg('Class XI admission date "'+(pb.bad||pg.bad)+'" is not valid. Use dd-mm-yyyy, separate several dates with commas.',true,'amCtlMsg');return}o.datesBoys=pb.dates;o.datesGirls=pg.dates;o.dateTextBoys=ctlFmt({dates:pb.dates});o.dateTextGirls=ctlFmt({dates:pg.dates});o.dates=pd.dates;o.date=pd.dates[0]||'';o.dateText=ctlFmt(o);o.seatSci=Math.max(0,+$('ctlXSS').value||0);o.seatArts=Math.max(0,+$('ctlXSA').value||0);o.seatVoc=Math.max(0,+$('ctlXSV').value||0)}
   if(k==='gen'){o.classInfo={};for(const x of CTLCL){const pd=ctlParse($('ctlGd_'+x).value);if(pd.bad){msg('Class '+x+' admission date "'+pd.bad+'" is not valid. Use dd-mm-yyyy, separate several dates with commas.',true,'amCtlMsg');return}const z={dates:pd.dates,date:pd.dates[0]||''};z.dateText=ctlFmt(z);o.classInfo[x]=z}}
   if(k==='hostel'){const pd=ctlParse($('ctlHd').value);if(pd.bad){msg('Hostel admission date "'+pd.bad+'" is not valid. Use dd-mm-yyyy, separate several dates with commas.',true,'amCtlMsg');return}o.dates=pd.dates;o.date=pd.dates[0]||'';o.dateText=ctlFmt(o);o.classes=HCL.filter(x=>$('ctlHc_'+x).checked);o.seatSC=Math.max(0,+$('ctlHSC').value||0);o.seatST=Math.max(0,+$('ctlHST').value||0);if(on&&!o.classes.length){msg('Tick at least one class that may apply for the hostel.',true,'amCtlMsg');return}}
-  if(on&&!(force||(ctlArm[k]&&Date.now()-ctlArm[k]<15000))){ctlArm[k]=Date.now();ctlM('Press the SAME button once more within 15 seconds to CONFIRM: make the '+(k==='xi'?'Class XI':k==='hostel'?'HOSTEL':'Classes '+(o.classes||[]).join(', '))+' form ACTIVE for session '+ses(yr())+'. Anyone with the link can then submit.',false);return}
+  {const od=ctlData[k]||{},er=[],lenOf=a=>(a&&a.length)||0;
+    if(k==='gen')CTLCL.forEach(x=>{if(lenOf(((od.classInfo||{})[x]||{}).dates)&&!lenOf(o.classInfo[x].dates))er.push('Class '+x)});
+    if(k==='xi')[['dates','common'],['datesBoys','boys'],['datesGirls','girls']].forEach(a=>{if(lenOf(od[a[0]])&&!lenOf(o[a[0]]))er.push(a[1])});
+    if(k==='hostel'&&lenOf(od.dates)&&!lenOf(o.dates))er.push('hostel');
+    if(er.length&&!(ctlArm2[k]&&Date.now()-ctlArm2[k]<15000)){ctlArm2[k]=Date.now();ctlM('WARNING: this Save will REMOVE the saved admission date(s) of: '+er.join(', ')+'. If that is not what you want, reload the page. To go ahead, press Save & apply again within 15 seconds.',true);return}
+    ctlArm2[k]=0}
+   if(on&&!(force||(ctlArm[k]&&Date.now()-ctlArm[k]<15000))){ctlArm[k]=Date.now();ctlM('Press the SAME button once more within 15 seconds to CONFIRM: make the '+(k==='xi'?'Class XI':k==='hostel'?'HOSTEL':'Classes '+(o.classes||[]).join(', '))+' form ACTIVE for session '+ses(yr())+'. Anyone with the link can then submit.',false);return}
    ctlArm[k]=0;
   try{await db.collection('admConfig').doc('main').set({[k]:o,updated:{by:meMail(),at:Date.now()}},{mergeFields:[k,'updated']});
     let sv=null;try{const sn=await db.collection('admConfig').doc('main').get({source:'server'});sv=sn.exists?sn.data():{}}catch(x){}
