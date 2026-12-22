@@ -7619,7 +7619,9 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
  'match /pvIdx/{h} {\n  allow get: if true;            // exact key only (needs DOB) — no listing\n  allow list: if false;\n  allow create, update, delete: if isAdmin();   // t = list of student ids\n}\nmatch /pvStudents/{id} {\n  allow get: if true;\n  allow list: if isAdmin() || isVerifier();\n  allow create, delete: if isAdmin();\n  allow update: if isAdmin()\n    || (resource.data.get(\'status\', \'open\') in [\'open\', \'returned\', \'submitted\']\n        &amp;&amp; request.resource.data.status == \'submitted\'\n        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([\'edit\', \'status\', \'userOk\', \'updated\'])\n        &amp;&amp; request.resource.data.edit is map\n        &amp;&amp; request.resource.data.edit.keys().hasOnly([\'name\',\'sex\',\'father\',\'mother\',\'dob\',\'sikshaId\',\'caste\',\'mobile\',\'mobile2\',\'village\',\'po\',\'ps\',\'dist\',\'pin\',\'aadhaar\',\'accNo\',\'ifsc\',\'remarks\',\'pmPhoto\',\'pmSign\'])\n        &amp;&amp; request.resource.data.edit.get(\'pmPhoto\', \'\').size() &lt; 150000\n        &amp;&amp; request.resource.data.edit.get(\'pmSign\', \'\').size() &lt; 150000\n        &amp;&amp; (!(\'dob\' in request.resource.data.edit) || resource.data.base.get(\'dob\', \'\') == \'\')\n        &amp;&amp; (!(\'sikshaId\' in request.resource.data.edit) || resource.data.base.get(\'sikshaId\', \'\') == \'\')\n        &amp;&amp; request.resource.data.userOk is map);\n}\n// admConfig/main must stay publicly readable (already so) — it carries the published fees (feePub).</pre></details>';
  host.appendChild(card);
 try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.querySelectorAll('.pvCk').forEach(x=>{x.checked=sv.indexOf(x.value)>=0})}catch(e){}
- const msg=(t,bad)=>{const e=$('pvAMsg');e.textContent=t;e.className='am-msg'+(bad?' bad':'')};
+ const msg=(t,bad)=>{const e=$('pvAMsg');e.textContent=t;e.className='am-msg'+(bad?' bad':'');
+  const m=$('pvTMsg');if(m){m.textContent=t;m.style.display=t?'block':'none';m.style.background=bad?'#fde0e0':'#e3f3e6';m.style.color=bad?'#b00020':'#145828';m.style.borderColor=bad?'#e0a0a0':'#a9d3b1';if(bad){try{m.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}}};
+ (function(){const t=$('pvTbl'),d=document.createElement('div');d.id='pvTMsg';d.style.cssText='display:none;margin:6px 0;padding:8px 12px;border:1px solid;border-radius:8px;font-weight:700;font-size:13px';t.parentNode.insertBefore(d,t)})();
  const mail=()=>String(C&&C.auth.currentUser&&C.auth.currentUser.email||'').toLowerCase();
  const base=()=>location.href.split('#')[0].split('?')[0];
  const link=id=>base()+'?pv='+id;
@@ -7688,7 +7690,7 @@ try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.queryS
   $('pvTbl').onclick=async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const s=list.find(x=>x._id===b.dataset.i);if(!s)return;const a=b.dataset.a;
   if(a==='cp'){const l=link(s._id);try{await navigator.clipboard.writeText(l);msg('Link copied for '+s.base.name+' ✔')}catch(e){prompt('Copy this link:',l)}}
   else if(a==='vw'||a==='pf')pvForm(s,a);
-   else if(a==='ok')approve(s);
+   else if(a==='ok'){b.disabled=true;b.textContent='Verifying...';msg('Verifying '+s.base.name+'...');const r=await approve(s);if(r!==true&&b.isConnected){b.disabled=false;b.textContent='Verify'}}
   else if(a==='rt'){const n=prompt('Reason / what to correct (the student will see this):','');if(n===null)return;await C.db.collection('pvStudents').doc(s._id).update({status:'returned',returnNote:n.trim()});s.status='returned';s.returnNote=n.trim();draw()}
   else if(a==='rf'){const x=(typeof STUDENT_DB!=='undefined'?STUDENT_DB:[]).find(z=>fk(z)===s.fk);if(!x){msg('This student is not in the loaded Data & Year database (load it first, or his class / section / roll changed).',true);return}
     const b0=baseOf(x);await C.db.collection('pvStudents').doc(s._id).update({base:b0});s.base=b0;draw();msg('Refreshed '+b0.name+' from Data & Year (1 write). Allotment / roll changes are picked up by Publish for his class.')}
@@ -7699,7 +7701,8 @@ try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.queryS
   const db=C.db;try{
    const fresh=(await db.collection('pvStudents').doc(s._id).get()).data(),old=fresh.base,mg=Object.assign({},old,fresh.edit||{});
     const pP=mg.pmPhoto||'',pS=mg.pmSign||'';delete mg.pmPhoto;delete mg.pmSign;
-    if(fresh.status==='submitted'||quiet){if(pP||pS){if(!PMEDIA.sid(mg)){msg('Cannot save the photo / signature of '+mg.name+': Banglar Siksha ID (14 digits) is missing.',true);return false}
+    if(fresh.status==='submitted'||quiet){if(pP||pS){if(!PMEDIA.sid(mg)){let v=quiet?'':prompt('The Banglar Siksha ID (14 digits) of '+mg.name+' is missing, so his photo / signature cannot be filed.\nType the 14-digit ID to continue (Cancel = stop):','');v=String(v||'').replace(/\D/g,'');
+        if(v.length!==14){msg('Cannot verify '+mg.name+': the Banglar Siksha ID (14 digits) is missing, and it is needed to file his photo / signature. Press Verify again and type the ID, or Return the profile to the student.',true);return false}mg.sikshaId=v}
       const ex=(await PMEDIA.get(mg))||{},fp=pP||ex.photo||'',fs=pS||ex.sign||'';await PMEDIA.put(mg,fp,fs);if(fp)mg.hasPh=1;if(fs)mg.hasSg=1}}
    if(fresh.status!=='submitted'&&!quiet){msg('Student has not submitted (or already verified).',true);return}
    const ops=[];ops.push(b=>b.update(db.collection('pvStudents').doc(s._id),{base:mg,prevBase:old,edit:{},status:'verified',adminOk:{by:mail(),at:Date.now()}}));
