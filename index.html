@@ -7379,7 +7379,7 @@ const PVC=(function(){
  const m=location.search.match(/[?&]pv=([^&]*)/);if(!m)return;
  const tok=decodeURIComponent(m[1]),$=id=>document.getElementById(id),{esc,FIELDS,HEADS,NEXTC,feeKeys}=PVC;
  const C=PVC.conn();const say=(h,bad)=>{$('pvMsg').innerHTML=h?'<div class="'+(bad?'pm-err':'pv-st wt')+'">'+h+'</div>':''};
- let docId='',D=null,fee=null,cfg=null,cal=[];const PVM={ph:'',sg:''};
+ let watch=null,docId='',D=null,fee=null,cfg=null,cal=[];const PVM={ph:'',sg:''};
  const pmOn=()=>!!D&&PMEDIA.applies({cls:(D.base||{}).cls},D.year||$('pvSearch').dataset.year);
  if(!C){say('Could not connect. Check your internet and reload this page.',1);return}
  const db=C.db;
@@ -7535,7 +7535,7 @@ function recCopy(label,o){
   return h+'</table></div>'}
  function fld(f,st,v,b,lock){
   const id='pvF_'+f[0],AD=ADDR.indexOf(f[0])>=0,lk=(f[0]==='dob'||f[0]==='sikshaId')&&!!b[f[0]];
-  const val=lk?b[f[0]]:(AD?(st==='verified'?(b[f[0]]||''):((D.edit||{})[f[0]]||'')):(v[f[0]]||'')),ro=(lock||lk)?' disabled':'';let c;
+  const val=lk?b[f[0]]:(AD?((D.edit||{})[f[0]]||((st==='verified'||D.adminOk)?(b[f[0]]||''):'')):(v[f[0]]||'')),ro=(lock||lk)?' disabled':'';let c;
   if(f[2].indexOf('sel:')===0){const o=f[2].slice(4).split(',');if(val&&o.indexOf(val)<0)o.push(val);c='<select id="'+id+'"'+ro+'><option value="">— select / নির্বাচন —</option>'+o.map(x=>'<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
   else c='<input id="'+id+'" type="'+f[2]+'" value="'+esc(val)+'"'+ro+' placeholder="'+esc(PH[f[0]]||'')+'"'+(f[2]==='tel'?' inputmode="numeric" maxlength="'+(f[0]==='pin'?6:f[0]==='aadhaar'?12:f[0]==='accNo'?18:10)+'"':(f[0]==='ifsc'?' maxlength="11" autocapitalize="characters"':''))+'>';
   return '<label>'+esc(BL(f))+(lk?' 🔒':'')+(f[3]?' *':'')+c+'</label>'}
@@ -7555,6 +7555,7 @@ function recCopy(label,o){
   vEl.addEventListener('input',run);vEl.addEventListener('change',run);vEl.addEventListener('blur',run);if(vEl.value)run()}
  function paint(){
   const st=D.status||'open',v=cur(),b=D.base||{},lock=st==='verified',nc=(D.alloc&&D.alloc.newCls)||NEXTC[b.cls]||'';
+   if(lock&&!watch)watch=db.collection('pvStudents').doc(docId).onSnapshot(sn=>{if(sn.exists&&(sn.data().status||'open')!=='verified'){watch();watch=null;D=sn.data();paint()}},()=>{});
   const SL={open:'Not submitted / জমা হয়নি',submitted:'Submitted / জমা হয়েছে',returned:'Returned / ফেরত',verified:'Verified / যাচাই হয়েছে'};
   let h='<div class="pv-card"><h2>'+esc(v.name)+' <span class="pv-bd pv-'+st+'">'+(SL[st]||st)+'</span></h2>';
   if(st==='submitted')h+='<div class="pv-st wt">✔ You submitted this on '+new Date((D.userOk||{}).at||Date.now()).toLocaleDateString('en-GB')+'. It is <b>waiting for school verification</b>. You may still correct and submit again.<br>✔ এটি জমা দেওয়া হয়েছে। <b>বিদ্যালয়ের যাচাইয়ের অপেক্ষায়</b> আছে। প্রয়োজনে সংশোধন করে আবার জমা দেওয়া যাবে।</div>';
@@ -7729,7 +7730,7 @@ try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.queryS
   else if(a==='rt'){const n=prompt('Reason / what to correct (the student will see this):','');if(n===null)return;await C.db.collection('pvStudents').doc(s._id).update({status:'returned',returnNote:n.trim()});s.status='returned';s.returnNote=n.trim();draw()}
   else if(a==='rf'){const x=(typeof STUDENT_DB!=='undefined'?STUDENT_DB:[]).find(z=>fk(z)===s.fk);if(!x){msg('This student is not in the loaded Data & Year database (load it first, or his class / section / roll changed).',true);return}
     const b0=baseOf(x);await C.db.collection('pvStudents').doc(s._id).update({base:b0});s.base=b0;draw();msg('Refreshed '+b0.name+' from Data & Year (1 write). Allotment / roll changes are picked up by Publish for his class.')}
-   else if(a==='re'){if(!confirm('UNLOCK '+s.base.name+'? The student can then edit his profile and submit again (earlier verified data stays until you verify the new submission).'))return;await C.db.collection('pvStudents').doc(s._id).update({status:'open'});s.status='open';draw()}
+   else if(a==='re'){if(!confirm('UNLOCK '+s.base.name+'? The student can then edit his profile and submit again (earlier verified data stays until you verify the new submission).'))return;try{const r=C.db.collection('pvStudents').doc(s._id);await r.update({status:'open'});const t=(await r.get({source:'server'})).data().status;s.status=t;draw();msg(t==='open'?'Unlocked \u2714 '+s.base.name+' can now edit and submit again.':'NOT unlocked - status is still '+t,t!=='open')}catch(e){msg('Unlock failed: '+(e.code||e.message),true)}}
   else if(a==='rs'){const n=prompt('Result text shown to the student (e.g. PASSED / PROMOTED / DETAINED). Blank = automatic:',s.resultOv||'');if(n===null)return;await C.db.collection('pvStudents').doc(s._id).update({resultOv:n.trim()});s.resultOv=n.trim();msg('Result saved.')}};
  /* verify -> auto-save into records */
  async function approve(s,quiet){
@@ -7758,6 +7759,7 @@ try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.queryS
      rows.forEach(r=>{if(fk(r)===key){Object.assign(r,f);hit=true}});if(hit){await ref.update({rows});done=true}}
     out.push(done?'student database updated':'student not found in online database')}}catch(e){out.push('student database: '+(e.code||e.message))}
   try{if(typeof STUDENT_DB!=='undefined')STUDENT_DB.forEach(r=>{if(fk(r)===key)Object.assign(r,f)})}catch(e){}
+   try{lookupStudent()}catch(e){}
   return out.filter(Boolean).join(' · ')}
  async function approveAll(){
   if(!admin)return;const t=rowsNow().filter(s=>s.status==='submitted'&&!Object.keys(s.edit||{}).some(k=>['name','dob'].indexOf(k)>=0));
