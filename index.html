@@ -7601,15 +7601,16 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
  card.innerHTML='<h3>📲 Student profile verification — before promotion <small style="color:#555">(admin only)</small></h3>'+
  '<p class="am-msg" style="margin:0 0 8px;color:#333">Students open <b>one common link</b>, find themselves by <b>any two details</b> (DOB or BS ID + name / class / roll), <b>check &amp; correct</b> their profile (mobile, address…), see their <b>result, position, new class / section / roll and admission fee</b>, then <b>Submit</b>. You verify here — approved data is <b>auto-saved</b> into the student database and the placed-student record.</p>'+
  '<div class="am-grid"><label>Student data year <select id="pvDY"><option>2026</option><option>2025</option><option>2027</option></select></label>'+
- '<label>Classes to publish <select id="pvCl"><option value="*">All classes in database</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option><option>XI</option></select></label>'+
+ '<div style="grid-column:1/-1"><b style="font-size:11.5px">Classes in this promotion run</b> <label style="font-size:11px;font-weight:700;margin-right:10px;white-space:nowrap"><input type="checkbox" class="pvCk" value="V" checked> V</label><label style="font-size:11px;font-weight:700;margin-right:10px;white-space:nowrap"><input type="checkbox" class="pvCk" value="VI" checked> VI</label><label style="font-size:11px;font-weight:700;margin-right:10px;white-space:nowrap"><input type="checkbox" class="pvCk" value="VII" checked> VII</label><label style="font-size:11px;font-weight:700;margin-right:10px;white-space:nowrap"><input type="checkbox" class="pvCk" value="VIII" checked> VIII</label><label style="font-size:11px;font-weight:700;margin-right:10px;white-space:nowrap"><input type="checkbox" class="pvCk" value="IX" checked> IX</label><label style="font-size:11px;font-weight:700;margin-right:10px;white-space:nowrap"><input type="checkbox" class="pvCk" value="X"> X</label><label style="font-size:11px;font-weight:700;margin-right:10px;white-space:nowrap"><input type="checkbox" class="pvCk" value="XI"> XI</label><label style="font-size:11px;font-weight:700;margin-right:10px;white-space:nowrap"><input type="checkbox" class="pvCk" value="XII"> XII</label><br><small style="color:#555">Only ticked classes are published, loaded and bulk-processed. X, XI and XII are not being promoted now, so they are unticked &mdash; this saves Firebase reads / writes. Tick one only when you need it.</small></div>'+
  '<label>Show allotments <select id="pvAl"><option value="final">Final (locked) sheets only</option><option value="all">Include draft sheets (provisional)</option></select></label></div>'+
- '<div class="am-row"><button class="dv-b" type="button" id="pvPub">📤 Publish / refresh profiles</button><label style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px"><input type="checkbox" id="pvRb" checked> Rebuild search index (tick first time / after changes)</label><button class="dv-b g" type="button" id="pvLoad">⟳ Load status</button><button class="dv-b amb" type="button" id="pvAppAll">✔ Approve all submitted (no name/DOB change)</button></div>'+
+ '<div class="am-row"><button class="dv-b" type="button" id="pvPub">📤 Publish / refresh profiles</button><label style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px"><input type="checkbox" id="pvRb"> Rebuild search index (only after a name / DOB / BS-ID change &mdash; new students are always indexed)</label><button class="dv-b g" type="button" id="pvLoad">⟳ Load status</button><button class="dv-b amb" type="button" id="pvAppAll">✔ Approve all submitted (no name/DOB change)</button></div>'+
  '<p class="am-msg" id="pvAMsg"></p>'+
  '<div class="am-box" style="border:1px solid #c9d6cc;border-radius:10px;padding:10px 12px;margin-bottom:8px"><b>🔗 Make a link</b> — enter class, section, roll'+
  '<div class="am-row" style="margin-top:6px"><input id="pvLC" placeholder="Class e.g. VII" style="width:110px;padding:7px;border:1px solid #c9d6cc;border-radius:8px"><input id="pvLS" placeholder="Sec" style="width:70px;padding:7px;border:1px solid #c9d6cc;border-radius:8px"><input id="pvLR" placeholder="Roll" style="width:80px;padding:7px;border:1px solid #c9d6cc;border-radius:8px"><button class="dv-b" type="button" id="pvLG">Get link</button></div><div id="pvLOut" style="margin-top:6px"></div>'+
  '<div class="am-row" style="margin-top:8px"><span class="am-link" id="pvGen"></span><button class="dv-b g" type="button" id="pvGenCp">Copy the ONE common search link — send to all students</button></div><div id="pvQr" style="margin-top:6px"></div></div>'+
- '<div class="am-row"><input id="pvQ" type="search" placeholder="search name / roll / mobile" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px;min-width:190px"><select id="pvF" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px"><option value="all">All</option><option value="open">Not submitted</option><option value="submitted" selected>Submitted — waiting for admin</option><option value="returned">Returned</option><option value="verified">Verified</option></select><span id="pvCnt" class="am-msg" style="margin:0"></span></div>'+
- '<div id="pvTbl" class="am-box" style="max-height:520px"></div>'+
+ '<div class="am-row"><input id="pvQ" type="search" placeholder="search name / roll / mobile" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px;min-width:190px"><select id="pvF" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px"><option value="all">All</option><option value="open">Not submitted</option><option value="submitted" selected>Submitted — waiting for admin</option><option value="returned">Returned</option><option value="verified">Verified</option></select><select id="pvVC" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px"><option value="*">All loaded classes</option></select><span id="pvCnt" class="am-msg" style="margin:0"></span></div>'+
+ '<div class="am-row" style="margin:4px 0"><button class="dv-b amb" type="button" id="pvUnAll" title="Let every VERIFIED student in the list below edit and submit again">&#128275; Unlock all verified (shown)</button><button class="dv-b red" type="button" id="pvRtAll" title="Send back every SUBMITTED profile in the list below">&#8617; Return all submitted (shown)</button><span class="am-msg" style="margin:0">Works only on what is shown: pick a class, status or search first. For ONE student use the Unlock / Refresh buttons in his row.</span></div>'+
+  '<div id="pvTbl" class="am-box" style="max-height:520px"></div>'+
  '<details class="am-d" style="margin-top:8px"><summary><b>🧹 Clean-up after promotion is over (admin)</b> — free Firebase storage</summary>'+
  '<p class="am-msg" style="margin:6px 0;color:#333">Use this <b>only after every class is finalised, the profiles are verified and Data &amp; Year is published</b>. <b>Step 1</b> downloads a backup file. <b>Step 2</b> deletes the student profile-check records (with their uploaded photos / signatures) and their search index for the <b>student data year</b> selected above. The new-session students, roll counters and Data &amp; Year are <b>not</b> touched. Profiles still waiting for verification block the clean-up.</p>'+
  '<label style="font-size:12px;font-weight:700;display:flex;gap:6px;align-items:flex-start;margin:4px 0"><input type="checkbox" id="pvCkSh" style="margin-top:3px"> Also delete the finalised allotment sheets of the new session. They are small and are your unlock / edit trail, so keep them unless you really need the space.</label>'+
@@ -7617,11 +7618,16 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
  '<details class="am-d"><summary><b>One-time Firebase setup (Firestore rules) — required</b></summary><pre>'+
  'match /pvIdx/{h} {\n  allow get: if true;            // exact key only (needs DOB) — no listing\n  allow list: if false;\n  allow create, update, delete: if isAdmin();   // t = list of student ids\n}\nmatch /pvStudents/{id} {\n  allow get: if true;\n  allow list: if isAdmin() || isVerifier();\n  allow create, delete: if isAdmin();\n  allow update: if isAdmin()\n    || (resource.data.get(\'status\', \'open\') in [\'open\', \'returned\', \'submitted\']\n        &amp;&amp; request.resource.data.status == \'submitted\'\n        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([\'edit\', \'status\', \'userOk\', \'updated\'])\n        &amp;&amp; request.resource.data.edit is map\n        &amp;&amp; request.resource.data.edit.keys().hasOnly([\'name\',\'sex\',\'father\',\'mother\',\'dob\',\'sikshaId\',\'caste\',\'mobile\',\'mobile2\',\'village\',\'po\',\'ps\',\'dist\',\'pin\',\'aadhaar\',\'accNo\',\'ifsc\',\'remarks\',\'pmPhoto\',\'pmSign\'])\n        &amp;&amp; request.resource.data.edit.get(\'pmPhoto\', \'\').size() &lt; 150000\n        &amp;&amp; request.resource.data.edit.get(\'pmSign\', \'\').size() &lt; 150000\n        &amp;&amp; (!(\'dob\' in request.resource.data.edit) || resource.data.base.get(\'dob\', \'\') == \'\')\n        &amp;&amp; (!(\'sikshaId\' in request.resource.data.edit) || resource.data.base.get(\'sikshaId\', \'\') == \'\')\n        &amp;&amp; request.resource.data.userOk is map);\n}\n// admConfig/main must stay publicly readable (already so) — it carries the published fees (feePub).</pre></details>';
  host.appendChild(card);
+try{const sv=JSON.parse(localStorage.getItem('pvCls')||'null');if(sv)card.querySelectorAll('.pvCk').forEach(x=>{x.checked=sv.indexOf(x.value)>=0})}catch(e){}
  const msg=(t,bad)=>{const e=$('pvAMsg');e.textContent=t;e.className='am-msg'+(bad?' bad':'')};
  const mail=()=>String(C&&C.auth.currentUser&&C.auth.currentUser.email||'').toLowerCase();
  const base=()=>location.href.split('#')[0].split('?')[0];
  const link=id=>base()+'?pv='+id;
  const dy=()=>$('pvDY').value;
+ const selCls=()=>Array.from(document.querySelectorAll('.pvCk')).filter(x=>x.checked).map(x=>x.value);
+ let clT=null;
+ const ss=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((r,y)=>(r[y]=x[y],r),{}):x);
+ async function qCls(db,y){const cls=selCls();try{return await db.collection('pvStudents').where('year','==',y).where('base.cls','in',cls).get()}catch(e){if(e.code!=='failed-precondition'&&e.code!=='invalid-argument')throw e;const q=await db.collection('pvStudents').where('year','==',y).get();return {docs:q.docs.filter(d=>cls.indexOf(String((d.data().base||{}).cls||'').toUpperCase())>=0)}}}
  const rand=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a).map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
  /* admin check */
  (function wait(){C=PVC.conn();if(!C){setTimeout(wait,800);return}
@@ -7629,55 +7635,64 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
    try{const s=await C.db.collection('users').doc(u.uid).get();const r=String(s.exists?s.data().role:'').trim().toLowerCase();admin=['admin','administrator','headmaster'].indexOf(r)>=0}catch(e){}
    if(FADMIN.indexOf(mail())>=0)admin=true;
    if(admin){card.style.display='block';$('pvGen').textContent=base()+'?pv=1';await ensureYearCfg();loadList()}})})();
- async function ensureYearCfg(){try{await C.db.collection('admConfig').doc('main').set({pvYear:dy()},{merge:true})}catch(e){}}
+ async function ensureYearCfg(){try{if(localStorage.getItem('pvYearSaved')===dy())return;await C.db.collection('admConfig').doc('main').set({pvYear:dy()},{merge:true});localStorage.setItem('pvYearSaved',dy())}catch(e){}}
  $('pvDY').onchange=async()=>{await ensureYearCfg();loadList()};
  /* publish */
  async function publish(){
   if(!admin||busy)return;busy=true;const db=C.db,y=dy();
   try{
    msg('Reading existing profiles and allotment sheets…');
-   const ay=+($('pmYear')||{}).value||(+y+1),[ex,sh]=await Promise.all([db.collection('pvStudents').where('year','==',y).get(),db.collection('admAlloc').where('year','==',ay).get()]);
+   const cls=selCls();if(!cls.length){msg('Tick at least one class first.',true);busy=false;return}
+    const ay=+($('pmYear')||{}).value||(+y+1),[ex,sh]=await Promise.all([qCls(db,y),db.collection('admAlloc').where('year','==',ay).get()]);
    const have={};ex.docs.forEach(d=>have[d.data().fk]={id:d.id,d:d.data()});
    const inc=$('pvAl').value==='all',al={},rk={};
    sh.docs.forEach(d=>{const s=d.data();if(!inc&&s.status!=='final')return;(s.rows||[]).forEach(r=>{if(r.on===false)return;const roll=String(r.roll||'').trim();if(!roll)return;
      al[r.key]={newCls:s.cls,newSec:s.sec||'',newRoll:roll,status:s.status,mk:r.mk==null?'':r.mk}})});
    sh.docs.forEach(d=>(d.data().rows||[]).forEach(r=>{const mk=parseFloat(r.mk);if(!isFinite(mk))return;const oc=String(r.key).split('|')[0]+'|'+(String(r.medium||'').trim()||'Bengali');(rk[oc]=rk[oc]||{})[r.key]=mk}));
    const pos={};Object.keys(rk).forEach(oc=>{const arr=Object.keys(rk[oc]).map(k=>[k,rk[oc][k]]).sort((a,b)=>b[1]-a[1]);arr.forEach((p,i)=>{const r=i>0&&arr[i-1][1]===p[1]?pos[arr[i-1][0]].pos:i+1;pos[p[0]]={pos:r,of:arr.length}})});
-   const cf=$('pvCl').value,all=(typeof STUDENT_DB!=='undefined'?STUDENT_DB:[]).filter(x=>cf==='*'||String(x.cls).trim().toUpperCase()===cf);
+   const all=(typeof STUDENT_DB!=='undefined'?STUDENT_DB:[]).filter(x=>cls.indexOf(String(x.cls).trim().toUpperCase())>=0);
    if(!all.length){msg('Student database is empty here — open Data & Year and load it first.',true);busy=false;return}
-   const rb=$('pvRb').checked;let ops=[],n=0,nw=0,i=0;const flush=async()=>{if(!ops.length)return;const b=db.batch();ops.forEach(f=>f(b));await b.commit();ops=[]};
+   const rb=$('pvRb').checked;let ops=[],n=0,nw=0,i=0,skip=0;const flush=async()=>{if(!ops.length)return;const b=db.batch();ops.forEach(f=>f(b));await b.commit();ops=[]};
    for(const x of all){
     const key=fk(x),b0=baseOf(x),a=Object.assign({},al[key]||{},pos[key]?{pos:pos[key].pos,of:pos[key].of}:{});if(al[key])a.result='PROMOTED';
     const h=have[key];let newId='';
-    if(h){const ref=db.collection('pvStudents').doc(h.id);ops.push(b=>b.set(ref,h.d.status==='verified'?{alloc:a}:{alloc:a,base:b0},{merge:true}))}
+    if(h){const same=ss(h.d.alloc||{})===ss(a)&&(h.d.status==='verified'||ss(h.d.base||{})===ss(b0));if(same)skip++;else{const ref=db.collection('pvStudents').doc(h.id);ops.push(b=>b.set(ref,h.d.status==='verified'?{alloc:a}:{alloc:a,base:b0},{merge:true}))}}
     else{const id=newId=rand(),ref=db.collection('pvStudents').doc(id);nw++;
      ops.push(b=>b.set(ref,{year:y,fk:key,base:b0,alloc:a,edit:{},status:'open',created:Date.now()}));
     }
     if(h?rb:true){const ks=await pairKeys(y,(h&&h.d.status==='verified')?h.d.base:b0),id=h?h.id:newId;ks.forEach(k=>ops.push(bb=>bb.set(db.collection('pvIdx').doc(k),{t:firebase.firestore.FieldValue.arrayUnion(id)},{merge:true})))}
     n++;if(ops.length>=380){await flush();msg('Published '+n+' / '+all.length+'…')}}
-   await flush();msg('Done ✔ '+n+' profile(s) refreshed, '+nw+' new link(s) created. Marks/allotments from '+sh.size+' sheet(s).');await loadList()}
+   await flush();msg('Done \u2014 classes '+cls.join(', ')+': '+n+' profile(s) checked, '+(n-skip)+' written, '+skip+' unchanged (not written), '+nw+' new link(s) created. Marks/allotments from '+sh.size+' sheet(s).');await loadList()}
   catch(e){msg('Publish failed: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the pvStudents / pvIdx rules first (see setup below).':''),true)}
   busy=false}
  /* list */
  async function loadList(){
-  if(!admin)return;try{const q=await C.db.collection('pvStudents').where('year','==',dy()).get();
-   list=q.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>String(a.base.cls).localeCompare(String(b.base.cls))||String(a.base.sec).localeCompare(String(b.base.sec))||(+a.base.roll||0)-(+b.base.roll||0));draw()}
+   if(!admin)return;const cls=selCls();
+   if(!cls.length){list=[];$('pvTbl').innerHTML='';$('pvCnt').textContent='';msg('Tick at least one class above.',true);return}
+   try{const q=await qCls(C.db,dy());
+    list=q.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>String(a.base.cls).localeCompare(String(b.base.cls))||String(a.base.sec).localeCompare(String(b.base.sec))||(+a.base.roll||0)-(+b.base.roll||0));
+    const vc=$('pvVC'),cur=vc.value,have=Array.from(new Set(list.map(x=>x.base.cls)));vc.innerHTML='<option value="*">All loaded classes ('+list.length+')</option>'+have.map(c=>'<option value="'+esc(c)+'">Class '+esc(c)+'</option>').join('');vc.value=have.indexOf(cur)>=0?cur:'*';
+    draw();msg('Loaded '+list.length+' profile(s) of class '+cls.join(', ')+'.')}
   catch(e){$('pvTbl').innerHTML='';msg('Could not load: '+(e.code||e.message)+(e.code==='permission-denied'?' — publish the pvStudents rules first.':''),true)}}
+ function rowsNow(){const f=$('pvF').value,q=$('pvQ').value.trim().toUpperCase(),vc=$('pvVC').value;
+   return list.filter(s=>(vc==='*'||s.base.cls===vc)&&(f==='all'||(s.status||'open')===f)&&(!q||(s.base.name+' '+s.base.roll+' '+(s.edit&&s.edit.mobile||s.base.mobile)+' '+s.base.cls).toUpperCase().indexOf(q)>=0))}
  function draw(){
   const f=$('pvF').value,q=$('pvQ').value.trim().toUpperCase(),c={open:0,submitted:0,returned:0,verified:0};list.forEach(s=>c[s.status||'open']++);
   $('pvCnt').innerHTML='Total <b>'+list.length+'</b> · not submitted '+c.open+' · <b>waiting '+c.submitted+'</b> · returned '+c.returned+' · verified '+c.verified;
-  const rows=list.filter(s=>(f==='all'||(s.status||'open')===f)&&(!q||(s.base.name+' '+s.base.roll+' '+(s.edit&&s.edit.mobile||s.base.mobile)+' '+s.base.cls).toUpperCase().indexOf(q)>=0));
+  const rows=rowsNow();
   $('pvTbl').innerHTML='<table class="am-t"><tr><th>Class</th><th>Roll</th><th>Name</th><th>Mobile</th><th>Status</th><th>Changes</th><th>Actions</th></tr>'+rows.map(s=>{const b=s.base,e=s.edit||{},st=s.status||'open',ch=Object.keys(e).filter(k=>k!=='pmPhoto'&&k!=='pmSign').map(k=>{const fl=FIELDS.find(x=>x[0]===k);return '<div><small>'+esc(fl?fl[1]:k)+':</small> <s style="color:#888">'+esc(b[k]||'—')+'</s> → <b>'+esc(e[k]||'—')+'</b></div>'}).join('')+(e.pmPhoto||e.pmSign?'<div><small>Photo / signature:</small> '+(e.pmPhoto?'<img src="'+e.pmPhoto+'" style="height:40px;vertical-align:middle"> ':'')+(e.pmSign?'<img src="'+e.pmSign+'" style="height:30px;vertical-align:middle;background:#fff;border:1px solid #ccc">':'')+'</div>':'');
    return '<tr><td>'+esc(b.cls+(b.sec?'-'+b.sec:''))+'</td><td>'+esc(b.roll)+'</td><td class="l">'+esc(b.name)+'</td><td>'+esc(e.mobile||b.mobile)+'</td><td><span class="pv-bd pv-'+st+'">'+st+'</span></td><td class="l">'+(ch||'<small>—</small>')+'</td><td style="white-space:nowrap">'+
    '<button class="dv-b g" data-a="cp" data-i="'+s._id+'">Copy link</button> <button class="dv-b g" data-a="vw" data-i="'+s._id+'" title="View the student profile / admission form before verifying">👁 View</button> <button class="dv-b g" data-a="pf" data-i="'+s._id+'" title="Print the filled admission form">🖨 Form</button> '+(st==='submitted'?'<button class="dv-b" data-a="ok" data-i="'+s._id+'">✔ Verify</button> <button class="dv-b red" data-a="rt" data-i="'+s._id+'">↩ Return</button> ':'')+
-   (st==='verified'?'<button class="dv-b amb" data-a="re" data-i="'+s._id+'">Reopen</button> ':'')+'<button class="dv-b g" data-a="rs" data-i="'+s._id+'" title="Set result text">✎ Result</button></td></tr>'}).join('')+'</table>'}
+   (st==='verified'?'<button class="dv-b amb" data-a="re" data-i="'+s._id+'" title="Unlock: the student can edit and submit again">&#128275; Unlock</button> ':'<button class="dv-b g" data-a="rf" data-i="'+s._id+'" title="Re-read this student from Data &amp; Year (use after his data was revised)">&#8635; Refresh</button> ')+'<button class="dv-b g" data-a="rs" data-i="'+s._id+'" title="Set result text">✎ Result</button></td></tr>'}).join('')+'</table>'}
  function pvForm(s,a){try{localStorage.setItem('pvAdm',JSON.stringify({id:s._id,t:Date.now(),p:a==='pf'}))}catch(e){}window.open(link(s._id),'_blank')}
   $('pvTbl').onclick=async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const s=list.find(x=>x._id===b.dataset.i);if(!s)return;const a=b.dataset.a;
   if(a==='cp'){const l=link(s._id);try{await navigator.clipboard.writeText(l);msg('Link copied for '+s.base.name+' ✔')}catch(e){prompt('Copy this link:',l)}}
   else if(a==='vw'||a==='pf')pvForm(s,a);
    else if(a==='ok')approve(s);
   else if(a==='rt'){const n=prompt('Reason / what to correct (the student will see this):','');if(n===null)return;await C.db.collection('pvStudents').doc(s._id).update({status:'returned',returnNote:n.trim()});s.status='returned';s.returnNote=n.trim();draw()}
-  else if(a==='re'){if(!confirm('Reopen for the student to edit again?'))return;await C.db.collection('pvStudents').doc(s._id).update({status:'open'});s.status='open';draw()}
+  else if(a==='rf'){const x=(typeof STUDENT_DB!=='undefined'?STUDENT_DB:[]).find(z=>fk(z)===s.fk);if(!x){msg('This student is not in the loaded Data & Year database (load it first, or his class / section / roll changed).',true);return}
+    const b0=baseOf(x);await C.db.collection('pvStudents').doc(s._id).update({base:b0});s.base=b0;draw();msg('Refreshed '+b0.name+' from Data & Year (1 write). Allotment / roll changes are picked up by Publish for his class.')}
+   else if(a==='re'){if(!confirm('UNLOCK '+s.base.name+'? The student can then edit his profile and submit again (earlier verified data stays until you verify the new submission).'))return;await C.db.collection('pvStudents').doc(s._id).update({status:'open'});s.status='open';draw()}
   else if(a==='rs'){const n=prompt('Result text shown to the student (e.g. PASSED / PROMOTED / DETAINED). Blank = automatic:',s.resultOv||'');if(n===null)return;await C.db.collection('pvStudents').doc(s._id).update({resultOv:n.trim()});s.resultOv=n.trim();msg('Result saved.')}};
  /* verify -> auto-save into records */
  async function approve(s,quiet){
@@ -7707,7 +7722,7 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
   try{if(typeof STUDENT_DB!=='undefined')STUDENT_DB.forEach(r=>{if(fk(r)===key)Object.assign(r,f)})}catch(e){}
   return out.filter(Boolean).join(' · ')}
  async function approveAll(){
-  if(!admin)return;const t=list.filter(s=>s.status==='submitted'&&!Object.keys(s.edit||{}).some(k=>['name','dob'].indexOf(k)>=0));
+  if(!admin)return;const t=rowsNow().filter(s=>s.status==='submitted'&&!Object.keys(s.edit||{}).some(k=>['name','dob'].indexOf(k)>=0));
   if(!t.length){msg('Nothing to approve (name/DOB changes need individual check).');return}
   if(!confirm('Verify '+t.length+' submitted profile(s) and save them to the records?\n(Profiles that change name or date of birth are skipped — check those one by one.)'))return;
   let n=0;for(const s of t){if(await approve(s,true))n++;msg('Verified '+n+' / '+t.length+'…')}draw();msg('Verified & saved '+n+' profile(s) ✔')}
@@ -7719,7 +7734,19 @@ const perr=t=>{$('pvErr').innerHTML='<div class="pm-err" style="margin:0 0 10px"
   $('pvLCp').onclick=async()=>{try{await navigator.clipboard.writeText(l);msg('Link copied ✔')}catch(e){prompt('Copy:',l)}}};
  $('pvGenCp').onclick=async()=>{const l=base()+'?pv=1';try{await navigator.clipboard.writeText(l);msg('Search link copied ✔')}catch(e){prompt('Copy:',l)}
   try{$('pvQr').innerHTML='';new QRCode($('pvQr'),{text:l,width:140,height:140})}catch(e){}};
- $('pvPub').onclick=publish;$('pvLoad').onclick=loadList;$('pvAppAll').onclick=approveAll;$('pvF').onchange=draw;$('pvQ').oninput=draw;
+ $('pvPub').onclick=publish;$('pvLoad').onclick=loadList;$('pvAppAll').onclick=approveAll;
+ $('pvVC').onchange=draw;
+ card.querySelectorAll('.pvCk').forEach(x=>{x.onchange=()=>{try{localStorage.setItem('pvCls',JSON.stringify(selCls()))}catch(e){}clearTimeout(clT);clT=setTimeout(loadList,700)}});
+ async function bulkSet(rows,patch){const db=C.db;for(let i=0;i<rows.length;i+=400){const b=db.batch();rows.slice(i,i+400).forEach(s=>b.update(db.collection('pvStudents').doc(s._id),patch));await b.commit();msg('Updated '+Math.min(i+400,rows.length)+' / '+rows.length+'...')}rows.forEach(s=>Object.assign(s,patch))}
+ $('pvUnAll').onclick=async()=>{if(!admin||busy)return;const t=rowsNow().filter(s=>(s.status||'open')==='verified'),vc=$('pvVC').value;
+  if(!t.length){msg('No VERIFIED student in the list shown. Choose Status = Verified (and a class) first.',true);return}
+  if(!confirm('UNLOCK '+t.length+' verified student(s)'+(vc==='*'?' of ALL loaded classes':' of class '+vc)+'?\nEach can then edit and submit again.'))return;
+  busy=true;try{await bulkSet(t,{status:'open'});draw();msg('Unlocked '+t.length+' student(s).')}catch(e){msg('Unlock failed: '+(e.code||e.message),true)}busy=false};
+ $('pvRtAll').onclick=async()=>{if(!admin||busy)return;const t=rowsNow().filter(s=>(s.status||'open')==='submitted');
+  if(!t.length){msg('No SUBMITTED profile in the list shown.',true);return}
+  const n=prompt('Return '+t.length+' submitted profile(s) to the students.\nReason / what to correct (they will see this):','');if(n===null)return;
+  busy=true;try{await bulkSet(t,{status:'returned',returnNote:n.trim()});draw();msg('Returned '+t.length+' profile(s).')}catch(e){msg('Return failed: '+(e.code||e.message),true)}busy=false};
+$('pvF').onchange=draw;$('pvQ').oninput=draw;
  /* ---------- clean-up after promotion is over: backup first, then delete profile-check data ---------- */
  let bkDone=null;
  async function pvBackup(){
