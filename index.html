@@ -5207,9 +5207,16 @@ const ND=c=>['V','VI','VII','VIII'].includes(c);
 /* RULE: Class IX-XII — a student ABSENT in the examination is recorded as AB and the result is FAILED (not promoted / repeater) */
 const ABR=c=>['IX','X','XI','XII'].includes(c);
 function pt_setPC(c){PC=c;R.merit()}
+/* display-only columns for merit / roll lists: read from student data, never saved */
+let SHOWFA=true,SHOWID=false;
+function pt_col(k,v){if(k=='fa')SHOWFA=v;else SHOWID=v;R.merit()}
+const xHead=()=>[...(SHOWFA?["Father's Name"]:[]),...(SHOWID?['Portal ID']:[])];
+function xVals(c,sec,roll,n){const s=STUDENT_DB.find(s=>s.cls==c&&String(s.sec||'')==String(sec||'')&&+s.roll==+roll&&s.name==n)||{};return[...(SHOWFA?[esc(s.father||'—')]:[]),...(SHOWID?[esc(s.sikshaId||'—')]:[])]}
+const xTh=()=>xHead().map(v=>'<th>'+v+'</th>').join(''),xTd=(c,sec,roll,n)=>xVals(c,sec,roll,n).map(v=>'<td>'+v+'</td>').join('');
 R.merit=()=>{
  const CH=['V','VI','VII','VIII','IX','XI'],t=nxt(PC),pr=(D.prom||{})[PC],pm=ND(PC)?0:(D.pass||30),sk=D.secs||{};
  let h=`<h2>🔁 Merit List & Promotion</h2><div class="row">${CH.map(c=>`<button class="chip ${c==PC?'on':''}" onclick="pt_setPC('${c}')">Class ${c}</button>`).join('')}</div>`;
+ h+=`<div class="row"><b>Show in lists:</b> <label><input type="checkbox" ${SHOWFA?'checked':''} onchange="pt_col('fa',this.checked)"> Father's name</label> <label><input type="checkbox" ${SHOWID?'checked':''} onchange="pt_col('id',this.checked)"> Portal ID</label></div>`;
  if(PC=='XI')h+=`<p class="mut">XI → XII keeps the <b>same section and same roll</b>.</p><button class="dv-b" onclick="pt_runXI()">Promote all XI → XII</button> ${pr?B('Done · '+pr.pass.length+' students','ok'):''}`;
  else{const m=meritOf(PC),mm=m.M,one=mm.length<2,done=md=>!!pr&&(pr.meds?!!pr.meds[md]:true);
   h+=chk((sk[PC]||{}).lock,'Sections of Class '+PC+' locked (Approvals & Setup)')+chk((sk[t]||{}).lock,'Sections of Class '+t+' locked (Approvals & Setup)');
@@ -5220,8 +5227,8 @@ R.merit=()=>{
    const L=m.L.filter(y=>y.med==x.md),title=`Class ${PC} — ${one?'':x.md+' Medium '}Merit List`;
    if(!x.ready)return `<div class="pend noprint"><h3>${title}</h3><p class="mut">⏳ Marks not final in Sec ${x.pend.join(', ')} — this medium's merit list opens when they are finalised. The other medium is not blocked.</p></div>`;
    let rk=0;
-   const rows=L.map((y,i)=>{if(!y.ab&&(i==0||L[i-1].ab||y.p!=L[i-1].p))rk=i+1;return `<tr><td>${y.ab?'—':rk}</td><td>${esc(y.n)}</td><td>${y.sec}-${y.roll}</td><td>${y.ab?'AB':y.p}</td><td>${y.ab?B('AB / FAILED → Repeat '+PC,'er'):y.p>=pm?B('Promote → '+t,'ok'):B('Repeat '+PC,'er')}</td></tr>`}).join('');
-   return `<div class="mblk"><h3>${title} ${done(x.md)?B('Promotion applied','ok'):''} <button class="dv-b noprint" onclick="pt_runProm('${PC}','${x.md}')">⚙ Apply Promotion${one?'':' — '+x.md} ${done(x.md)?'(re-run)':''}</button></h3><div class="tw"><table class="marks-table"><tr><th>Rank</th><th>Name</th><th>Sec–Roll</th><th>%</th><th>Result</th></tr>${rows}</table></div></div>`}).join('')+'</div>';
+   const rows=L.map((y,i)=>{if(!y.ab&&(i==0||L[i-1].ab||y.p!=L[i-1].p))rk=i+1;return `<tr><td>${y.ab?'—':rk}</td><td>${esc(y.n)}</td>${xTd(PC,y.sec,y.roll,y.n)}<td>${y.sec}-${y.roll}</td><td>${y.ab?'AB':y.p}</td><td>${y.ab?B('AB / FAILED → Repeat '+PC,'er'):y.p>=pm?B('Promote → '+t,'ok'):B('Repeat '+PC,'er')}</td></tr>`}).join('');
+   return `<div class="mblk"><h3>${title} ${done(x.md)?B('Promotion applied','ok'):''} <button class="dv-b noprint" onclick="pt_runProm('${PC}','${x.md}')">⚙ Apply Promotion${one?'':' — '+x.md} ${done(x.md)?'(re-run)':''}</button></h3><div class="tw"><table class="marks-table"><tr><th>Rank</th><th>Name</th>${xTh()}<th>Sec–Roll</th><th>%</th><th>Result</th></tr>${rows}</table></div></div>`}).join('')+'</div>';
  }
  h+=`<h2>📒 New-Session Registers — lock class-wise</h2><div class="tw"><table class="marks-table"><tr><th>Class</th><th>Students</th><th>Status</th><th></th></tr>`+['V','VI','VII','VIII','IX','X','XII'].map(c=>`<tr><td><b>${c}</b></td><td>${((D.reg||{})[c]||[]).length}</td><td>${(D.plock||{})[c]?B('LOCKED','ok'):B('Open','wa')}</td><td>${(D.plock||{})[c]?`<button class="dv-b g" onclick="pt_unlockReg('${c}')">🔓 Unlock</button> <button class="dv-b g" onclick="pt_printReg2('${c}')">🖨 Roll list</button>${((D.reg||{})[c]||[]).length?` <button class="dv-b" onclick="pt_sendPv('${c}')">📤 Send to student page</button>`:''} ${(D.pvSent||{})[c]?B('Sent · '+(D.pvSent[c].n||'')+' students','ok'):''}`:`<button class="dv-b" onclick="pt_lockReg('${c}')">🔒 Assign Rolls & Lock</button>`}</td></tr>`).join('')+'</table></div><p class="mut">Order: promoted students (merit order) first, then repeaters; Bengali alternate A,B…, Santali to last section. A register can be locked only after promotion of <b>every</b> medium of the previous class is applied.</p>';
  h+=pt_sizePanel();
@@ -5259,7 +5266,7 @@ function pt_unlockReg(T){
 }
 function pt_printReg2(c){
  const L=[...((D.reg||{})[c]||[])].sort((a,b)=>a.sec.localeCompare(b.sec)||a.roll-b.roll);
- pt_printHTML('Class '+c+' Roll List',`<h3>Class ${c} — Session ${D.session||2027} Roll List</h3><table><tr><th>Sec</th><th>Roll</th><th>Name</th><th>Medium</th><th>Previous</th></tr>${L.map(x=>`<tr><td>${x.sec}</td><td>${x.roll}</td><td>${esc(x.n)}</td><td>${medN(x.med)}</td><td>${x.from||''}${x.rep?' (Repeater)':''}</td></tr>`).join('')}</table>`);
+ pt_printHTML('Class '+c+' Roll List',`<h3>Class ${c} — Session ${D.session||2027} Roll List</h3><table><tr><th>Sec</th><th>Roll</th><th>Name</th>${xTh()}<th>Medium</th><th>Previous</th></tr>${L.map(x=>`<tr><td>${x.sec}</td><td>${x.roll}</td><td>${esc(x.n)}</td>${xTd(...String(x.from||'').split('-'),x.n)}<td>${medN(x.med)}</td><td>${x.from||''}${x.rep?' (Repeater)':''}</td></tr>`).join('')}</table>`);
 }
 
 function pt_printHTML(t,b){const w=open('','_blank');if(!w)return alert('Allow pop-ups to print.');w.document.write(`<html><head><title>${t}</title><style>body{font-family:Arial;margin:14px}.rc{border:2px solid #145828;border-radius:8px;padding:12px;margin-bottom:16px;max-width:640px}.rh{text-align:center;color:#145828}h3{text-align:center;margin:8px 0}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #999;padding:5px;font-size:13px;text-align:left}th{background:#e8f2e9}.sg{display:flex;justify-content:space-between;margin-top:34px;font-size:12px}.noprint{display:none}.mblk~.mblk{page-break-before:always}</style></head><body>${b}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),400)}
@@ -5285,9 +5292,9 @@ function mpHTML(c,opt){
  if(!q.list.length)return '';
  const blk=(title,head,rows)=>`<div class="mblk"><h3>${title}</h3><p style="text-align:center;font-size:12px;margin:2px 0 8px">Session ${ses} · ${q.note} Total: ${rows.length}</p><table><thead><tr>${head.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table><div class="sg"><span>Class Teacher</span><span>Head of the Institution</span></div></div>`;
  if(opt=='pass')return q.meds.map(md=>{const L=q.list.filter(x=>x.med==md);if(!L.length)return '';
-  return blk(`Class ${c} → ${q.T} — ${q.meds.length>1?md+' Medium ':''}Pass Candidates (Merit Order)`,['Rank','Name','Old Sec–Roll','%','New Sec–Roll'],L.map(x=>[x.rank,esc(x.n),x.old,x.p,x.nw?x.nw.sec+'-'+x.nw.roll:'—']))}).join('');
+  return blk(`Class ${c} → ${q.T} — ${q.meds.length>1?md+' Medium ':''}Pass Candidates (Merit Order)`,['Rank','Name',...xHead(),'Old Sec–Roll','%','New Sec–Roll'],L.map(x=>[x.rank,esc(x.n),...xVals(c,x.sec,x.roll,x.n),x.old,x.p,x.nw?x.nw.sec+'-'+x.nw.roll:'—']))}).join('');
  const L=q.list.filter(x=>x.nw);
- return [...new Set(L.map(x=>x.nw.sec))].sort().map(sec=>blk(`Class ${q.T} — Section ${sec} — New Roll List`,['New Roll','Name','Medium','Old Sec–Roll','%'],L.filter(x=>x.nw.sec==sec).sort((a,b)=>a.nw.roll-b.nw.roll).map(x=>[x.nw.roll,esc(x.n),x.med,c+' '+x.old,x.p]))).join('');
+ return [...new Set(L.map(x=>x.nw.sec))].sort().map(sec=>blk(`Class ${q.T} — Section ${sec} — New Roll List`,['New Roll','Name',...xHead(),'Medium','Old Sec–Roll','%'],L.filter(x=>x.nw.sec==sec).sort((a,b)=>a.nw.roll-b.nw.roll).map(x=>[x.nw.roll,esc(x.n),...xVals(c,x.sec,x.roll,x.n),x.med,c+' '+x.old,x.p]))).join('');
 }
 function pt_printMerit(){
  const opt=($('mpOpt')||{}).value||'all';
@@ -5377,7 +5384,7 @@ async function pt_clearReg(){
  try{await W({reg:DEL(),plock:DEL(),pvSent:DEL()});alert('Cleared ✔')}catch(e){alert('Failed: '+(e.code||e.message))}
 }
 
-Object.assign(window,{pt_R:R,pt_gv,pt_ddToggle,pt_loginAs,pt_executeLogin,pt_googleLogin,pt_forgot,pt_submitTeacherReg,pt_logout,pt_go,pt_tAct,pt_tDel,pt_unlockM,pt_secLock,pt_saveMarks,pt_medChg,pt_rank,pt_abTog,pt_snap,pt_mk,pt_setPC,pt_runProm,pt_runXI,pt_lockReg,pt_unlockReg,pt_printReg2,pt_printHTML,pt_printMerit,pt_saveSess,pt_setPass,pt_sizePanel,pt_backup,pt_migrateStore,pt_clearMarks,pt_clearReg,pt_sendPv,pt_impFile,pt_impPaste,pt_impDrop});
+Object.assign(window,{pt_col,pt_R:R,pt_gv,pt_ddToggle,pt_loginAs,pt_executeLogin,pt_googleLogin,pt_forgot,pt_submitTeacherReg,pt_logout,pt_go,pt_tAct,pt_tDel,pt_unlockM,pt_secLock,pt_saveMarks,pt_medChg,pt_rank,pt_abTog,pt_snap,pt_mk,pt_setPC,pt_runProm,pt_runXI,pt_lockReg,pt_unlockReg,pt_printReg2,pt_printHTML,pt_printMerit,pt_saveSess,pt_setPass,pt_sizePanel,pt_backup,pt_migrateStore,pt_clearMarks,pt_clearReg,pt_sendPv,pt_impFile,pt_impPaste,pt_impDrop});
 })();
 </script>
 <style>
