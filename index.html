@@ -4572,10 +4572,11 @@ const PROMO=(function(){
     if(sv[k])return;if(taken[k]){skipped++;return}
     rows.push({key:k,name:up(x.name),sex:x.sex||'',father:up(x.father),mother:up(x.mother),dob:x.dob||'',sikshaId:x.sikshaId||'',mobile:x.mobile||'',caste:x.caste||'',village:x.village||'',oc:old,os:String(x.sec||'').trim().toUpperCase(),or:String(x.roll),on:false,roll:'',mk:''})});
    rows.sort((a,b)=>String(a.os).localeCompare(String(b.os))||(parseInt(a.or,10)||0)-(parseInt(b.or,10)||0));
-   cur={y,c,s,key};dirty=false;
+   const upd=(sheet&&sheet.status==='final')?0:pullMarks(rows);
+    cur={y,c,s,key};dirty=upd>0;
    $('pmCur').textContent='Editing: Class '+label(c,s)+' · session '+ses(y);
    $('pmSheetCard').style.display='block';draw();drawSheets();
-   msg(pool?(rows.filter(x=>!x.on).length+' student(s) of class '+old+' available to add'+(skipped?' · '+skipped+' already allotted elsewhere (hidden)':'')+'.'):'No class '+old+' students in the loaded database. Open Data & Year → Load from Firebase first.',!pool)}
+   msg(pool?(rows.filter(x=>!x.on).length+' student(s) of class '+old+' available to add'+(upd?' · '+upd+' mark(s) updated from Marks Entry: press Renumber all (order: Merit marks), then Finalize':'')+(skipped?' · '+skipped+' already allotted elsewhere (hidden)':'')+'.'):'No class '+old+' students in the loaded database. Open Data & Year → Load from Firebase first.',!pool)}
   catch(e){msg('Load failed: '+(e.code||e.message),true)}}
 
  /* ---------- table ---------- */
@@ -4795,7 +4796,8 @@ const PROMO=(function(){
     cands.push({key:k,name:up(x.name),sex:x.sex||'',father:up(x.father),mother:up(x.mother),dob:x.dob||'',sikshaId:x.sikshaId||'',mobile:x.mobile||'',caste:x.caste||'',village:x.village||'',medium:medN(x.medium),oc:old,os,or:String(x.roll),mk:mk[k]==null?'':String(mk[k])})});
    cands.sort((a,b)=>String(a.os).localeCompare(String(b.os))||(parseInt(a.or,10)||0)-(parseInt(b.or,10)||0));
    const oldSecs=Array.from(new Set(cands.map(x=>x.os))).sort();
-   au={y,c,old,cands,fx,oldSecs,plan:null};const mm=medsOf(cands,x=>x.medium);
+   pullMarks(cands);
+    au={y,c,old,cands,fx,oldSecs,plan:null};const mm=medsOf(cands,x=>x.medium);
    const sel=$('auSecs');
    if(c==='XII'){sel.disabled=true;$('auRule').innerHTML='<b>Class XI → XII:</b> same section and the <b>same roll number</b> are carried over. No merit list needed.'}
    else{sel.disabled=false;const _sn={V:'A,B',VI:'A,B,C',VII:'A,B,C',VIII:'A,B,C',IX:'A,B,C',X:'A,B'}[c];if(_sn){sel.value=_sn}else if(oldSecs.length>=2){sel.value='A,B'}else if(sel.value==='A,B'&&oldSecs.length<2){sel.value=oldSecs[0]===''?'':'A'}
@@ -5196,6 +5198,12 @@ function pt_saveMarks(fin,md){
 /* strict total order (never equal): AB last, % high->low, name A-Z, old section, old roll. Used for merit position, new section split and new roll. */
 const mcmp=(a,b)=>(a.ab||0)-(b.ab||0)||(b.p||0)-(a.p||0)||String(a.n).localeCompare(String(b.n))||String(a.sec).localeCompare(String(b.sec))||(+a.roll||0)-(+b.roll||0);
 /* medium-wise: each medium is ready on its own when every section holding that medium's students is final for that medium */
+/* copy the latest saved % from Marks Entry into promotion rows; returns how many changed */
+function pullMarks(list){let n=0;const M=D.marks||{};list.forEach(x=>{
+ const st=STUDENT_DB.find(z=>String(z.cls).trim().toUpperCase()===x.oc&&String(z.sec||'').trim().toUpperCase()===x.os&&String(z.roll)===String(x.or));if(!st)return;
+ const r=((M[x.oc+'-'+secOfS(st)]||{}).rows||{})[st.roll];if(!r)return;
+ const v=(ABR(x.oc)&&r.ab)?'0':(r.p===''||r.p==null?null:String(+r.p));
+ if(v!==null&&v!=='NaN'&&String(x.mk)!==v){x.mk=v;n++}});return n}
 function meritOf(c){
  const secs=secsOf(c),M=D.marks||{},st={};
  const L=STUDENT_DB.filter(s=>s.cls==c).map(s=>{const k=secOfS(s),mk=M[c+'-'+k]||{},r=(mk.rows||{})[s.roll]||{},ab=ABR(c)&&r.ab?1:0,md=medOf(c,s.sec,r.m||s.medium),fin=mk.st=='final'||(mk.ms||{})[md]=='final';
