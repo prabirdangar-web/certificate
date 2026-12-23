@@ -4637,7 +4637,8 @@ const PROMO=(function(){
    const {y,c,s,key}=cur;
    const r=await Promise.all([db.collection('admAlloc').where('year','==',y).get(),db.collection('admStudents').where('year','==',y).get()]);
    const mine={};on.forEach(x=>mine[x.key]=1);
-   r[0].docs.forEach(d=>{if(d.id===key)return;(d.data().rows||[]).forEach(x=>{if(mine[x.key])throw new Error(x.name+' is already in class '+label(d.data().cls,d.data().sec)+'.')})});
+   const dup=[];r[0].docs.forEach(d=>{if(d.id===key)return;const o=d.data(),hit=(o.rows||[]).filter(x=>mine[x.key]);if(!hit.length)return;
+    if(!isAdmin()||o.status==='final'||o.cls!==c)throw new Error(hit[0].name+' is already in class '+label(o.cls,o.sec)+(o.status==='final'?' (FINAL)':'')+'.');dup.push(d.ref)});
    r[1].docs.forEach(d=>{const p=d.data();if(p.allocKey===key)return;if(p.from&&mine[p.from])throw new Error(p.name+' is already placed in class '+label(p.cls,p.sec)+'.')});
    const prev=r[1].docs.filter(d=>d.data().allocKey===key);
    const ids=on.map(x=>docId(y,c,s,parseInt(x.roll,10))),sref=db.collection('admAlloc').doc(key),cref=db.collection('admCounters').doc(key);
@@ -4645,14 +4646,17 @@ const PROMO=(function(){
     const ss=await tx.get(sref),cs=await tx.get(cref);
     if(ss.exists&&ss.data().status==='final')throw new Error('Already finalized by someone else.');
     const snaps=await Promise.all(ids.map(id=>tx.get(db.collection('admStudents').doc(id))));
+    const others=await Promise.all(dup.map(f=>tx.get(f)));
     snaps.forEach((sn,i)=>{if(sn.exists&&sn.data().allocKey!==key)throw new Error('Roll '+on[i].roll+' in '+label(c,s)+' is already used by '+sn.data().name+'. Nothing was saved.')});
     const keep={};ids.forEach(id=>keep[id]=1);prev.forEach(d=>{if(!keep[d.id])tx.delete(d.ref)});
     let mx=0;
     on.forEach((x,i)=>{const rn=parseInt(x.roll,10);mx=Math.max(mx,rn);
      tx.set(db.collection('admStudents').doc(ids[i]),{year:y,type:'promoted',from:x.key,name:x.name,sex:x.sex,father:x.father,mother:x.mother,cls:c,sec:s,roll:String(rn),dob:x.dob||'',sikshaId:x.sikshaId||'',mobile:x.mobile||'',caste:x.caste||'',village:x.village||'',medium:x.medium||'',allocKey:key,by:mail(),ts:ts()})});
     tx.set(cref,{year:y,cls:c,sec:s,last:Math.max(cs.exists?cs.data().last||0:0,mx)});
-    tx.set(sref,{status:'final',finalBy:mail(),finalTs:ts(),count:on.length},{merge:true})});
-   await load(true);msg('Finalized & locked ✔ — '+on.length+' student(s) placed in class '+label(c,s)+'.')}
+    tx.set(sref,{status:'final',finalBy:mail(),finalTs:ts(),count:on.length},{merge:true});
+    others.forEach((o,i)=>{if(!o.exists)return;if(o.data().status==='final')throw new Error('Another sheet was just finalized. Try again.');
+     const left=(o.data().rows||[]).filter(x=>!mine[x.key]);tx.update(dup[i],{rows:left,count:left.length})})});
+   await load(true);msg('Finalized & locked ✔ — '+on.length+' student(s) placed in class '+label(c,s)+'.'+(dup.length?' Duplicate names were removed from '+dup.length+' other draft sheet(s). Check their roll numbers.':''))}
   catch(e){msg('Not finalized: '+(e.code||e.message),true);try{await refreshSheets()}catch(x){}}}
  async function unlock(id){
   if(!need())return;await roleP;if(!isAdmin()){msg('Only admin can unlock.',true);return}
@@ -4846,6 +4850,10 @@ const PROMO=(function(){
    const b=db.batch();
    secs.forEach(s=>{const rws=by[s].map(p=>Object.assign(clean(Object.assign({},p.x,{roll:p.roll})),{mk:p.x.mk}));
     b.set(db.collection('admAlloc').doc(keyOf(y,c,s)),{year:y,cls:c,sec:s,status:'draft',count:rws.length,rows:rws,by:mail(),ts:ts(),createdBy:mail(),autoRule:c==='XII'?'same-sec-same-roll':(r.plan.some(p=>p.sep)?'merit-medium-wise':(secs.length===2?'merit-odd-even':'merit-single'))},{merge:true})});
+   const inPlan={};r.plan.forEach(p=>inPlan[p.x.key]=1);
+   q.docs.forEach(d=>{const o=d.data();if(o.cls!==c||o.status==='final'||secs.some(s=>keyOf(y,c,s)===d.id))return;
+    const left=(o.rows||[]).filter(x=>!inPlan[x.key]);if(left.length===(o.rows||[]).length)return;
+    if(left.length)b.update(d.ref,{rows:left,count:left.length});else b.delete(d.ref)});
    await b.commit();await refreshSheets();
    msg('Draft sheets created: '+secs.map(s=>label(c,s)).join(', ')+'. Class teachers can open them, adjust if needed and finalize.',false,'auMsg')}
   catch(e){msg('Failed: '+(e.code||e.message),true,'auMsg')}}
