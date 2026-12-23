@@ -5336,7 +5336,7 @@ R.merit=()=>{
    const rows=L.map((y,i)=>{if(!y.ab&&(i==0||L[i-1].ab||y.p!=L[i-1].p))rk=i+1;return `<tr><td>${y.ab?'—':rk}</td><td>${esc(y.n)}</td>${xTd(PC,y.sec,y.roll,y.n)}<td>${y.sec}-${y.roll}</td><td>${y.ab?'AB':y.p}</td><td>${y.ab?B('AB / FAILED → Repeat '+PC,'er'):y.p>=pm?B('Promote → '+t,'ok'):B('Repeat '+PC,'er')}</td></tr>`}).join('');
    return `<div class="mblk"><h3>${title} ${done(x.md)?B('Promotion applied','ok'):''} <button class="dv-b noprint" onclick="pt_runProm('${PC}','${x.md}')">⚙ Apply Promotion${one?'':' — '+x.md} ${done(x.md)?'(re-run)':''}</button></h3><div class="tw"><table class="marks-table"><tr><th>Rank</th><th>Name</th>${xTh()}<th>Sec–Roll</th><th>%</th><th>Result</th></tr>${rows}</table></div></div>`}).join('')+'</div>';
  }
- h+=`<h2>📒 New-Session Registers — lock class-wise</h2><div class="tw"><table class="marks-table"><tr><th>Class</th><th>Students</th><th>Status</th><th></th></tr>`+['V','VI','VII','VIII','IX','X','XII'].map(c=>`<tr><td><b>${c}</b></td><td>${((D.reg||{})[c]||[]).length}</td><td>${(D.plock||{})[c]?B('LOCKED','ok'):B('Open','wa')}</td><td>${(D.plock||{})[c]?`<button class="dv-b g" onclick="pt_unlockReg('${c}')">🔓 Unlock</button> <button class="dv-b g" onclick="pt_printReg2('${c}')">🖨 Roll list</button>${((D.reg||{})[c]||[]).length?` <button class="dv-b" onclick="pt_sendPv('${c}')">📤 Send to student page</button>`:''} ${(D.pvSent||{})[c]?B('Sent · '+(D.pvSent[c].n||'')+' students','ok'):''}`:`<button class="dv-b" onclick="pt_lockReg('${c}')">🔒 Assign Rolls & Lock</button>`}</td></tr>`).join('')+'</table></div><p class="mut">Order: promoted students (merit order) first, then repeaters; Bengali alternate A,B…, Santali to last section. A register can be locked only after promotion of <b>every</b> medium of the previous class is applied.</p>';
+ h+=`<h2>📒 New-Session Registers — lock class-wise</h2><div class="tw"><table class="marks-table"><tr><th>Class</th><th>Students</th><th>Status</th><th></th></tr>`+['V','VI','VII','VIII','IX','X','XII'].map(c=>`<tr><td><b>${c}</b></td><td>${((D.reg||{})[c]||[]).length}</td><td>${(D.plock||{})[c]?B('LOCKED','ok'):B('Open','wa')}</td><td>${(D.plock||{})[c]?`<button class="dv-b g" onclick="pt_unlockReg('${c}')">🔓 Unlock</button> <button class="dv-b g" onclick="pt_printReg2('${c}')">🖨 Roll list</button>${c=='IX'?' <button class="dv-b" onclick="pt_addRep()">➕ Add repeaters to new IX</button>':''}${((D.reg||{})[c]||[]).length?` <button class="dv-b" onclick="pt_sendPv('${c}')">📤 Send to student page</button>`:''} ${(D.pvSent||{})[c]?B('Sent · '+(D.pvSent[c].n||'')+' students','ok'):''}`:`<button class="dv-b" onclick="pt_lockReg('${c}')">🔒 Assign Rolls & Lock</button>`}</td></tr>`).join('')+'</table></div><p class="mut">Order: promoted students (merit order) first, then repeaters; Bengali alternate A,B…, Santali to last section. A register can be locked only after promotion of <b>every</b> medium of the previous class is applied.</p>';
  h+=pt_sizePanel();
  $('promBody').innerHTML=h;
 };
@@ -5415,6 +5415,39 @@ function pt_setPass(v){PASSL=+v;D.pass=PASSL;R.merit()}
 
 
 
+/* ---------- add the IX repeaters of the locked register to the new-session IX list (admin) ---------- */
+async function pt_addRep(){
+ if(ME.role!='admin')return;
+ if(!DB)return alert('Firebase is not available.');
+ const T='IX',y=+D.session||new Date().getFullYear()+1,reg=((D.reg||{})[T]||[]).filter(x=>String(x.from||'').indexOf(T+'-')===0);
+ if(!reg.length)return alert('The Class IX register has no repeater.');
+ if(typeof TFDB!=='undefined'&&+TFDB.getYear()!==y-1)return alert('Open Data & Year, choose '+(y-1)+' and press Load from Firebase first.');
+ const idx={};STUDENT_DB.forEach(st=>{idx[String(st.cls).trim().toUpperCase()+'|'+String(st.sec||'').trim().toUpperCase()+'|'+String(st.roll).trim()]=st});
+ try{
+  const r=await Promise.all([DB.collection('admStudents').where('year','==',y).get(),DB.collection('admAlloc').where('year','==',y).get()]);
+  const placed={},used={},sh={};
+  r[0].docs.forEach(d=>{const v=d.data();if(v.from)placed[v.from]=1;if(v.cls===T)(used[v.sec||'']=used[v.sec||'']||{})[parseInt(v.roll,10)]=1});
+  r[1].docs.forEach(d=>{sh[d.id]=d.data()});
+  const add=[];let changed=0;
+  reg.forEach(x=>{const pp=String(x.from).split('-'),os=pp[1]||'',or=pp.slice(2).join('-'),key=T+'|'+os.toUpperCase()+'|'+or;if(placed[key])return;
+   const sec=x.sec||'',u=used[sec]=used[sec]||{};let n=parseInt(x.roll,10);
+   if(!(n>0)||u[n]){n=Math.max.apply(null,[0].concat(Object.keys(u).map(Number)))+1;changed++}u[n]=1;
+   const st=idx[key]||{};
+   add.push({key,name:st.name||x.n,sex:st.sex||'',father:st.father||'',mother:st.mother||'',dob:st.dob||'',sikshaId:st.sikshaId||'',mobile:st.mobile||'',caste:st.caste||'',village:st.village||'',medium:medN(x.med||st.medium),oc:T,os,or,roll:String(n),mk:'',sec})});
+  if(!add.length)return alert('All repeaters are already placed.');
+  if(!confirm('Add '+add.length+' repeater(s) to new Class IX for '+y+'?\n\nExisting students and their rolls are not changed.'+(changed?'\n'+changed+' repeater(s) get a new roll because the register roll is already used.':'')))return;
+  const b=DB.batch(),by={},ts=firebase.firestore.FieldValue.serverTimestamp();
+  add.forEach(a=>{const sec=a.sec,k=y+'_'+T+'_'+(sec||'-');(by[sec]=by[sec]||[]).push(a);
+   b.set(DB.collection('admStudents').doc(k+'_'+a.roll),{year:y,type:'promoted',from:a.key,name:a.name,sex:a.sex,father:a.father,mother:a.mother,cls:T,sec,roll:a.roll,dob:a.dob,sikshaId:a.sikshaId,mobile:a.mobile,caste:a.caste,village:a.village,medium:a.medium,repeater:true,allocKey:k,by:ME.email,ts})});
+  Object.keys(by).forEach(sec=>{const k=y+'_'+T+'_'+(sec||'-'),old=sh[k]||{},keys={};by[sec].forEach(a=>keys[a.key]=1);
+   const rows=(old.rows||[]).filter(z=>!keys[z.key]).concat(by[sec].map(a=>{const c=Object.assign({},a);delete c.sec;return c}));
+   b.set(DB.collection('admAlloc').doc(k),{year:y,cls:T,sec,status:old.status||'final',rows,count:rows.length},{merge:true});
+   b.set(DB.collection('admCounters').doc(k),{year:y,cls:T,sec,last:Math.max.apply(null,Object.keys(used[sec]).map(Number))},{merge:true})});
+  await b.commit();
+  alert('Done ✔ '+add.length+' repeater(s) added to new Class IX.\n\nNow go to Admission, load the placed students and Publish to Data & Year again.')}
+ catch(e){alert('Could not add: '+(e.code||e.message))}
+}
+
 /* ---------- SEND LOCKED REGISTER -> STUDENT PAGE (?pv=1) as DRAFT allotment sheets ---------- */
 async function pt_sendPv(T){
  if(ME.role!='admin')return;
@@ -5490,7 +5523,7 @@ async function pt_clearReg(){
  try{await W({reg:DEL(),plock:DEL(),pvSent:DEL()});alert('Cleared ✔')}catch(e){alert('Failed: '+(e.code||e.message))}
 }
 
-Object.assign(window,{pt_col,pt_R:R,pt_gv,pt_ddToggle,pt_loginAs,pt_executeLogin,pt_googleLogin,pt_forgot,pt_submitTeacherReg,pt_logout,pt_go,pt_tAct,pt_tDel,pt_unlockM,pt_secLock,pt_saveMarks,pt_medChg,pt_rank,pt_abTog,pt_snap,pt_mk,pt_setPC,pt_runProm,pt_runXI,pt_lockReg,pt_unlockReg,pt_printReg2,pt_printHTML,pt_printMerit,pt_saveSess,pt_setPass,pt_sizePanel,pt_backup,pt_migrateStore,pt_clearMarks,pt_clearReg,pt_sendPv,pt_impFile,pt_impPaste,pt_impDrop});
+Object.assign(window,{pt_addRep,pt_col,pt_R:R,pt_gv,pt_ddToggle,pt_loginAs,pt_executeLogin,pt_googleLogin,pt_forgot,pt_submitTeacherReg,pt_logout,pt_go,pt_tAct,pt_tDel,pt_unlockM,pt_secLock,pt_saveMarks,pt_medChg,pt_rank,pt_abTog,pt_snap,pt_mk,pt_setPC,pt_runProm,pt_runXI,pt_lockReg,pt_unlockReg,pt_printReg2,pt_printHTML,pt_printMerit,pt_saveSess,pt_setPass,pt_sizePanel,pt_backup,pt_migrateStore,pt_clearMarks,pt_clearReg,pt_sendPv,pt_impFile,pt_impPaste,pt_impDrop});
 })();
 </script>
 <style>
