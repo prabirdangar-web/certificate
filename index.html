@@ -5204,6 +5204,7 @@ function pullMarks(list){let n=0;const M=D.marks||{};list.forEach(x=>{
  const r=((M[x.oc+'-'+secOfS(st)]||{}).rows||{})[st.roll];if(!r)return;
  const v=(ABR(x.oc)&&r.ab)?'0':(r.p===''||r.p==null?null:String(+r.p));
  if(v!==null&&v!=='NaN'&&String(x.mk)!==v){x.mk=v;n++}});return n}
+window.pullMarks=pullMarks; /* used by the Promotion screen, which is in another script */
 function meritOf(c){
  const secs=secsOf(c),M=D.marks||{},st={};
  const L=STUDENT_DB.filter(s=>s.cls==c).map(s=>{const k=secOfS(s),mk=M[c+'-'+k]||{},r=(mk.rows||{})[s.roll]||{},ab=ABR(c)&&r.ab?1:0,md=medOf(c,s.sec,r.m||s.medium),fin=mk.st=='final'||(mk.ms||{})[md]=='final';
