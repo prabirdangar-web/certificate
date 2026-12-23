@@ -4331,7 +4331,7 @@ html.join-mode #joinView{display:block;max-width:560px;margin:0 auto;padding:16p
   <div class="am-row">
    <button class="dv-b" type="button" onclick="PROMO.auLoad()">① Load previous-class students</button>
    <button class="dv-b g" type="button" onclick="PROMO.auPreview()">② Preview merit allocation</button>
-   <button class="dv-b amb" type="button" onclick="PROMO.auSave()">③ Create draft sheets</button> <button class="dv-b" type="button" onclick="PROMO.finalizeAll()">④ Finalize full class</button> <button class="dv-b amb" type="button" onclick="PROMO.allClasses(false)">⑤ All classes VI–X: drafts</button> <button class="dv-b" type="button" onclick="PROMO.allClasses(true)">⑥ All classes VI–X: finalize</button>
+   <button class="dv-b amb" type="button" onclick="PROMO.auSave()">③ Create draft sheets</button> <button class="dv-b" type="button" onclick="PROMO.finalizeAll()">④ Finalize full class</button> <button class="dv-b amb" type="button" onclick="PROMO.allClasses(false)">⑤ All classes VI–IX: drafts</button> <button class="dv-b" type="button" onclick="PROMO.allClasses(true)">⑥ All classes VI–IX: finalize</button>
    <button class="dv-b g" type="button" onclick="PROMO.auPrint()">🖨 Print merit list</button>
   </div>
   <details class="am-d"><summary><b>Paste marks</b> (one per line: <code>SEC ROLL MARKS</code>, e.g. <code>A 1 456</code>; if the old class had one section: <code>ROLL MARKS</code>)</summary>
@@ -4754,12 +4754,12 @@ const PROMO=(function(){
    await refreshSheets();if(cur&&cur.c===c)await load(true);
    msg('Full class '+c+' finalized ✔ — '+list.length+' student(s) in '+shs.length+' section(s).',false,'auMsg');return true}
   catch(e){msg('Not finalized: '+(e.code||e.message)+'. You can press ④ again.',true,'auMsg')}}
- /* ---------- all classes VI-X together (from current V-IX) ---------- */
+ /* ---------- all classes VI-IX together (from current V-VIII) ---------- */
  async function allClasses(fin){
   if(!need('auMsg'))return;await roleP;if(!isAdmin()){msg('Admin only.',true,'auMsg');return}
   if(dirty){msg('Press “Save draft” on the open section first.',true,'auMsg');return}
-  const y=+$('pmYear').value,was=$('pmCls').value,out=[],CL=['VI','VII','VIII','IX','X'];
-  if(!confirm((fin?'FINALIZE and LOCK':'CREATE DRAFT sheets for')+' classes VI to X for '+ses(y)+'?\n\n'+(fin?'Only the admin can unlock them afterwards.':'Existing drafts, including hand edits, will be REPLACED. FINAL sheets are not changed.')))return;
+  const y=+$('pmYear').value,was=$('pmCls').value,out=[],CL=['VI','VII','VIII','IX'];
+  if(!confirm((fin?'FINALIZE and LOCK':'CREATE DRAFT sheets for')+' classes VI to IX for '+ses(y)+'?\n\n'+(fin?'Only the admin can unlock them afterwards.':'Existing drafts, including hand edits, will be REPLACED. FINAL sheets are not changed.')))return;
   for(const c of CL){
    $('pmCls').value=c;let ok=false,note='';
    if(fin)ok=await finalizeAll(true);
