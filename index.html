@@ -3453,9 +3453,8 @@ const ADM=(function(){
   await refresh(true);const trial=!!$('amTrial').checked;if(!trial&&placed.some(p=>p.trial)){msg('TRIAL records exist ('+placed.filter(p=>p.trial).length+'). Press “🧹 Wipe trial records (admin)” first, then save the real promotion.',true,'amPMsg');return}const sel=prom.filter(r=>r.on&&!r.done);
      if(!sel.length){msg('Nothing selected.',true,'amPMsg');return}
    if(!trial&&$('amFrom').value==='VIII'&&PMEDIA.applies({cls:'VIII'},TFDB.getYear())){msg('Checking photo & signature…',false,'amPMsg');const mm=await PMEDIA.missing(sel.map(r=>r.src));
-    if(mm===null){msg('Could not verify photo / signature (sign in as admin and try again).',true,'amPMsg');return}
-    if(mm.length){msg(mm.length+' Class VIII student(s) have no photo / signature - promotion to IX blocked. Profile -> Edit and upload both.',true,'amPMsg');alert('Photo and signature are compulsory for Class IX registration.\n\nMissing for '+mm.length+' student(s):\n'+PMEDIA.listTxt(mm)+'\n\nUpload them from Profile -> Edit, then promote again.');return}}
-  const seen={},existing={};placed.forEach(p=>existing[p.cls+'|'+secOf(p)+'|'+parseInt(p.roll,10)]=1);
+     if((mm===null||mm.length)&&!confirm((mm===null?'Photo / signature could not be checked.':mm.length+' Class VIII student(s) have no photo / signature yet.')+' Promote anyway? Upload them before Class IX registration.'))return}
+   const seen={},existing={};placed.forEach(p=>existing[p.cls+'|'+secOf(p)+'|'+parseInt(p.roll,10)]=1);
   for(const r of sel){const rn=parseInt(r.roll,10);
    if(!(rn>0)){msg('Roll no. missing for '+r.src.name+'. Press “Auto roll no.” or type it.',true,'amPMsg');return}
    const k=nc+'|'+r.sec+'|'+rn;
@@ -4270,7 +4269,7 @@ h1{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:23pt;letter-spacing
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
   w.document.write('<html><head><title>XI merit list</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Arial,sans-serif;font-size:11px;color:#000}h2{text-align:center;margin:0}h3{margin:12px 0 2px}table{width:100%;border-collapse:collapse;margin-top:4px}th,td{border:1px solid #000;padding:2px 4px;text-align:left}th{background:#eee}p{margin:2px 0}</style></head><body><h2>TALDANGRA FULMATI HIGH SCHOOL [H.S.]</h2><p style="text-align:center"><b>Class XI admission &mdash; merit / selection list on Madhyamik %, session '+ses(yr())+'</b></p>'+xiHtml(xiRes,true).replace(/class="am-t"/g,'').replace(/ style="color:#[0-9a-f]+;font-weight:700"/g,' style="font-weight:700"')+'<p style="margin-top:26px">Headmaster: ______________</p></body></html>');
   w.document.close();w.focus();setTimeout(()=>w.print(),300)}
- return{tc,tcPlaced,tcMark,tcUndo,hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,revert,stuForm,stuFee,delApp,publish,drawPlaced,rows:()=>placed.slice(),year:yr,ses,ctlLoad,ctlSave,ctlNow}
+ return{tc,tcPlaced,tcMark,tcUndo,hostelCtx:()=>({db,auth,isAdmin,roleP,yr,ses,meMail,esc,need}),xiGen,xiPrint,pubDraw,pubCopy,drawApproved,printApprovedReceipt,qrWa,qrSend,qrPoster,qrDraw,pop,profDraw,addCur,saveAdd,closeAdd,regText,edit,saveEdit,closeEdit,drawRegister,printRegister,csv,assignReg,live,dash,refresh,loadProm,autoRoll,savePromo,revertPromo,wipeTrial,toggleFree,csShow,csPrint,csSave,csShare,csCsv,_p,_a,preview,addNew,receipt,del,toReceipts,copyLink,loadApps,drawApps,verify,approve,view,printApp,admit,reject,revert,stuForm,stuFee,delApp,publish,drawPlaced,rows:()=>placed.slice(),reload:async y=>{if(y!==yr())throw alert('Select admission year '+y+' on the Admission screen first.');await refresh(true)},year:yr,ses,ctlLoad,ctlSave,ctlNow}
 })();
 </script>
 
@@ -4628,9 +4627,9 @@ const PROMO=(function(){
   const err=validate(true);if(err.length){msg(err.slice(0,6).join('\n')+(err.length>6?'\n… and '+(err.length-6)+' more':''),true);return}
   const on=rows.filter(r=>r.on);if(on.length>450){msg('Too many students for one sheet (max 450).',true);return}
      if(cur.c==='IX'&&PMEDIA.applies({cls:'VIII'},TFDB.getYear())){msg('Checking photo & signature…');const mm=await PMEDIA.missing(on);
-    if(mm===null){msg('Could not verify photo / signature. Check your sign-in and try again.',true);return}
-    if(mm.length){msg('Cannot finalize - photo / signature missing (compulsory for Class IX registration):\n'+PMEDIA.listTxt(mm)+'\nAsk the office/admin to upload them in Profile -> Edit.',true);return}}
-   if(!confirm('FINALIZE class '+label(cur.c,cur.s)+' for '+ses(cur.y)+' with '+on.length+' student(s)?\n\nThe sheet will be LOCKED. Only the admin can unlock it afterwards.'))return;
+     if(mm===null){if(!confirm('Photo / signature could not be checked. Finalize anyway?'))return}
+     else if(mm.length&&!confirm('Photo / signature not uploaded yet:\n'+PMEDIA.listTxt(mm)+'\n\nPromote anyway? Upload them before Class IX registration.'))return}
+    if(!confirm('FINALIZE class '+label(cur.c,cur.s)+' for '+ses(cur.y)+' with '+on.length+' student(s)?\n\nThe sheet will be LOCKED. Only the admin can unlock it afterwards.'))return;
   msg('Checking and locking…');
   try{
    await persist();
@@ -4681,7 +4680,13 @@ const PROMO=(function(){
    if(cur&&d.some(x=>x._id===cur.key)){cur=null;sheet=null;rows=[]}await refreshSheets();msg(d.length+' draft sheet(s) deleted ✔')}
   catch(e){msg('Delete failed: '+(e.code||e.message),true)}}
 
- /* ---------- overview of all sheets ---------- */
+   async function rc(id){const x=sheets.find(v=>v._id===id);if(!x)return;
+   document.querySelector('.tf-side button[data-v=fees]').click();const g=i=>document.getElementById(i);
+   g('fcMode').value='adm';FEE.mode();await ADM.reload(x.year);
+   g('fcSes').value=ADM.ses(x.year);g('fcCls').value=x.cls;g('fcSec').value=x.sec||'__';
+   ['fcFrom','fcTo','fcNames'].forEach(i=>g(i).value='');g('fcNew').value=0;g('fcOnlyNew').checked=false;FEE.gen()}
+
+/* ---------- overview of all sheets ---------- */
  async function refreshSheets(){
   if(!(db&&auth&&auth.currentUser))return;const y=+$('pmYear').value;
   try{const q=await db.collection('admAlloc').where('year','==',y).get();sheets=q.docs.map(d=>Object.assign({_id:d.id},d.data()));
@@ -4691,7 +4696,8 @@ const PROMO=(function(){
   const w=when=>{const t=when&&when.toDate?when.toDate():null;return t?t.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):''};
   $('pmSheets').innerHTML=list.length?'<table class="am-t"><tr><th>Class-Sec</th><th>Status</th><th>Students</th><th>Last saved by</th><th>Locked by</th><th></th></tr>'+list.map(x=>
    '<tr><td><b>'+esc(label(x.cls,x.sec))+'</b></td><td><span class="pm-b '+(x.status==='final'?'pm-f':'pm-d')+'">'+(x.status==='final'?'🔒 FINAL':'DRAFT')+'</span></td><td>'+(x.count||(x.rows||[]).length)+'</td><td class="l">'+esc(x.by||'')+'<br><small>'+esc(w(x.ts))+'</small></td><td class="l">'+esc(x.finalBy||'')+'</td><td>'+
-   (canEdit(x.cls,x.sec)||isAdmin()?'<button class="dv-b g" onclick="PROMO.open(\''+esc(x._id)+'\')">Open</button> ':'')+
+   (x.status==='final'&&isAdmin()?'<button class="dv-b" onclick="PROMO.rc(\''+esc(x._id)+'\')">🖨 Receipts</button> ':'')+
+    (canEdit(x.cls,x.sec)||isAdmin()?'<button class="dv-b g" onclick="PROMO.open(\''+esc(x._id)+'\')">Open</button> ':'')+
    (x.status==='final'&&isAdmin()?'<button class="dv-b red" onclick="PROMO.unlock(\''+esc(x._id)+'\')">🔓 Unlock</button>':'')+(x.status!=='final'&&isAdmin()?' <button class="dv-b red" onclick="PROMO.delSheet(\''+esc(x._id)+'\')">🗑 Delete</button>':'')+'</td></tr>').join('')+'</table>':'<p style="padding:10px;font-size:13px">No sheet started for this session yet.</p>'}
  function open(id){const x=sheets.find(s=>s._id===id);if(!x)return;$('pmYear').value=String(x.year);$('pmCls').value=x.cls;$('pmSec').value=x.sec||'';load()}
 
@@ -4853,7 +4859,7 @@ const PROMO=(function(){
  $('pmYear').addEventListener('change',()=>{refreshSheets();loadAdmin()});
  const nb=document.querySelector('.tf-side button[data-v=prom]');if(nb)nb.addEventListener('click',enter);
  if(auth)auth.onAuthStateChanged(u=>{cur=null;sheet=null;rows=[];$('pmSheetCard').style.display='none';$('pmBadge').innerHTML='';$('pmCur').textContent='';roleP=loadRole(u)});
- return{auLoad,auPreview,auSave,auPrint,auApply,_au,_m,load,draw,_o,_r,selAll,autoRoll,saveDraft,finalize,unlock,delSheet,delDrafts,printList,open,mkInvite,copy,loadAdmin,delInvite,toggleT,isAdmin,mkGeneral,toggleGen,approveT,rejectT,reopenT}
+ return{auLoad,auPreview,auSave,auPrint,auApply,_au,_m,load,draw,_o,_r,selAll,autoRoll,saveDraft,finalize,unlock,delSheet,delDrafts,printList,rc,open,mkInvite,copy,loadAdmin,delInvite,toggleT,isAdmin,mkGeneral,toggleGen,approveT,rejectT,reopenT}
 })();
 </script>
 
