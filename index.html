@@ -3290,7 +3290,7 @@ const FEE=(function(){
   rowsHtml(fk,f,amt,o)+
   '<tr class="fr-tot"><td class="fr-r">TOTAL -</td><td class="fr-r">'+t.toFixed(2)+'</td></tr></tbody></table>'+(low?'<div class="fr-oth"><div class="fr-oth-h">Other collections (optional &mdash; tick if paid)</div><table class="fr-fee fr-fee2"><tbody>'+low+'<tr class="fr-otot"><td class="fr-r">Others total</td><td class="fr-r">'+(tA-t).toFixed(2)+'</td></tr></tbody></table><div class="fr-grand"><span>TOTAL</span><span>Rs. '+tA.toFixed(2)+'</span></div></div>':'')+((!stu&&!o.fill)?'<div style="margin-top:6px;border-top:1px dashed #000;padding-top:4px;font-size:11.5px;line-height:2"><b>Other fees, if any, noted below:</b><br>_______________________________</div>':'')+'</div>'+
   '<div><div class="fr-words">'+(fr?'<strong>FREE ADMISSION</strong> — fee waived'+(o.note?' ('+esc(o.note)+')':'')+'. Total in words: Nil Only':'<strong>Total in words:</strong> '+words(low?tA:t))+'</div><div class="fr-foot"><div class="fr-seal">SCHOOL SEAL</div><div class="fr-sig">Receiving Officer</div></div></div></div>'}
- function mode(){const y=new Date().getFullYear(),m=$('fcMode').value,same=m==='same'||m==='fill';$('fcSes').value=(m==='adm'||m==='draft')&&window.ADM?ADM.ses(ADM.year()):(same?y+'-'+String(y+1).slice(-2):(y+1)+'-'+String(y+2).slice(-2));
+ function mode(){const y=new Date().getFullYear(),m=$('fcMode').value,same=m==='same'||m==='fill';$('fcSes').value=(m==='adm'||m==='draft')&&typeof ADM!=='undefined'?ADM.ses(ADM.year()):(same?y+'-'+String(y+1).slice(-2):(y+1)+'-'+String(y+2).slice(-2));
   if(m==='draft'){$('fcRoll').value='old';if($('fcMsg')){$('fcMsg').textContent='Draft mode: reads the NOT-finalized (draft) promotion sheets of the admission year online. Class / Section / Roll filters below now mean the NEW class, section and roll on the draft sheet. Receipts are marked PROVISIONAL. Sign in, then press Generate.';$('fcMsg').className=''}}}
  function gen(){
   if($('fcMode').value==='draft')return genDraft();
@@ -3355,12 +3355,12 @@ const FEE=(function(){
  let v2x=false;
  async function oneClick(){
   const m=$('fcMsg'),bad=t=>{m.textContent=t;m.className='bad'};
-  if(!window.ADM)return bad('Admission module is not loaded.');
+  if(typeof ADM==='undefined')return bad('Admission module is not loaded.');
   const w=window.open('','_blank');if(!w)return bad('Allow pop-ups, then press the button again.');
   const stop=t=>{w.close();bad(t)};
   try{await ADM.reload(ADM.year())}catch(e){return stop('Sign in and select the admission year first ('+(e&&(e.code||e.message)||'not loaded')+').')}
   const R=ADM.rows().filter(x=>SLC.includes(String(x.cls).trim().toUpperCase())&&!x.trial);
-  if(!R.length)return stop('No admission records for V–X. Finalize the class sheets first (Promotion screen).');
+  if(!R.length)return stop('No admission records for V–X. Check that you are signed in, then finalize the class sheets (Promotion screen).');
   const ses=ADM.ses(ADM.year()),G={},seen={},err=[],C=x=>String(x.cls).trim().toUpperCase(),S=x=>String(x.sec||'').trim().toUpperCase(),M=x=>String(x.medium||'').trim()||'Bengali';
   R.forEach(x=>{(G[C(x)+'|'+S(x)]=G[C(x)+'|'+S(x)]||[]).push(x);const n=parseInt(x.roll,10),k=C(x)+'-'+S(x)+'-'+n;if(!(n>0))err.push(x.name+': no roll');else if(seen[k])err.push('Roll '+k+' used twice');seen[k]=1});
   SLC.forEach(c=>{if(!R.some(x=>C(x)===c))err.push('No record for class '+c)});
