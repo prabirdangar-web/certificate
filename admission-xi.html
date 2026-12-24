@@ -494,7 +494,7 @@ $('pin').addEventListener('input',()=>{const p=$('pin'),c=p.value.replace(/\D/g,
 $('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{const im=new Image();im.onload=()=>{const m=300,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.8);$('pv').src=photo;$('photo').classList.remove('bad')};im.onerror=()=>{$('err').textContent='Could not read that image.'};im.src=r.result};r.readAsDataURL(f)});
 /* ===== Student signature (optional upload): cleaned to dark-on-white and resized small ===== */
-const SIGN_REQUIRED=false; /* set to true to make the signature compulsory */
+const SIGN_REQUIRED=true; /* set to true to make the signature compulsory */
 let signImg='';
 const SIGN_BLANK=$('sv').src;
 function cleanSign(im){
@@ -845,6 +845,54 @@ addBn();paint();loadGate();
   $('stGo').disabled=false;$('stGo').textContent='Check status / অবস্থা দেখুন'});
  $('stRef').addEventListener('input',function(){this.value=this.value.toUpperCase()});
  $('stMob').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,10)});
+})();
+</script>
+<script>
+/* ===== photo crop box + quality checks + signature declaration ===== */
+(function(){
+const g=id=>document.getElementById(id),say=t=>{g('err').textContent=t;if(t)alert(t)};
+const load=(f,ok)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>say('Could not read that image. Use JPG or PNG. / ছবিটি পড়া গেল না।');im.src=r.result};r.readAsDataURL(f)};
+const gray=c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data,a=new Float32Array(c.width*c.height);for(let i=0;i<a.length;i++)a[i]=p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11;return a};
+const blank=g('pv').src;
+function crop(im){
+ const W=350,H=450,o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;color:#fff;text-align:center';
+ o.innerHTML='<div>Drag and zoom so that the face fits inside the oval.<br>মুখ যেন গোল দাগের ভিতরে থাকে।</div><canvas width="350" height="450" style="max-width:90vw;max-height:65vh;touch-action:none;background:#fff;cursor:move"></canvas><input type="range" min="1" max="4" step="0.01" value="1" style="width:260px"><div><button type="button">✔ Use photo</button> <button type="button">✖ Cancel</button></div>';
+ document.body.appendChild(o);
+ const c=o.querySelector('canvas'),x=c.getContext('2d'),z=o.querySelector('input'),b=o.querySelectorAll('button'),base=Math.max(W/im.width,H/im.height);
+ let k=base,dx=(W-im.width*k)/2,dy=(H-im.height*k)/2,last=null;
+ const paint=guide=>{dx=Math.min(0,Math.max(W-im.width*k,dx));dy=Math.min(0,Math.max(H-im.height*k,dy));x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,dx,dy,im.width*k,im.height*k);
+  if(guide){x.strokeStyle='#ffd400';x.lineWidth=3;x.beginPath();x.ellipse(W/2,H*.42,W*.28,H*.29,0,0,7);x.stroke()}};
+ z.oninput=()=>{const n=base*z.value,cx=(W/2-dx)/k,cy=(H/2-dy)/k;k=n;dx=W/2-cx*k;dy=H/2-cy*k;paint(true)};
+ c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};c.onpointerup=()=>last=null;
+ c.onpointermove=e=>{if(!last)return;const s=W/c.clientWidth;dx+=(e.clientX-last.clientX)*s;dy+=(e.clientY-last.clientY)*s;last=e;paint(true)};
+ b[1].onclick=()=>{o.remove();g('photo').value=''};
+ b[0].onclick=()=>{paint(false);const a=gray(c);let m=0,sd=0,l=0,l2=0,n=0;a.forEach(v=>m+=v);m/=a.length;a.forEach(v=>sd+=(v-m)*(v-m));sd=Math.sqrt(sd/a.length);
+  for(let y=1;y<H-1;y++)for(let i=y*W+1;i<y*W+W-1;i++){const v=4*a[i]-a[i-1]-a[i+1]-a[i-W]-a[i+W];l+=v;l2+=v*v;n++}
+  let bad='';if(W/k<220)bad='Photo is too small or zoomed too much. / ছবিটি খুব ছোট।';else if(m<60)bad='Photo is too dark. / ছবিটি খুব অন্ধকার।';else if(m>235||sd<20)bad='Photo is too bright or blank. / ছবিটি খুব সাদা বা ফাঁকা।';else if(l2/n-(l/n)*(l/n)<25)bad='Photo is blurred. / ছবিটি ঝাপসা।';
+  if(bad){paint(true);say(bad);return}
+  let q=.92,u=c.toDataURL('image/jpeg',q);while(u.length>60000&&q>.4){q-=.08;u=c.toDataURL('image/jpeg',q)}
+  photo=u;g('pv').src=u;g('photo').classList.remove('bad');say('');o.remove()};
+ paint(true)}
+function sign(im){
+ const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+ const a=gray(c),h=new Uint32Array(256);a.forEach(v=>h[v|0]++);let n=0,bg=0;for(;bg<255;bg++){n+=h[bg];if(n>=a.length*.8)break}
+ let ink=0,x0=1e9,y0=1e9,x1=0,y1=0;a.forEach((v,i)=>{if(v<bg-55){ink++;const px=i%c.width,py=i/c.width|0;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}});
+ const f=ink/a.length,bw=x1-x0+1,bh=y1-y0+1;
+ let bad='';if(bg<110)bad='The paper looks dark. Sign on white paper and take the picture in good light. / সাদা কাগজে সই করে ভালো আলোতে ছবি তুলতে হবে।';
+ else if(f<.002)bad='No signature found. / সই পাওয়া যায়নি।';else if(f>.3)bad='Too much dark area. Keep only the signature on white paper. / শুধু সই থাকতে হবে।';
+ else if(bw<120||bw<bh*1.2)bad='Signature is not clear or not straight. Take a closer, straight picture. / কাছ থেকে সোজা করে ছবি তুলতে হবে।';
+ if(bad){signImg='';g('sign').value='';g('sv').src=SIGN_BLANK;say(bad);return}
+ const p=10,t=document.createElement('canvas'),X=Math.max(0,x0-p),Y=Math.max(0,y0-p),w=Math.min(c.width-X,bw+2*p),hh=Math.min(c.height-Y,bh+2*p);
+ t.width=w;t.height=hh;t.getContext('2d').drawImage(c,X,Y,w,hh,0,0,w,hh);
+ signImg=cleanSign(t);g('sv').src=signImg;g('sign').classList.remove('bad');say('')}
+g('photo').addEventListener('change',e=>{e.stopImmediatePropagation();const f=e.target.files[0];if(!f)return;photo='';g('pv').src=blank;load(f,crop)},true);
+g('sign').addEventListener('change',e=>{e.stopImmediatePropagation();const f=e.target.files[0];if(f)load(f,sign)},true);
+const d=document.createElement('label');d.style.cssText='display:block;margin:6px 0;font-weight:700;color:#8a3b00';
+d.innerHTML='<input type="checkbox" id="signOk" style="width:auto"> I have signed in English, in running hand, not in capital letters. Tick this first.<br>আমি ইংরেজিতে টানা হাতে সই করেছি, বড় হাতের (Capital) অক্ষরে নয়। আগে এখানে টিক দিন।';
+const lb=g('sign').closest('label');lb.parentNode.insertBefore(d,lb);
+const box=g('signOk'),sync=()=>{g('sign').disabled=!box.checked;if(!box.checked){signImg='';g('sign').value='';g('sv').src=SIGN_BLANK}};
+box.onchange=sync;sync();
 })();
 </script>
 </body>
