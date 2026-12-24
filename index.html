@@ -1545,6 +1545,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
    <button class="dv-b" type="button" onclick="FEE.gen()">Generate receipts</button>
    <button class="dv-b" type="button" style="background:#8a5600" onclick="FEE.print()">🖨 Print A4 landscape / Save PDF</button>
+   <button class="dv-b g" type="button" onclick="FEE.register()">⬇ Receipt register (CSV)</button>
   </div>
   <p id="fcMsg">Next year: Class XII students are leaving, so they get no receipt. Pick a class and press Generate.</p>
  </div>
@@ -3274,18 +3275,18 @@ const FEE=(function(){
   $('fcFees').querySelectorAll('select[data-p]').forEach(e=>e.onchange=()=>{place[e.dataset.p][+e.dataset.i]=e.value;later()})}
  function rowsHtml(fk,f,amt,o,part){
   if(o.fill){const F=FL(fk),n2=v=>Number(v||0).toFixed(2);return '<tr><td>1. Form Fill-up Fee<br><small>&bull; Enrolment Fee &ndash; Rs.'+(+F.enrol||0)+'<br>&bull; Form Processing &ndash; Rs.'+(+F.proc||0)+'<br>&bull; Convenience Fee &ndash; Rs.'+(+F.conv||0)+'</small></td><td class="fr-r">'+n2((+F.enrol||0)+(+F.proc||0)+(+F.conv||0))+'</td></tr><tr><td>2. Centre Fee</td><td class="fr-r">'+n2(F.centre)+'</td></tr><tr><td>3. Misc Fee</td><td class="fr-r">'+n2(F.misc)+'</td></tr>'+((+F.puja||0)>0?'<tr><td>4. Saraswati Puja Fee</td><td class="fr-r">'+n2(F.puja)+'</td></tr>':'')+((+F.farewell||0)>0?'<tr><td>'+((+F.puja||0)>0?5:4)+'. Farewell Fee</td><td class="fr-r">'+n2(F.farewell)+'</td></tr>':'')}
-  const sh=SHOW[fk]||[],pl=place[fk]||PL_DEF(),low=part==='L';let n=0;return HEADS.map((h,i)=>(((low?false:sh.includes(i))||+f[i]>0)&&((pl[i]==='L')===low))?'<tr><td>'+(low?'&bull; ':(++n)+'. ')+h+'</td><td class="fr-r">'+amt(f[i])+'</td></tr>':'').join('')}
+  const sh=SHOW[fk]||[],pl=place[fk]||PL_DEF(),low=part==='L';let n=0;return HEADS.map((h,i)=>(((low?false:sh.includes(i))||+f[i]>0)&&((pl[i]==='L')===low))?'<tr><td>'+(low?(/puja|identity/i.test(h)?'&#9744; ':'&bull; '):(++n)+'. ')+h+'</td><td class="fr-r">'+amt(f[i])+'</td></tr>':'').join('')}
  function card(tag,no,name,cls,sec,roll,ses,reg,o){
-  o=o||{};const fr=!!o.free,fk=o.key||fkey(cls,stOf(o.row)),f=fees[fk]||fees[cls]||fees.V,pl=place[fk]||PL_DEF(),stu=String(tag).indexOf('COUNTERPART')!==0&&!o.fill,tA=o.fill?fillTot(fk):(fr?0:tot(fk)),t=o.fill?tA:(fr?0:f.reduce((a,v,i)=>a+(pl[i]==='L'?0:(+v||0)),0)),amt=v=>v?(fr?'Waived':Number(v).toFixed(2)):'-',oth=(o.fill||fr)?[]:HEADS.map((h,i)=>[h,+f[i]||0,pl[i]]).filter(x=>x[2]==='L'&&x[1]>0),slk=o.trial?'':String(no)+'|'+(name||('blank'+Date.now()+'_'+no));
+  o=o||{};const fr=!!o.free,fk=o.key||fkey(cls,stOf(o.row)),f=fees[fk]||fees[cls]||fees.V,pl=place[fk]||PL_DEF(),stu=String(tag).indexOf('COUNTERPART')!==0&&!o.fill,tA=o.fill?fillTot(fk):(fr?0:tot(fk)),t=o.fill?tA:(fr?0:f.reduce((a,v,i)=>a+(pl[i]==='L'?0:(+v||0)),0)),amt=v=>v?(fr?'Waived':Number(v).toFixed(2)):'-',slk=o.trial?'':String(no)+'|'+(name||('blank'+Date.now()+'_'+no));
   return '<div class="fr-card"><div>'+(reg==null?'':'<span class="fr-reg">Admission Register Sl. No.: <b>'+(reg===''?'________':esc(reg))+'</b></span>')+'<span class="fr-tag">'+tag+(o.trial?' — TRIAL':'')+'</span><div class="fr-head'+(reg==null?'':' fr-head2')+'"><h1 class="fr-school">Taldangra Fulmati High School [H.S.]</h1><p class="fr-addr">P.O. Taldangra, District: Bankura, PIN: 722152<br>Ph No: 03243-265114</p></div>'+
-  '<div class="fr-meta"><span>Sl. No.: <b class="fr-sl" data-k="'+esc(slk)+'" data-n="'+esc(name)+'" data-r="'+esc(no)+'" data-a="'+t+'">'+(o.trial?'TRIAL':'______')+'</b> &nbsp; No.- <span class="fr-no">'+esc(no)+'</span></span><div style="display:flex;width:200px;justify-content:flex-end"><span class="fr-lb">Date:</span><span class="fr-ul">&nbsp;</span></div></div>'+
+  '<div class="fr-meta"><span>Sl. No.: <b class="fr-sl" data-k="'+esc(slk)+'" data-n="'+esc(name)+'" data-r="'+esc(no)+'" data-a="'+t+'" data-t="'+tA+'">'+(o.trial?'TRIAL':'______')+'</b> &nbsp; No.- <span class="fr-no">'+esc(no)+'</span></span><div style="display:flex;width:200px;justify-content:flex-end"><span class="fr-lb">Date:</span><span class="fr-ul">&nbsp;</span></div></div>'+
   '<div class="fr-row"><span class="fr-lb">Received from:</span><span class="fr-ul">'+esc(name)+'</span></div>'+
   '<div class="fr-row3"><div class="fr-it" style="flex:2"><span class="fr-lb">Class:</span><span class="fr-ul">'+cls+'</span></div><div class="fr-it" style="flex:3"><span class="fr-lb">Sec/Stream:</span><span class="fr-ul">'+esc(sec)+'</span></div><div class="fr-it" style="flex:2"><span class="fr-lb">Roll No:</span><span class="fr-ul">'+esc(roll)+'</span></div></div>'+
   '<div class="fr-row"><span class="fr-lb">for the session:</span><span class="fr-ul">'+esc(ses)+'</span></div>'+
   '<table class="fr-fee"><thead><tr><th style="width:70%">'+(o.fill?'Details — Form Fill-up (Sent-up)':'Details')+'</th><th class="fr-r" style="width:30%">Rs.</th></tr></thead><tbody>'+
   rowsHtml(fk,f,amt,o)+
-  '<tr class="fr-tot"><td class="fr-r">TOTAL -</td><td class="fr-r">'+t.toFixed(2)+'</td></tr></tbody></table>'+(oth.length?(()=>{const opt=x=>/puja|identity/i.test(x[0]),O=oth.filter(opt),C=oth.filter(x=>!opt(x));return '<div style="font-size:10.5px;margin-top:6px;border-top:1px dashed #000;padding-top:4px">* <b>Note</b> (separate fund, own register; not included in the total above)'+(O.length?'<br><b>Optional — tick if paid:</b> '+O.map(x=>'&#9744; '+x[0]+' Rs. '+x[1].toFixed(2)).join(' &nbsp; '):'')+(C.length?'<br>'+C.map(x=>x[0]+' Rs. '+x[1].toFixed(2)).join(', '):'')+'<br>Amount received for separate fund: Rs. ________</div>'})():'')+'</div>'+
-  '<div><div class="fr-words">'+(fr?'<strong>FREE ADMISSION</strong> — fee waived'+(o.note?' ('+esc(o.note)+')':'')+'. Total in words: Nil Only':'<strong>Total in words:</strong> '+words(t))+'</div><div class="fr-foot"><div class="fr-seal">SCHOOL SEAL</div><div class="fr-sig">Receiving Officer</div></div></div></div>'}
+  '<tr class="fr-tot"><td class="fr-r">TOTAL -</td><td class="fr-r">'+t.toFixed(2)+'</td></tr></tbody></table>'+(low?'<div class="fr-oth"><div class="fr-oth-h">Other collections</div><table class="fr-fee fr-fee2"><tbody>'+low+'<tr class="fr-otot"><td class="fr-r">Others total</td><td class="fr-r">'+(tA-t).toFixed(2)+'</td></tr></tbody></table><div class="fr-grand"><span>TOTAL PAID</span><span>Rs. '+tA.toFixed(2)+'</span></div></div>':'')+'</div>'+
+  '<div><div class="fr-words">'+(fr?'<strong>FREE ADMISSION</strong> — fee waived'+(o.note?' ('+esc(o.note)+')':'')+'. Total in words: Nil Only':'<strong>Total in words:</strong> '+words(low?tA:t))+'</div><div class="fr-foot"><div class="fr-seal">SCHOOL SEAL</div><div class="fr-sig">Receiving Officer</div></div></div></div>'}
  function mode(){const y=new Date().getFullYear(),m=$('fcMode').value,same=m==='same'||m==='fill';$('fcSes').value=(m==='adm'||m==='draft')&&window.ADM?ADM.ses(ADM.year()):(same?y+'-'+String(y+1).slice(-2):(y+1)+'-'+String(y+2).slice(-2));
   if(m==='draft'){$('fcRoll').value='old';if($('fcMsg')){$('fcMsg').textContent='Draft mode: reads the NOT-finalized (draft) promotion sheets of the admission year online. Class / Section / Roll filters below now mean the NEW class, section and roll on the draft sheet. Receipts are marked PROVISIONAL. Sign in, then press Generate.';$('fcMsg').className=''}}}
  function gen(){
@@ -3337,21 +3338,25 @@ const FEE=(function(){
   m.textContent=n?('Generated '+n+' PROVISIONAL receipt sheet(s), 2 copies each ('+(n*2)+' receipts) from '+sheets.length+' draft sheet(s) for session '+ses+'. Press Print / Save PDF.'):'No students matched this filter on the draft sheets.';
   m.className=n?'':'bad'}
  function one(s,sesStr){const no=sesStr+'_'+s.cls+(s.sec||'')+s.roll,reg=s.type==='new'?(ADM.regText(s)||''):null;$('feeSheets').innerHTML='<div class="fee-page">'+card('COUNTERPART (SCHOOL COPY)',no,s.name,s.cls,s.sec||'',s.roll,sesStr,reg,{free:!!s.feeFree,note:s.feeNote,trial:!!s.trial,row:s})+card('ORIGINAL (STUDENT COPY)',no,s.name,s.cls,s.sec||'',s.roll,sesStr,reg,{free:!!s.feeFree,note:s.feeNote,trial:!!s.trial,row:s})+'</div>';print()}
- /* ---- audit serial: one running number per session, same number again on reprint ---- */
-  async function number(){
+ /* ---- audit serial: kept in THIS browser (no Firebase); same number again on reprint ---- */
+  const SLK='tfhs_rcpt_sl';
+  function slData(){try{return JSON.parse(localStorage.getItem(SLK))||{}}catch(e){return {}}}
+  function number(){
    const els=[...$('feeSheets').querySelectorAll('.fr-sl[data-k]')].filter(e=>e.dataset.k);if(!els.length)return true;
-   const r=remote();if(!r||!r.auth.currentUser){alert('Sign in first. Receipt serial numbers are saved online.');return false}
-   const ses=$('fcSes').value.trim()||String(new Date().getFullYear()),ref=r.db.collection('admCounters').doc('rcptSl_'+ses.replace(/\W+/g,'_'));
-   try{const map=await r.db.runTransaction(async tx=>{const d=await tx.get(ref),v=d.exists?d.data():{},m=Object.assign({},v.map||{});let last=+v.last||0;
-      els.forEach(e=>{const k=e.dataset.k;if(!m[k])m[k]={sl:++last,no:e.dataset.r,name:e.dataset.n,amt:+e.dataset.a,on:new Date().toISOString().slice(0,10),by:r.auth.currentUser.email}});
-      tx.set(ref,{ses,last,map:m});return m});
-    els.forEach(e=>{e.textContent=ses+'/'+String(map[e.dataset.k].sl).padStart(4,'0')});return true}
-   catch(e){alert('Serial numbers could not be saved ('+(e.code||e.message)+'). Nothing was printed.');return false}}
-  async function print(){if(!$('feeSheets').innerHTML){gen();if($('fcMode').value==='draft'){$('fcMsg').textContent='Generating from draft sheets… press Print again once the receipts appear.';return}}if(!$('feeSheets').innerHTML||!(await number()))return;document.body.classList.add('print-fee');const d=()=>{document.body.classList.remove('print-fee');window.removeEventListener('afterprint',d)};window.addEventListener('afterprint',d);window.print()}
+   const ses=$('fcSes').value.trim()||String(new Date().getFullYear()),all=slData(),g=all[ses]=all[ses]||{last:0,map:{}};
+   els.forEach(e=>{const k=e.dataset.k;if(!g.map[k])g.map[k]={sl:++g.last,no:e.dataset.r,name:e.dataset.n,dev:+e.dataset.a,total:+e.dataset.t,on:new Date().toLocaleDateString('en-GB')};
+    e.textContent=ses+'/'+String(g.map[k].sl).padStart(4,'0')});
+   try{localStorage.setItem(SLK,JSON.stringify(all))}catch(x){alert('This browser could not save the serial numbers. Nothing was printed.');return false}
+   return true}
+  function register(){
+   const all=slData(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=['Sl No,Receipt No,Name,School fund,Other fees,Total,First printed'];
+   Object.keys(all).forEach(ses=>Object.values(all[ses].map).sort((a,b)=>a.sl-b.sl).forEach(r=>L.push([q(ses+'/'+String(r.sl).padStart(4,'0')),q(r.no),q(r.name),r.dev,r.total-r.dev,r.total,q(r.on)].join(','))));
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));a.download='receipt_register.csv';document.body.appendChild(a);a.click();a.remove()}
+  function print(){if(!$('feeSheets').innerHTML){gen();if($('fcMode').value==='draft'){$('fcMsg').textContent='Generating from draft sheets… press Print again once the receipts appear.';return}}if(!$('feeSheets').innerHTML||!number())return;document.body.classList.add('print-fee');const d=()=>{document.body.classList.remove('print-fee');window.removeEventListener('afterprint',d)};window.addEventListener('afterprint',d);window.print()}
  mode();drawFees();
  try{const r=remote();if(r)r.auth.onAuthStateChanged(u=>{if(u)pull()})}catch(e){}
  setTimeout(pull,1800);
- return{gen,print,words,mode,one,pull,push,total:k=>tot(k)}
+ return{register,gen,print,words,mode,one,pull,push,total:k=>tot(k)}
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
