@@ -3341,7 +3341,7 @@ const FEE=(function(){
  /* ---- Sl. No.: X down to V in class / section / roll order; later new admissions follow in order of admission ---- */
   const SLC=['V','VI','VII','VIII','IX','X'],slKey=(c,se,r,n)=>[c,se||'',r,String(n||'').trim()].join('|').toUpperCase();
   function slList(){
-   const R=(window.ADM?ADM.rows():[]).filter(x=>SLC.includes(String(x.cls).toUpperCase())&&!x.trial),T=x=>(x.ts&&x.ts.seconds)||9e12;
+   const R=(typeof ADM!=='undefined'?ADM.rows():[]).filter(x=>SLC.includes(String(x.cls).toUpperCase())&&!x.trial),T=x=>(x.ts&&x.ts.seconds)||9e12;
    const byClass=(a,b)=>SLC.indexOf(String(b.cls).toUpperCase())-SLC.indexOf(String(a.cls).toUpperCase())||String(a.sec||'').localeCompare(String(b.sec||''))||(parseInt(a.roll,10)||0)-(parseInt(b.roll,10)||0);
    return R.filter(x=>x.type!=='new').sort(byClass).concat(R.filter(x=>x.type==='new').sort((a,b)=>T(a)-T(b)||byClass(a,b)))}
   function slOf(c,se,r,n){const k=slKey(c,se,r,n),i=slList().findIndex(x=>slKey(x.cls,x.sec,x.roll,x.name)===k);return i<0?'':String(i+1).padStart(3,'0')}
