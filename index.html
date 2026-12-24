@@ -157,6 +157,34 @@ const REGF=(function(){
   '<div class="ln"><b>Aadhaar No.:</b> ___________________________________<small>(to be filled by student)</small></div>'+
   '<div class="ph">'+(o.M&&o.M[PMEDIA.sid(s)]&&o.M[PMEDIA.sid(s)].photo?'<img src="'+o.M[PMEDIA.sid(s)].photo+'" style="width:100%;height:100%;object-fit:cover">':'<span>PASTE HERE<br>RECENT B/W<br>PASSPORT PHOTO</span>')+'</div><div class="sg">'+(o.M&&o.M[PMEDIA.sid(s)]&&o.M[PMEDIA.sid(s)].sign?'<img src="'+o.M[PMEDIA.sid(s)].sign+'" style="width:100%;height:100%;object-fit:contain">':'')+'</div><div class="sgc">(Signature of the student,<br>use black ball-point pen only)</div>'+
   '<div class="nt">Note: If any data above is found to be wrong, submit / produce supporting documents for correction.</div></div>'}
+ /* ---------- WBBSE upload: black & white JPG photo + signature of Class IX, in one ZIP ---------- */
+ const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}})();
+ function zipBlob(files){const parts=[],dir=[],en=new TextEncoder();let off=0;const u=(a)=>{const o=[];a.forEach(([v,n])=>{for(let i=0;i<n;i++)o.push((v>>>(8*i))&255)});return new Uint8Array(o)};
+  files.forEach(f=>{const nm=en.encode(f.n),c=CRC(f.d),sz=f.d.length;
+   parts.push(u([[0x04034b50,4],[20,2],[0x800,2],[0,2],[0,2],[0x21,2],[c,4],[sz,4],[sz,4],[nm.length,2],[0,2]]),nm,f.d);
+   dir.push(u([[0x02014b50,4],[20,2],[20,2],[0x800,2],[0,2],[0,2],[0x21,2],[c,4],[sz,4],[sz,4],[nm.length,2],[0,2],[0,2],[0,2],[0,2],[0,4],[off,4]]),nm);off+=30+nm.length+sz});
+  const dl=dir.reduce((a,b)=>a+b.length,0);
+  return new Blob(parts.concat(dir,[u([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[dl,4],[off,4],[0,2]])]),{type:'application/zip'})}
+ const bw=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);
+   const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=p[i+1]=p[i+2]=l}x.putImageData(d,0,0);
+   let q=.92,o=c.toDataURL('image/jpeg',q);while(o.length*.75>95000&&q>.4){q-=.08;o=c.toDataURL('image/jpeg',q)}
+   ok(Uint8Array.from(atob(o.split(',')[1]),ch=>ch.charCodeAt(0)))};im.onerror=()=>no(new Error('bad image'));im.src=src});
+ async function zip(){
+  const say=(t,bad)=>{R('rgMsg').textContent=t;R('rgMsg').style.color=bad?'#b00020':'#0b5a2b'};
+  const sec=R('rgSec').value,from=parseInt(R('rgFrom').value,10),to=parseInt(R('rgTo').value,10);
+  const L=STUDENT_DB.filter(s=>s.cls==='IX'&&(!sec||String(s.sec||'')===sec)&&(isNaN(from)||(+s.roll)>=from)&&(isNaN(to)||(+s.roll)<=to));
+  if(!L.length){say('No Class IX students found. Load the year in Data & Year first.',true);return}
+  say('Collecting photos and signatures…');
+  const files=[],miss=['Class-Sec-Roll,Name,BS ID,Missing'];let n=0;
+  try{for(const s of L){const m=PMEDIA.sid(s)?await PMEDIA.get(s):null;
+     const base=(s.sec||'-')+'_'+String(s.roll).padStart(3,'0')+'_'+String(s.name||'').replace(/[^A-Za-z0-9]+/g,'_')+'_'+(PMEDIA.sid(s)||'NOID');
+     if(m&&m.photo)files.push({n:'photo/'+base+'.jpg',d:await bw(m.photo)});
+     if(m&&m.sign)files.push({n:'signature/'+base+'.jpg',d:await bw(m.sign)});
+     if(m&&m.photo&&m.sign)n++;else miss.push('IX-'+base.split('_')[0]+'-'+s.roll+',"'+String(s.name||'').replace(/"/g,'')+'",\''+(PMEDIA.sid(s)||'')+','+(!(m&&m.photo)?'photo ':'')+(!(m&&m.sign)?'signature':''))}}
+  catch(e){say('Could not read photos: '+(e.code||e.message)+'. Sign in as admin and try again.',true);return}
+  files.push({n:'missing.csv',d:new TextEncoder().encode('\ufeff'+miss.join('\r\n'))});
+  const a=document.createElement('a');a.href=URL.createObjectURL(zipBlob(files));a.download='IX_photo_signature_WBBSE.zip';document.body.appendChild(a);a.click();a.remove();
+  say(n+' of '+L.length+' student(s) complete. '+(L.length-n)+' listed in missing.csv.')}
  async function print(){
   const o={year:R('rgYear').value.trim()||'2026',cut:R('rgCut').value||'2013-10-31',fee:R('rgFee').value||'70'},sec=R('rgSec').value,from=parseInt(R('rgFrom').value,10),to=parseInt(R('rgTo').value,10);
   let L=STUDENT_DB.filter(s=>s.cls==='IX'&&(!sec||String(s.sec||'')===sec)&&(isNaN(from)||(+s.roll)>=from)&&(isNaN(to)||(+s.roll)<=to));
@@ -177,7 +205,7 @@ const REGF=(function(){
    '.ph{position:absolute!important;right:5mm;top:34mm;width:44mm;height:54mm;border:.3mm dotted #000;color:#cfcfcf;font-weight:700;font-size:8pt;text-align:center;display:flex;align-items:center;justify-content:center}.ph span{transform:rotate(-28deg);display:block;line-height:1.3}'+
    '.sg{position:absolute!important;right:5mm;top:93mm;width:56mm;height:19mm;border:.4mm solid #000}.sgc{position:absolute!important;right:5mm;top:114mm;width:56mm;font-size:6pt;line-height:1.4}.nt{position:absolute!important;left:5mm;bottom:3mm;font-size:6pt;font-style:italic}';
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>IX Registration Forms '+esc(o.year)+'</title><style>'+css+'</style></head><body>'+pages+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500)}
- return{print}
+ return{print,zip}
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -1530,7 +1558,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
    <label>Roll from <input id="rgFrom" type="number" min="0"></label>
    <label>Roll to <input id="rgTo" type="number" min="0"></label>
   </div>
-  <div class="row" style="margin-top:8px"><button class="dv-b" type="button" onclick="REGF.print()">&#128424; Generate &amp; print IX registration forms</button><span id="rgMsg" style="font-size:12px;margin-left:8px"></span></div>
+  <div class="row" style="margin-top:8px"><button class="dv-b" type="button" onclick="REGF.print()">&#128424; Generate &amp; print IX registration forms</button> <button class="dv-b g" type="button" onclick="REGF.zip()">&#11015; Photos &amp; signatures for WBBSE (ZIP)</button><span id="rgMsg" style="font-size:12px;margin-left:8px"></span></div>
   <p style="font-size:12px;color:#555;margin:6px 0 0">Filled from the student data: BSP-ID (Banglar Siksha ID), name, sex, D.O.B. (also in words), parents, mobile, caste and medium of writing. Village, P.O., District, PIN, religion, guardian, PWD, optional elective, Aadhaar is left blank for the student to fill in by hand; the photo and signature uploaded at the Class VIII profile update are printed in the boxes automatically (boxes stay blank if none is stored). Allow pop-ups to print.</p></div>
  <div class="fee-wrap"><div id="feeSheets"></div></div>
 </div>
@@ -7590,6 +7618,10 @@ function admDates(nc){
     const dt=new Date(+m[1],+m[2]-1,+m[3]);try{wd=dt.toLocaleDateString('en-GB',{weekday:'long'});wb=dt.toLocaleDateString('bn-IN',{weekday:'long'})}catch(x){}
     out.push({t:m[3]+'-'+m[2]+'-'+m[1],wd:wd,wb:wb,n:i===0?String(e.note||'').trim():''})})});
   return out}
+  /* closed once the LAST admission date in the school calendar is over; no date = stays open */
+  function admOver(nc){const a=admDates(nc);if(!a.length)return false;
+   const last=a.map(x=>x.t.split('-').reverse().join('-')).sort().pop(),n=new Date();
+   return last<n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
   function dateBox(nc){
   if(!nc)return '';
   const a=admDates(nc);
@@ -7674,9 +7706,10 @@ function recCopy(label,o){
   let h='<div class="pv-box"><b>Result &amp; promotion / ফল ও উত্তীর্ণ</b><table>';
   h+='<tr><td>Present class (2026) / বর্তমান শ্রেণি</td><td class="r"><b>'+esc(b.cls)+(b.sec?' – '+esc(b.sec):'')+' · Roll '+esc(b.roll)+'</b></td></tr>';
   h+='<tr><td>Result / ফল</td><td class="r"><b>'+esc(res||'Not declared yet / এখনও ঘোষিত হয়নি')+'</b></td></tr>';
-  if(a.pos)h+='<tr><td>Position in class / শ্রেণিতে স্থান</td><td class="r"><b>'+ord(a.pos)+(a.of?' of '+a.of:'')+'</b>'+(a.mk!=null&&a.mk!==''?' (marks '+esc(a.mk)+')':'')+'</td></tr>';
+  if(a.pos)h+='<tr><td>Position in class / শ্রেণিতে স্থান</td><td class="r"><b>'+ord(a.pos)+(a.of?' of '+a.of:'')+'</b>'+(a.mk!=null&&a.mk!==''?' (marks '+esc(a.mk)+(parseFloat(a.mk)<=100&&!/%/.test(String(a.mk))?'%':'')+')':'')+'</td></tr>';
   if(a.newCls){h+='<tr><td>New class / নতুন শ্রেণি</td><td class="r"><b>'+esc(a.newCls)+'</b></td></tr><tr><td>New section / নতুন বিভাগ</td><td class="r"><b>'+esc(a.newSec||'—')+'</b></td></tr><tr><td>New roll no. / নতুন রোল নং</td><td class="r"><b>'+esc(a.newRoll||'—')+'</b></td></tr>';
-   if(a.status!=='final')h+='<tr><td colspan="2" style="color:#8a5600">Provisional — not final until the school confirms. / সাময়িক — বিদ্যালয় নিশ্চিত না করা পর্যন্ত চূড়ান্ত নয়।</td></tr>'}
+   if(a.status!=='final')h+='<tr><td colspan="2" style="color:#8a5600">Provisional — not final until the school confirms. / সাময়িক — বিদ্যালয় নিশ্চিত না করা পর্যন্ত চূড়ান্ত নয়।</td></tr>';
+   else h+='<tr><td colspan="2" style="color:#145828"><b>✔ FINAL — confirmed by the school. / চূড়ান্ত — বিদ্যালয় নিশ্চিত করেছে।</b></td></tr>'}
   else h+='<tr><td>New class / section / roll / নতুন শ্রেণি, বিভাগ, রোল</td><td class="r">Not allotted yet / এখনও নির্ধারিত হয়নি</td></tr>';
   return h+'</table></div>'}
  function fld(f,st,v,b,lock){
@@ -7708,7 +7741,8 @@ function recCopy(label,o){
   else if(st==='returned')h+='<div class="pv-st rt"><b>Returned by school for correction. / সংশোধনের জন্য বিদ্যালয় ফেরত পাঠিয়েছে।</b>'+(D.returnNote?'<br>'+esc(D.returnNote):'')+'</div>';
   else if(st==='verified')h+='<div class="pv-st ok">✔ <b>Verified by the school.</b> Your profile is saved and locked. To change anything, contact the school office.<br>✔ <b>বিদ্যালয় যাচাই করেছে।</b> প্রোফাইল সংরক্ষিত ও লক করা। কিছু বদলাতে হলে বিদ্যালয় অফিসে যোগাযোগ করতে হবে।</div>';
   else h+='<div class="pv-st wt">Please check every detail below, fill your address, tick the declaration and press <b>Submit</b>.<br>নিচের সব তথ্য ভালো করে দেখে নিতে হবে, ঠিকানা লিখতে হবে, ঘোষণায় টিক দিয়ে <b>Submit</b> বোতাম চাপতে হবে।</div>';
-  h+=allocBox()+feeBox(nc)+dateBox(nc)+'<button class="pv-b g pv-noprint pvSlipBtn" type="button">📋 Admission slip — screenshot / ভর্তির স্লিপ</button></div><div class="pv-card"><h2>Your details / ছাত্রছাত্রীর তথ্য</h2>';
+  var over=admOver(nc);
+   h+=allocBox()+(over?'<div class="pv-box"><b>Admission is closed. / ভর্তি বন্ধ হয়ে গেছে।</b><br>For any question, contact the school office. / প্রয়োজনে বিদ্যালয় অফিসে যোগাযোগ করতে হবে।</div>':feeBox(nc)+dateBox(nc)+'<button class="pv-b g pv-noprint pvSlipBtn" type="button">📋 Admission slip — screenshot / ভর্তির স্লিপ</button>')+'</div><div class="pv-card"><h2>Your details / ছাত্রছাত্রীর তথ্য</h2>';
   h+='<div class="pv-box" style="font-size:13px">ℹ️ If your <b>date of birth, BS ID, class or roll</b> shown here is wrong, you cannot change it here — please <b>contact the school office</b> with your documents (birth certificate / admit card).<br>ℹ️ এখানে <b>জন্মতারিখ, BS আইডি, শ্রেণি বা রোল</b> ভুল থাকলে এখানে বদলানো যাবে না — কাগজপত্র (জন্ম সনদ / অ্যাডমিট কার্ড) নিয়ে <b>বিদ্যালয় অফিসে যোগাযোগ করতে হবে</b>।</div>';
   const lk3=[['Class / শ্রেণি',b.cls],['Section / বিভাগ',b.sec||'—'],['Roll no. / রোল নং',b.roll]].map(x=>'<label>'+esc(x[0])+' 🔒<input value="'+esc(x[1])+'" disabled></label>').join('');
    h+='<div class="pv-g2">'+lk3+FIELDS.filter(f=>ADDR.indexOf(f[0])<0).map(f=>fld(f,st,v,b,lock)).join('')+'</div>';
@@ -7720,7 +7754,7 @@ function recCopy(label,o){
      (lock?'':'<div class="pv-g2"><div style="display:flex;gap:10px;align-items:center"><img id="pvPmP" src="'+(PVM.ph||PMEDIA.BP)+'" style="width:70px;height:88px;object-fit:cover;border:1px solid #999"><label>Student photo / ছবি'+(had?'':' *')+'<input type="file" id="pvPmPh" accept="image/*"></label></div><div style="display:flex;gap:10px;align-items:center"><img id="pvPmS" src="'+(PVM.sg||PMEDIA.BS)+'" style="width:160px;height:64px;object-fit:contain;border:1px solid #999;background:#fff"><label>Signature / স্বাক্ষর'+(had?'':' *')+'<input type="file" id="pvPmSg" accept="image/*"></label></div></div><div id="pvPmE"></div>')}
    h+='<p class="s" style="margin:0 0 8px">🔒 = locked / লক করা</p>';
    if(!lock)h+='<label style="flex-direction:row;align-items:flex-start;gap:8px;font-weight:600"><input type="checkbox" id="pvOk" style="margin-top:3px"> I have checked all the details above and declare that they are correct. / আমি উপরের সব তথ্য দেখেছি এবং ঘোষণা করছি যে তা সঠিক।</label><div id="pvErr"></div><button class="pv-b pv-noprint" id="pvGo" type="button">✔ Submit for verification / যাচাইয়ের জন্য জমা দেওয়া</button>';
-  h+='<button class="pv-b g pv-noprint pvSlipBtn" type="button">📋 Admission slip — screenshot / ভর্তির স্লিপ (প্রিন্ট / স্ক্রিনশট)</button></div>';
+  h+=(over?'':'<button class="pv-b g pv-noprint pvSlipBtn" type="button">📋 Admission slip — screenshot / ভর্তির স্লিপ (প্রিন্ট / স্ক্রিনশট)</button>')+'</div>';
   $('pvProfile').innerHTML=h;$('pvProfile').style.display='block';document.querySelectorAll('.pvSlipBtn').forEach(e=>{e.onclick=()=>slipOpen('slip')});document.querySelectorAll('.pvRecBtn').forEach(e=>{e.onclick=()=>slipOpen('rec')});
   if(!lock){FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e.disabled||ADDR.indexOf(f[0])>=0)return;const t=()=>e.classList.toggle('chg',e.value.trim()!==String(b[f[0]]||''));t();e.addEventListener('input',t);e.addEventListener('change',t)});$('pvGo').onclick=submit;pvVil();pvPm();FIELDS.forEach(f=>{const e=$('pvF_'+f[0]);if(e&&f[2]==='text'&&!e.disabled)e.addEventListener('blur',()=>{const u=PVC.up(e.value);if(u!==e.value){e.value=u;e.dispatchEvent(new Event('input'))}})})}}
  function pvPm(){const e=t=>{const x=$('pvPmE');if(x)x.innerHTML=t?'<div class="pm-err" style="margin:6px 0">'+esc(t)+'</div>':''};
