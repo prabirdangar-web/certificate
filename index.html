@@ -4672,7 +4672,7 @@ const PROMO=(function(){
   if(all)on.forEach(r=>r.roll='');
   const used={};Object.keys(fixed).forEach(n=>used[n]=1);on.forEach(r=>{const n=parseInt(r.roll,10);if(n>0)used[n]=1});
   const todo=on.filter(r=>!(parseInt(r.roll,10)>0));
-  todo.sort((a,b)=>{if(ord==='merit'){const ma=num(a.mk),mb=num(b.mk);if(ma!==mb){if(ma===null)return 1;if(mb===null)return-1;return mb-ma}}return byName?a.name.localeCompare(b.name):(String(a.os).localeCompare(String(b.os))||(parseInt(a.or,10)||0)-(parseInt(b.or,10)||0))});
+  todo.sort((a,b)=>{if(ord==='merit'){const ma=num(a.mk),mb=num(b.mk);if(ma!==mb){if(ma===null)return 1;if(mb===null)return-1;return mb-ma}return a.name.localeCompare(b.name)||String(a.os).localeCompare(String(b.os))||(parseInt(a.or,10)||0)-(parseInt(b.or,10)||0)}return byName?a.name.localeCompare(b.name):(String(a.os).localeCompare(String(b.os))||(parseInt(a.or,10)||0)-(parseInt(b.or,10)||0))});
   let n=all?0:Math.max.apply(null,[0].concat(Object.keys(used).map(Number)));
   todo.forEach(r=>{do{n++}while(used[n]);used[n]=1;r.roll=String(n)});
   dirty=true;draw();msg('Roll numbers filled for '+todo.length+' student(s). You can still edit any box, then Save draft.')}
@@ -4928,7 +4928,7 @@ const PROMO=(function(){
   if(c==='XII')return L.map(x=>({x,rank:0,sec:x.os,roll:String(x.or)})).sort((a,b)=>String(a.sec).localeCompare(String(b.sec))||(parseInt(a.roll,10)||0)-(parseInt(b.roll,10)||0));
   const any=L.some(x=>num(x.mk)!==null);
   L.sort((a,b)=>{if(any){const ma=num(a.mk),mb=num(b.mk);if(ma!==mb){if(ma===null)return 1;if(mb===null)return-1;return mb-ma}}
-   return(parseInt(a.or,10)||0)-(parseInt(b.or,10)||0)||String(a.os).localeCompare(String(b.os))||a.name.localeCompare(b.name)});
+   return String(a.name).localeCompare(String(b.name))||String(a.os).localeCompare(String(b.os))||(parseInt(a.or,10)||0)-(parseInt(b.or,10)||0)});
   const SECN={V:2,VI:3,VII:3,VIII:3,IX:3,X:2},n=secs.length;
   /* V & X: A,B (B = Santali) | VI-IX: A,B,C (C = Santali). Santali students get their own merit rank and roll sequence in the LAST section; Bengali students get their own rank and are spread over the earlier sections (rank 1 -> A, 2 -> B, 3 -> A ...). */
   if(n>1&&(medsOf(L,x=>x.medium).length>1||SECN[c]===n)){const sa=secs[n-1],bn=secs.slice(0,-1),cnt={};let rb=0,rs=0;secs.forEach(s=>cnt[s]=0);
@@ -4957,7 +4957,7 @@ const PROMO=(function(){
    const sel=$('auSecs');
    if(c==='XII'){sel.disabled=true;$('auRule').innerHTML='<b>Class XI → XII:</b> same section and the <b>same roll number</b> are carried over. No merit list needed.'}
    else{sel.disabled=false;const _sn={V:'A,B',VI:'A,B,C',VII:'A,B,C',VIII:'A,B,C',IX:'A,B,C',X:'A,B'}[c];if(_sn){sel.value=_sn}else if(oldSecs.length>=2){sel.value='A,B'}else if(sel.value==='A,B'&&oldSecs.length<2){sel.value=oldSecs[0]===''?'':'A'}
-    $('auRule').innerHTML='<b>Class '+esc(old)+' → '+esc(c)+':</b> previous class has <b>'+oldSecs.length+' section(s)</b> ('+esc(oldSecs.map(s=>s||'none').join(', '))+'). All students go into <b>one merit list</b>. One new section → roll = merit rank. Two new sections → <b>odd ranks to A, even ranks to B</b> (rolls 1, 2, 3… in each). <b>Classes V–X:</b> Bengali and Santali medium are <b>ranked separately</b> — V &amp; X: A,B (B = Santali); VI–IX: A,B,C (C = Santali), Bengali ranks 1,2,3… spread over the earlier sections. Equal marks → lower previous roll first. If no marks are entered, previous roll order is used.'+(mm.length>1?' <b>Medium rule:</b> '+esc(mm.join(' + '))+' found — when two or more new sections are chosen, <b>'+esc(mm.filter(x=>x!=='Bengali').join(', '))+'</b> students go to the <b>last section</b> and Bengali students fill the earlier section(s), each by merit.':'')}
+    $('auRule').innerHTML='<b>Class '+esc(old)+' → '+esc(c)+':</b> previous class has <b>'+oldSecs.length+' section(s)</b> ('+esc(oldSecs.map(s=>s||'none').join(', '))+'). All students go into <b>one merit list</b>. One new section → roll = merit rank. Two new sections → <b>odd ranks to A, even ranks to B</b> (rolls 1, 2, 3… in each). <b>Classes V–X:</b> Bengali and Santali medium are <b>ranked separately</b> — V &amp; X: A,B (B = Santali); VI–IX: A,B,C (C = Santali), Bengali ranks 1,2,3… spread over the earlier sections. Equal marks → name A–Z, then previous section and roll (same as the merit list). If no marks are entered, previous roll order is used.'+(mm.length>1?' <b>Medium rule:</b> '+esc(mm.join(' + '))+' found — when two or more new sections are chosen, <b>'+esc(mm.filter(x=>x!=='Bengali').join(', '))+'</b> students go to the <b>last section</b> and Bengali students fill the earlier section(s), each by merit.':'')}
    auTable();$('auPrev').innerHTML='';
    msg(cands.length+' student(s) of class '+old+' loaded'+(skip?' · '+skip+' already placed elsewhere (hidden)':'')+(cands.length?'. Enter / paste marks, then ② Preview.':'. Load Data & Year → from Firebase first.'),!cands.length,'auMsg')}
   catch(e){msg('Load failed: '+(e.code||e.message),true,'auMsg')}}
