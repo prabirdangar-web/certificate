@@ -3275,18 +3275,18 @@ const FEE=(function(){
   $('fcFees').querySelectorAll('select[data-p]').forEach(e=>e.onchange=()=>{place[e.dataset.p][+e.dataset.i]=e.value;later()})}
  function rowsHtml(fk,f,amt,o,part){
   if(o.fill){const F=FL(fk),n2=v=>Number(v||0).toFixed(2);return '<tr><td>1. Form Fill-up Fee<br><small>&bull; Enrolment Fee &ndash; Rs.'+(+F.enrol||0)+'<br>&bull; Form Processing &ndash; Rs.'+(+F.proc||0)+'<br>&bull; Convenience Fee &ndash; Rs.'+(+F.conv||0)+'</small></td><td class="fr-r">'+n2((+F.enrol||0)+(+F.proc||0)+(+F.conv||0))+'</td></tr><tr><td>2. Centre Fee</td><td class="fr-r">'+n2(F.centre)+'</td></tr><tr><td>3. Misc Fee</td><td class="fr-r">'+n2(F.misc)+'</td></tr>'+((+F.puja||0)>0?'<tr><td>4. Saraswati Puja Fee</td><td class="fr-r">'+n2(F.puja)+'</td></tr>':'')+((+F.farewell||0)>0?'<tr><td>'+((+F.puja||0)>0?5:4)+'. Farewell Fee</td><td class="fr-r">'+n2(F.farewell)+'</td></tr>':'')}
-  const sh=SHOW[fk]||[],pl=place[fk]||PL_DEF(),low=part==='L';let n=0;return HEADS.map((h,i)=>(((low?false:sh.includes(i))||+f[i]>0)&&((pl[i]==='L')===low))?'<tr><td>'+(low?(/puja|identity/i.test(h)?'&#9744; ':'&bull; '):(++n)+'. ')+h+'</td><td class="fr-r">'+amt(f[i])+'</td></tr>':'').join('')}
+  const sh=SHOW[fk]||[],pl=place[fk]||PL_DEF(),low=part==='L';let n=0;return HEADS.map((h,i)=>(((low?false:sh.includes(i))||+f[i]>0)&&((pl[i]==='L')===low))?'<tr><td>'+(low?'&#9744; ':(++n)+'. ')+h+'</td><td class="fr-r">'+amt(f[i])+'</td></tr>':'').join('')}
  function card(tag,no,name,cls,sec,roll,ses,reg,o){
-  o=o||{};const fr=!!o.free,fk=o.key||fkey(cls,stOf(o.row)),f=fees[fk]||fees[cls]||fees.V,pl=place[fk]||PL_DEF(),stu=String(tag).indexOf('COUNTERPART')!==0&&!o.fill,tA=o.fill?fillTot(fk):(fr?0:tot(fk)),t=o.fill?tA:(fr?0:f.reduce((a,v,i)=>a+(pl[i]==='L'?0:(+v||0)),0)),amt=v=>v?(fr?'Waived':Number(v).toFixed(2)):'-',low=stu?rowsHtml(fk,f,amt,o,'L'):'',slk=o.trial?'':String(no)+'|'+(name||('blank'+Date.now()+'_'+no));
+  o=o||{};const fr=!!o.free,fk=o.key||fkey(cls,stOf(o.row)),f=fees[fk]||fees[cls]||fees.V,pl=place[fk]||PL_DEF(),stu=!o.fill,tA=o.fill?fillTot(fk):(fr?0:tot(fk)),t=o.fill?tA:(fr?0:f.reduce((a,v,i)=>a+(pl[i]==='L'?0:(+v||0)),0)),amt=v=>v?(fr?'Waived':Number(v).toFixed(2)):'-',low=stu?rowsHtml(fk,f,amt,o,'L'):'',slNo=o.trial?'TRIAL':slOf(cls,sec,roll,name);
   return '<div class="fr-card"><div>'+(reg==null?'':'<span class="fr-reg">Admission Register Sl. No.: <b>'+(reg===''?'________':esc(reg))+'</b></span>')+'<span class="fr-tag">'+tag+(o.trial?' — TRIAL':'')+'</span><div class="fr-head'+(reg==null?'':' fr-head2')+'"><h1 class="fr-school">Taldangra Fulmati High School [H.S.]</h1><p class="fr-addr">P.O. Taldangra, District: Bankura, PIN: 722152<br>Ph No: 03243-265114</p></div>'+
-  '<div class="fr-meta"><span>Sl. No.: <b class="fr-sl" data-k="'+esc(slk)+'" data-n="'+esc(name)+'" data-r="'+esc(no)+'" data-a="'+t+'" data-t="'+tA+'">'+(o.trial?'TRIAL':'______')+'</b> &nbsp; No.- <span class="fr-no">'+esc(no)+'</span></span><div style="display:flex;width:200px;justify-content:flex-end"><span class="fr-lb">Date:</span><span class="fr-ul">&nbsp;</span></div></div>'+
+  '<div class="fr-meta"><span style="display:inline-flex;border:2px solid #000;font-weight:700;letter-spacing:1px"><span style="background:#000;color:#fff;padding:2px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact">SL. NO.</span><span style="padding:2px 14px;min-width:54px;text-align:center">'+(slNo||'&nbsp;')+'</span></span><div style="display:flex;width:200px;justify-content:flex-end"><span class="fr-lb">Date:</span><span class="fr-ul">&nbsp;</span></div></div>'+
   '<div class="fr-row"><span class="fr-lb">Received from:</span><span class="fr-ul">'+esc(name)+'</span></div>'+
   '<div class="fr-row3"><div class="fr-it" style="flex:2"><span class="fr-lb">Class:</span><span class="fr-ul">'+cls+'</span></div><div class="fr-it" style="flex:3"><span class="fr-lb">Sec/Stream:</span><span class="fr-ul">'+esc(sec)+'</span></div><div class="fr-it" style="flex:2"><span class="fr-lb">Roll No:</span><span class="fr-ul">'+esc(roll)+'</span></div></div>'+
   '<div class="fr-row"><span class="fr-lb">for the session:</span><span class="fr-ul">'+esc(ses)+'</span></div>'+
   '<table class="fr-fee"><thead><tr><th style="width:70%">'+(o.fill?'Details — Form Fill-up (Sent-up)':'Details')+'</th><th class="fr-r" style="width:30%">Rs.</th></tr></thead><tbody>'+
   rowsHtml(fk,f,amt,o)+
-  '<tr class="fr-tot"><td class="fr-r">TOTAL -</td><td class="fr-r">'+t.toFixed(2)+'</td></tr></tbody></table>'+(low?'<div class="fr-oth"><div class="fr-oth-h">Other collections</div><table class="fr-fee fr-fee2"><tbody>'+low+'<tr class="fr-otot"><td class="fr-r">Others total</td><td class="fr-r">'+(tA-t).toFixed(2)+'</td></tr></tbody></table><div class="fr-grand"><span>TOTAL PAID</span><span>Rs. '+tA.toFixed(2)+'</span></div></div>':'')+'</div>'+
-  '<div><div class="fr-words">'+(fr?'<strong>FREE ADMISSION</strong> — fee waived'+(o.note?' ('+esc(o.note)+')':'')+'. Total in words: Nil Only':'<strong>Total in words:</strong> '+words(low?tA:t))+'</div><div class="fr-foot"><div class="fr-seal">SCHOOL SEAL</div><div class="fr-sig">Receiving Officer</div></div></div></div>'}
+  '<tr class="fr-tot"><td class="fr-r">TOTAL -</td><td class="fr-r">'+t.toFixed(2)+'</td></tr></tbody></table>'+(low?'<div class="fr-oth"><div class="fr-oth-h">Other collections (optional &mdash; tick if paid)</div><table class="fr-fee fr-fee2"><tbody>'+low+'<tr class="fr-otot"><td class="fr-r">Others total</td><td class="fr-r">'+(tA-t).toFixed(2)+'</td></tr></tbody></table><div class="fr-grand"><span>TOTAL (if all paid)</span><span>Rs. '+tA.toFixed(2)+'</span></div></div>':'')+'</div>'+
+  '<div><div class="fr-words">'+(fr?'<strong>FREE ADMISSION</strong> — fee waived'+(o.note?' ('+esc(o.note)+')':'')+'. Total in words: Nil Only':(low?'<strong>Amount received:</strong> Rs. ________ (in words) ________________________':'<strong>Total in words:</strong> '+words(t)))+'</div><div class="fr-foot"><div class="fr-seal">SCHOOL SEAL</div><div class="fr-sig">Receiving Officer</div></div></div></div>'}
  function mode(){const y=new Date().getFullYear(),m=$('fcMode').value,same=m==='same'||m==='fill';$('fcSes').value=(m==='adm'||m==='draft')&&window.ADM?ADM.ses(ADM.year()):(same?y+'-'+String(y+1).slice(-2):(y+1)+'-'+String(y+2).slice(-2));
   if(m==='draft'){$('fcRoll').value='old';if($('fcMsg')){$('fcMsg').textContent='Draft mode: reads the NOT-finalized (draft) promotion sheets of the admission year online. Class / Section / Roll filters below now mean the NEW class, section and roll on the draft sheet. Receipts are marked PROVISIONAL. Sign in, then press Generate.';$('fcMsg').className=''}}}
  function gen(){
@@ -3299,7 +3299,7 @@ const FEE=(function(){
    const r=parseInt(s.roll,10)||0;if(a!==''&&r<+a)return false;if(b!==''&&r>+b)return false;return true});
   rows.sort((x,y)=>ORDER.indexOf(String(x.cls).toUpperCase())-ORDER.indexOf(String(y.cls).toUpperCase())||String(x.sec||'').localeCompare(String(y.sec||''))||(parseInt(x.roll,10)||0)-(parseInt(y.roll,10)||0));
   const seen={},ser={};let html='',n=0;
-  const page=(no,name,cls,sec,roll,reg,o,row)=>{const st=stOf(row),key=fkey(cls,st);o=Object.assign({},o||{},{key,fill});const sec2=((cls==='XI'||cls==='XII')&&!fill)?[sec,STL[st]].filter(Boolean).join(' / '):sec;html+='<div class="fee-page">'+card('COUNTERPART (SCHOOL COPY)'+(fill?' — FORM FILL-UP':''),no,name,cls,sec2,roll,ses,reg,o)+card('ORIGINAL (STUDENT COPY)'+(fill?' — FORM FILL-UP':''),no,name,cls,sec2,roll,ses,reg,o)+'</div>';n++};
+  const page=(no,name,cls,sec,roll,reg,o,row)=>{const st=stOf(row),key=fkey(cls,st);o=Object.assign({},o||{},{key,fill,row});const sec2=((cls==='XI'||cls==='XII')&&!fill)?[sec,STL[st]].filter(Boolean).join(' / '):sec;html+='<div class="fee-page">'+card('COUNTERPART (SCHOOL COPY)'+(fill?' — FORM FILL-UP':''),no,name,cls,sec2,roll,ses,reg,o)+card('ORIGINAL (STUDENT COPY)'+(fill?' — FORM FILL-UP':''),no,name,cls,sec2,roll,ses,reg,o)+'</div>';n++};
   rows.forEach(s=>{const cls=tgt(String(s.cls).trim().toUpperCase());const secRaw=String(s.sec||'').trim();
    const secShow=(same||(keep&&cls!=='XI'&&cls!=='XII'))?secRaw:'';const sl=(secRaw.match(/[A-C]/i)||[''])[0].toUpperCase();
    const k=cls+(keep?sl:'');ser[k]=(ser[k]||0)+1;
@@ -3338,21 +3338,20 @@ const FEE=(function(){
   m.textContent=n?('Generated '+n+' PROVISIONAL receipt sheet(s), 2 copies each ('+(n*2)+' receipts) from '+sheets.length+' draft sheet(s) for session '+ses+'. Press Print / Save PDF.'):'No students matched this filter on the draft sheets.';
   m.className=n?'':'bad'}
  function one(s,sesStr){const no=sesStr+'_'+s.cls+(s.sec||'')+s.roll,reg=s.type==='new'?(ADM.regText(s)||''):null;$('feeSheets').innerHTML='<div class="fee-page">'+card('COUNTERPART (SCHOOL COPY)',no,s.name,s.cls,s.sec||'',s.roll,sesStr,reg,{free:!!s.feeFree,note:s.feeNote,trial:!!s.trial,row:s})+card('ORIGINAL (STUDENT COPY)',no,s.name,s.cls,s.sec||'',s.roll,sesStr,reg,{free:!!s.feeFree,note:s.feeNote,trial:!!s.trial,row:s})+'</div>';print()}
- /* ---- audit serial: kept in THIS browser (no Firebase); same number again on reprint ---- */
-  const SLK='tfhs_rcpt_sl';
-  function slData(){try{return JSON.parse(localStorage.getItem(SLK))||{}}catch(e){return {}}}
-  function number(){
-   const els=[...$('feeSheets').querySelectorAll('.fr-sl[data-k]')].filter(e=>e.dataset.k);if(!els.length)return true;
-   const ses=$('fcSes').value.trim()||String(new Date().getFullYear()),all=slData(),g=all[ses]=all[ses]||{last:0,map:{}};
-   els.forEach(e=>{const k=e.dataset.k;if(!g.map[k])g.map[k]={sl:++g.last,no:e.dataset.r,name:e.dataset.n,dev:+e.dataset.a,total:+e.dataset.t,on:new Date().toLocaleDateString('en-GB')};
-    e.textContent=ses+'/'+String(g.map[k].sl).padStart(4,'0')});
-   try{localStorage.setItem(SLK,JSON.stringify(all))}catch(x){alert('This browser could not save the serial numbers. Nothing was printed.');return false}
-   return true}
+ /* ---- Sl. No.: V to X in class / section / roll order; later new admissions follow in order of admission ---- */
+  const SLC=['V','VI','VII','VIII','IX','X'],slKey=(c,se,r,n)=>[c,se||'',r,String(n||'').trim()].join('|').toUpperCase();
+  function slList(){
+   const R=(window.ADM?ADM.rows():[]).filter(x=>SLC.includes(String(x.cls).toUpperCase())&&!x.trial),T=x=>(x.ts&&x.ts.seconds)||9e12;
+   const byClass=(a,b)=>SLC.indexOf(String(a.cls).toUpperCase())-SLC.indexOf(String(b.cls).toUpperCase())||String(a.sec||'').localeCompare(String(b.sec||''))||(parseInt(a.roll,10)||0)-(parseInt(b.roll,10)||0);
+   return R.filter(x=>x.type!=='new').sort(byClass).concat(R.filter(x=>x.type==='new').sort((a,b)=>T(a)-T(b)||byClass(a,b)))}
+  function slOf(c,se,r,n){const k=slKey(c,se,r,n),i=slList().findIndex(x=>slKey(x.cls,x.sec,x.roll,x.name)===k);return i<0?'':String(i+1).padStart(3,'0')}
   function register(){
-   const all=slData(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=['Sl No,Receipt No,Name,School fund,Other fees,Total,First printed'];
-   Object.keys(all).forEach(ses=>Object.values(all[ses].map).sort((a,b)=>a.sl-b.sl).forEach(r=>L.push([q(ses+'/'+String(r.sl).padStart(4,'0')),q(r.no),q(r.name),r.dev,r.total-r.dev,r.total,q(r.on)].join(','))));
-   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));a.download='receipt_register.csv';document.body.appendChild(a);a.click();a.remove()}
-  function print(){if(!$('feeSheets').innerHTML){gen();if($('fcMode').value==='draft'){$('fcMsg').textContent='Generating from draft sheets… press Print again once the receipts appear.';return}}if(!$('feeSheets').innerHTML||!number())return;document.body.classList.add('print-fee');const d=()=>{document.body.classList.remove('print-fee');window.removeEventListener('afterprint',d)};window.addEventListener('afterprint',d);window.print()}
+   const L=slList();if(!L.length){alert('Go to Admission, choose the year and press Load placed students first.');return}
+   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',C=['Sl No,Class,Section,Roll,Name,Development fee,Other fees (optional),Received,Date'];
+   L.forEach((x,i)=>{const k=fkey(String(x.cls).toUpperCase(),stOf(x)),f=fees[k]||fees.V,pl=place[k]||PL_DEF(),d=x.feeFree?0:f.reduce((a,v,n)=>a+(pl[n]==='L'?0:(+v||0)),0);
+    C.push([i+1,q(x.cls),q(x.sec),q(x.roll),q(x.name),d,x.feeFree?0:tot(k)-d,'',''].join(','))});
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+C.join('\r\n')],{type:'text/csv'}));a.download='receipt_register.csv';document.body.appendChild(a);a.click();a.remove()}
+  function print(){if(!$('feeSheets').innerHTML){gen();if($('fcMode').value==='draft'){$('fcMsg').textContent='Generating from draft sheets… press Print again once the receipts appear.';return}}if(!$('feeSheets').innerHTML)return;document.body.classList.add('print-fee');const d=()=>{document.body.classList.remove('print-fee');window.removeEventListener('afterprint',d)};window.addEventListener('afterprint',d);window.print()}
  mode();drawFees();
  try{const r=remote();if(r)r.auth.onAuthStateChanged(u=>{if(u)pull()})}catch(e){}
  setTimeout(pull,1800);
