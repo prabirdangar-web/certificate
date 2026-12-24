@@ -1540,7 +1540,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
    <label>New admission — how many blank receipts <input id="fcNew" type="number" min="0" value="0"></label>
    <label style="grid-column:1/-1">New admission — student names (optional, one per line; overrides the count) <textarea id="fcNames" rows="3" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px;font-size:13px;font-family:inherit"></textarea></label>
    <label style="grid-column:1/-1">Failed students (next-year mode) — current Class-Section-Roll, one per line, e.g. IX-A-12 <textarea id="fcFail" rows="3" style="padding:7px;border:1px solid #c9d6cc;border-radius:8px;font-size:13px;font-family:inherit"></textarea></label>
-   <div style="grid-column:1/-1;border:1px solid #c9d6cc;border-radius:8px;padding:8px"><b>Failed list → new admission</b><br>Class <select id="flCls"><option>IX</option><option>VIII</option><option>VII</option><option>VI</option><option>V</option></select> <button type="button" onclick="FEE.fl()">Load failed list</button> Start Sl. No. <input id="flSl" type="number" min="1" style="width:80px"> <button type="button" onclick="FEE.fp()">Print selected</button><div id="flBox" style="max-height:260px;overflow:auto"></div></div>
+   <div style="grid-column:1/-1;border:1px solid #c9d6cc;border-radius:8px;padding:8px"><b>Failed list → new admission</b><br>Class <select id="flCls"><option>IX</option><option>VIII</option><option>VII</option><option>VI</option><option>V</option></select> <button type="button" onclick="FEE.fl()">Load failed list</button> Start Sl. No. (blank = continue) <input id="flSl" type="number" min="1" style="width:80px"> <button type="button" onclick="FEE.fp()">Print selected</button><div id="flBox" style="max-height:260px;overflow:auto"></div></div>
    <label class="fc-chk"><input id="fcKeep" type="checkbox" checked> Keep current section on receipt</label>
    <label class="fc-chk"><input id="fcOnlyNew" type="checkbox"> Only new admission receipts (skip existing students)</label>
   </div>
@@ -3309,6 +3309,7 @@ const FEE=(function(){
   else if(adm){const L=slList();slN=L.length;const m=new Map(L.map((x,i)=>[slKey(x.cls,x.sec,x.roll,x.name),i+1]));rows.forEach(s=>{const v=m.get(slKey(s.cls,s.sec,s.roll,s.name));if(v)slMap.set(s,v)})}
   rows.sort((x,y)=>(slMap.get(x)||1e9)-(slMap.get(y)||1e9));
   const pad=v=>v?String(v).padStart(3,'0'):'';
+  if(slN&&!fill)slSet('main',ses,slN);
   const seen={},ser={};let html='',n=0;
   const page=(no,name,cls,sec,roll,reg,o,row)=>{const st=stOf(row),key=fkey(cls,st);o=Object.assign({},o||{},{key,fill,row,sl:pad(row?slMap.get(row):(!fill&&SLC.includes(cls)?++slN:0))});const sec2=((cls==='XI'||cls==='XII')&&!fill)?[sec,STL[st]].filter(Boolean).join(' / '):sec;html+='<div class="fee-page">'+card('COUNTERPART (SCHOOL COPY)'+(fill?' — FORM FILL-UP':''),no,name,cls,sec2,roll,ses,reg,o)+card('ORIGINAL (STUDENT COPY)'+(fill?' — FORM FILL-UP':''),no,name,cls,sec2,roll,ses,reg,o)+'</div>';n++};
   rows.forEach(s=>{const fl=failed.has(s),cls=tgt(String(s.cls).trim().toUpperCase(),s);const secRaw=String(s.sec||'').trim();
@@ -3365,14 +3366,18 @@ const FEE=(function(){
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+C.join('\r\n')],{type:'text/csv'}));a.download='receipt_register.csv';document.body.appendChild(a);a.click();a.remove()}
   function print(){if(!$('feeSheets').innerHTML){gen();if($('fcMode').value==='draft'){$('fcMsg').textContent='Generating from draft sheets… press Print again once the receipts appear.';return}}if(!$('feeSheets').innerHTML)return;document.body.classList.add('print-fee');const d=()=>{document.body.classList.remove('print-fee');window.removeEventListener('afterprint',d)};window.addEventListener('afterprint',d);window.print()}
  let flRows=[],flC='';
+ function slGet(k,s){try{return +localStorage.getItem('tfhsSl_'+k+'_'+s)||0}catch(e){return 0}}
+ function slSet(k,s,v){try{localStorage.setItem('tfhsSl_'+k+'_'+s,v)}catch(e){}}
  function fl(){flC=$('flCls').value;try{flRows=window.failedList(flC)}catch(e){flRows=[]}
-  $('flBox').innerHTML=flRows.length?flRows.map((y,i)=>'<div><select data-i="'+i+'"><option value="">— not admitting</option><option value="R">Repeat '+flC+'</option><option value="P">Promote to '+NEXT[flC]+'</option></select> '+esc(y.sec+'-'+y.roll+' '+y.n)+'</div>').join(''):'No failed students found. Sign in and open Merit List &amp; Promotion for this class first (marks must be final).'}
- function fp(){const ses=$('fcSes').value.trim(),start=+$('flSl').value||0;let h='',n=0;
+  $('flBox').innerHTML=flRows.length?flRows.map((y,i)=>'<div><select data-i="'+i+'"><option value="">— not admitting</option><option value="R">Admit in same class '+flC+'</option><option value="P">Promote on consideration to '+NEXT[flC]+'</option></select> '+esc(y.sec+'-'+y.roll+' '+y.n)+'</div>').join(''):'No failed students found. Sign in and open Merit List &amp; Promotion for this class first (marks must be final).'}
+ function fp(){const ses=$('fcSes').value.trim(),last=Math.max(slGet('main',ses),slGet('extra',ses),slList().length),start=+$('flSl').value||(last?last+1:0);let h='',n=0;
   document.querySelectorAll('#flBox select').forEach(e=>{if(!e.value)return;const y=flRows[e.dataset.i],cls=e.value==='P'?NEXT[flC]:flC,
     row=STUDENT_DB.find(s=>s.cls==flC&&+s.roll===+y.roll&&s.name==y.n)||{name:y.n},sec=String(row.sec||''),no=ses+'_'+cls+'R'+String(n+1).padStart(3,'0'),
     o={row,sl:start?String(start+n).padStart(3,'0'):''};
     h+='<div class="fee-page">'+card('COUNTERPART (SCHOOL COPY)',no,y.n,cls,sec,'',ses,'',o)+card('ORIGINAL (STUDENT COPY)',no,y.n,cls,sec,'',ses,'',o)+'</div>';n++});
-  if(!n){alert('Choose Repeat or Promote for at least one student.');return}
+  if(!n){alert('Choose same class or promote for at least one student.');return}
+  if(!start){alert('Generate the main receipts first, or type the Start Sl. No.');return}
+  slSet('extra',ses,Math.max(slGet('extra',ses),start+n-1));$('flSl').value='';
   $('feeSheets').innerHTML=h;print()}
  mode();drawFees();
  try{const r=remote();if(r)r.auth.onAuthStateChanged(u=>{if(u)pull()})}catch(e){}
