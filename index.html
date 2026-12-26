@@ -1514,6 +1514,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
 .fr-fee2 .fr-otot td{font-weight:900!important}
 .fr-grand{display:flex;justify-content:space-between;border:3px solid #000;padding:3px 8px;font-size:1.05rem;font-weight:900;margin-top:3px}
 .fr-sig{width:180px;border-top:2px solid #000;text-align:center;padding-top:5px;font-weight:900}
+.fee-page .fr-card{padding:10px 18px}.fee-page .fr-head{margin:6px 0 3px;padding-bottom:3px}.fee-page .fr-head2{margin-top:22px!important}.fee-page .fr-school br+span{font-size:.75em!important}.fee-page .fr-meta,.fee-page .fr-row,.fee-page .fr-row3{margin:4px 0}.fee-page .fr-fee{margin:5px 0}.fee-page .fr-fee th,.fee-page .fr-fee td{padding:2px 8px}.fee-page .fr-fee2 td{padding:0 8px!important}.fee-page .fr-words{padding:4px 8px;margin:4px 0;min-height:0}.fee-page .fr-foot{margin-top:4px}.fee-page .fr-seal{width:60px;height:60px}
 @media print{
  body:not(.print-fee) #feeView{display:none!important}
  body.print-fee{padding:0!important;display:block!important;background:#fff}
@@ -6282,7 +6283,7 @@ function front(x,D){
  const s=x.s,col=S.stripe?STR(x.c):'#1c7a3c',nm=String(s.name||'').toUpperCase(),fa=String(s.father||'').toUpperCase(),mo=String(s.mother||'').toUpperCase();
  const nf=D.land?(nm.length>30?2.7:nm.length>24?3.1:3.7):(nm.length>22?2.6:nm.length>18?3.0:3.5);
  return '<div class="ik'+(D.land?'':' p')+'" style="width:'+D.iw+'mm;height:'+D.ih+'mm;transform:scale('+D.k+')">'+
- '<div class="ih"><img src="'+e(logo())+'"><div><b>'+e(SCH.name)+'<br><span style=font-size:max(9px,.6em)>(PM SHRI SCHOOL)</span></b><i>'+e(SCH.sub)+' · UDISE '+SCH.udise+'</i></div></div>'+
+ '<div class="ih"><img src="'+e(logo())+'"><div><b>'+e(SCH.name)+' <small>(PM SHRI)</small></b><i>'+e(SCH.sub)+' · UDISE '+SCH.udise+'</i></div></div>'+
  '<div class="it" style="background:'+col+'"><span>STUDENT IDENTITY CARD</span><span>SESSION '+e(S.ses)+'</span></div>'+
  '<div class="ib">'+photoBox(x)+'<div class="id'+((S.mother&&S.mobF)?' dn':'')+'"><div class="nm" style="font-size:'+nf+'mm">'+e(nm)+'</div>'+
  '<div class="r c"><span class="l">Class</span><span class="pl">'+e(x.c)+(x.sc?' – '+e(x.sc):'')+'</span><span class="l l2">Roll</span><span class="pl">'+e(rollOf(x))+'</span></div>'+
@@ -6292,7 +6293,7 @@ function front(x,D){
 function back(x,D){
  const s=x.s,col=S.stripe?STR(x.c):'#1c7a3c',q=S.qr?qr('TFHS|'+idno(x)+'|'+(s.sikshaId||'')):'';
  return '<div class="ik'+(D.land?'':' p')+'" style="width:'+D.iw+'mm;height:'+D.ih+'mm;transform:scale('+D.k+')">'+
- '<div class="ih"><img src="'+e(logo())+'"><div><b>'+e(SCH.name)+'<br><span style=font-size:max(9px,.6em)>(PM SHRI SCHOOL)</span></b><i>STUDENT IDENTITY CARD · SESSION '+e(S.ses)+'</i></div></div>'+
+ '<div class="ih"><img src="'+e(logo())+'"><div><b>'+e(SCH.name)+' <small>(PM SHRI)</small></b><i>STUDENT IDENTITY CARD · SESSION '+e(S.ses)+'</i></div></div>'+
  '<div class="it" style="background:'+col+'"><span>IMPORTANT</span><span>'+e(idno(x))+'</span></div>'+
  '<div class="bb"><div class="bl"><h4>INSTRUCTIONS</h4><ol><li>This card is non-transferable; carry it daily.</li><li>Show it to the school authority on demand.</li><li>Report loss to the Headmaster immediately.</li><li>If found, please return to the school address below.</li></ol></div>'+
  (q?'<div class="bq"><img src="'+q+'"><small>Scan to verify</small></div>':'')+'</div>'+
