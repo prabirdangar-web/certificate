@@ -3527,13 +3527,15 @@ const ADM=(function(){
   try{await db.collection('admStudents').doc(id).delete();placed=placed.filter(x=>x._id!==id);summary();drawPlaced();msg('Removed.')}catch(e){msg('Failed: '+(e.code||e.message),true)}}
 
  /* ---------- 1. promote ---------- */
+ /* section in the next class: last section is Santali medium only */
+ function nextSec(x,c){const n=NEXT[c],os=secOf(x);if(!n)return os;const O=DEFSEC[c],S=DEFSEC[n],san=x.medium?medN(x.medium)==='Santali':os===O[O.length-1];return san?S[S.length-1]:(S.slice(0,-1).includes(os)?os:S[0])}
  async function loadProm(){
   await refresh(true);
   const c=$('amFrom').value,s=$('amFSec').value;
   const done={};placed.forEach(p=>{if(p.from)done[p.from]=p});
   prom=STUDENT_DB.filter(x=>!String(x.tcDate||'').trim()&&String(x.cls).trim().toUpperCase()===c&&(s===''||(s==='__'?!String(x.sec||'').trim():String(x.sec||'').trim().toUpperCase()===s)))
    .sort((a,b)=>secOf(a).localeCompare(secOf(b))||(parseInt(a.roll,10)||0)-(parseInt(b.roll,10)||0))
-   .map(x=>{const k=c+'|'+secOf(x)+'|'+x.roll;return{src:x,key:k,done:done[k]||null,on:!done[k],sec:secOf(x),roll:done[k]?done[k].roll:''}});
+   .map(x=>{const k=c+'|'+secOf(x)+'|'+x.roll;return{src:x,key:k,done:done[k]||null,on:!done[k],sec:nextSec(x,c),roll:done[k]?done[k].roll:''}});
   drawProm();
   msg(prom.length?(prom.length+' students of class '+c+' loaded. Untick anyone who is not promoted (TC / detained). Set section, press “Auto roll no.”, check, then Save.'):'No students of class '+c+' in the loaded database.',!prom.length,'amPMsg')}
  function drawProm(){
@@ -3607,17 +3609,19 @@ const ADM=(function(){
  /* ---------- 2. new admission ---------- */
  /* AUTO SECTION for new admissions: Bengali alternates A,B,A,B…; other medium goes to the last section */
  const DEFSEC={V:['A','B'],VI:['A','B','C'],VII:['A','B','C'],VIII:['A','B','C'],IX:['A','B','C'],X:['A','B'],XI:['A','B','C'],XII:['A','B','C']};
- function secsFor(c){const s=new Set(placed.filter(p=>p.cls===c).map(secOf).filter(Boolean));if(s.size<2)(DEFSEC[c]||['A']).forEach(x=>s.add(x));return Array.from(s).sort()}
+ function secsFor(c){const s=new Set(placed.filter(p=>p.cls===c).map(secOf).filter(Boolean));(DEFSEC[c]||['A']).forEach(x=>s.add(x));return Array.from(s).sort()}
  const STREAM=c=>c==='XI'||c==='XII'; /* XI/XII are stream based: A Arts, B Science, C Santali Arts — chosen manually */
  function autoSec(d){const c=d.cls;if(STREAM(c))return d.sec||'';const S=secsFor(c);if(S.length<2)return S[0]||'';
-  if(medN(d.medium)!==MED0)return S[S.length-1];
+  if(medN(d.medium)==='Santali')return S[S.length-1];
   const bn=S.slice(0,-1),n=placed.filter(p=>p.type==='new'&&p.cls===c&&medN(p.medium)===MED0).length;return bn[n%bn.length]}
  function preview(){const c=$('naCls').value,md=$('naMedium')?$('naMedium').value:'Bengali';
   if(!(db&&auth&&auth.currentUser)){$('naRoll').value='sign in';return}
-  const st=STREAM(c);const s=st?($('naSec')?$('naSec').value:''):autoSec({cls:c,medium:md});if($('naSec')){if(!st)$('naSec').value=s;$('naSec').disabled=!st;$('naSec').title=st?'XI/XII: A = Arts, B = Science, C = Santali Arts':'Section is assigned automatically (admin can change it later with ✎)'}
+  const st=STREAM(c);if(st&&md==='Santali'&&$('naSec'))$('naSec').value='C';const s=st?($('naSec')?$('naSec').value:''):autoSec({cls:c,medium:md});if($('naSec')){if(!st)$('naSec').value=s;$('naSec').disabled=!st;$('naSec').title=st?'XI/XII: A = Arts, B = Science, C = Santali Arts':'Section is assigned automatically (admin can change it later with ✎)'}
   $('naRoll').value=String(maxRoll(c,s)+1)+(s?'  (Sec '+s+')':'')}
  async function allocate(d){ /* atomic next roll + (new admissions) admission-register serial */
-  const keep=d.keepSec,min=+d.minRoll||0;d=Object.assign({},d);delete d.keepSec;delete d.minRoll;
+  const keep=d.keepSec,min=+d.minRoll||0;
+  if(d.type==='new'&&STREAM(d.cls)){if(medN(d.medium)==='Santali')d.sec='C';else if(d.sec==='C')throw new Error('Section C is for Santali medium. Choose A (Arts) or B (Science).')}
+  d=Object.assign({},d);delete d.keepSec;delete d.minRoll;
   if(d.type==='new'&&!keep&&!STREAM(d.cls))d.sec=autoSec(d);
   const y=d.year,c=d.cls,s=d.sec,cref=db.collection('admCounters').doc(cntId(y,c,s));
   const series=d.type==='new'?serOf(c):'',rref=series?db.collection('admCounters').doc('REG_'+y+'_'+series):null;
@@ -3642,7 +3646,7 @@ const ADM=(function(){
    const done=placed.find(p=>p.from===key);
    if(done){if(done.cls===c)out.push(done);else skip.push(x.name+' (already admitted in '+done.cls+')');continue}
    if(sheets.some(h=>(h.rows||[]).some(r=>r.on!==false&&(r.key===key||(r.oc===it.from&&String(r.os||'')===os&&String(r.or)===String(x.roll)))))){skip.push(x.name+' (already on a promotion sheet: remove from it first)');continue}
-   const S=secsFor(c),md=medN(it.med),bn=S.length>1?S.slice(0,-1):S,sec=(md!==MED0&&S.length>1)?S[S.length-1]:(bn.includes(os)?os:autoSec({cls:c,medium:md}));
+   const S=secsFor(c),md=medN(it.med),bn=S.length>1?S.slice(0,-1):S,sec=(md==='Santali'&&S.length>1)?S[S.length-1]:(bn.includes(os)?os:autoSec({cls:c,medium:md}));
    const minRoll=sheets.filter(h=>h.cls===c&&String(h.sec||'').replace('-','')===sec).reduce((m,h)=>(h.rows||[]).reduce((n,r)=>r.on===false?n:Math.max(n,parseInt(r.roll,10)||0),m),0);
    const d={year:y,type:'new',from:key,readmit:c===it.from?'same class':'promoted on consideration',name:up(x.name),sex:x.sex||'',father:up(x.father),mother:up(x.mother),cls:c,sec,medium:md,dob:x.dob||'',sikshaId:x.sikshaId||'',mobile:x.mobile||'',caste:x.caste||'',village:x.village||'',feeFree:false,feeNote:'',by:auth.currentUser.email};
    const r=await allocate(Object.assign({keepSec:true,minRoll},d));
