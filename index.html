@@ -7663,9 +7663,16 @@ const PVC=(function(){
   serr('');const y=$('pvSearch').dataset.year,o={dob:$('pvDob').value,sid:$('pvSid').value,name:$('pvN').value,cls:$('pvC').value,roll:$('pvR').value};
   const ps=PVC.pairs(o);if(!ps.length)return serr('Fill at least two details, one of them Date of birth or BS ID. / কমপক্ষে দুটি তথ্য দিতে হবে, একটি জন্মতারিখ বা BS আইডি।');
   try{$('pvFind').disabled=true;
-   const ks=await Promise.all(ps.map(p=>PVC.keyP(y,p[0],o[p[0]],p[1],o[p[1]])));
-   const sn=await Promise.all(ks.map(k=>db.collection('pvIdx').doc(k).get()));$('pvFind').disabled=false;
-   let set=null;sn.forEach(x=>{const t=x.exists?[].concat(x.data().t||[]):[];set=set===null?t:set.filter(i=>t.indexOf(i)>=0)});
+   /* try exactly as typed first; then the previous class (parent typed the NEW class) and BS ID with/without leading 0 */
+    const look=async q=>{const ks=await Promise.all(PVC.pairs(q).map(p=>PVC.keyP(y,p[0],q[p[0]],p[1],q[p[1]])));
+     const sn=await Promise.all(ks.map(k=>db.collection('pvIdx').doc(k).get()));
+     let r=null;sn.forEach(x=>{const t=x.exists?[].concat(x.data().t||[]):[];r=r===null?t:r.filter(i=>t.indexOf(i)>=0)});return r||[]};
+    const cn=PVC.nz(o.cls),cr={5:'V',6:'VI',7:'VII',8:'VIII',9:'IX',10:'X',11:'XI',12:'XII'}[cn]||cn;
+    const prev=Object.keys(NEXTC).find(k=>NEXTC[k]===cr);
+    const sd=PVC.nz(o.sid),sids=sd?[...new Set([o.sid,sd.replace(/^0+/,''),'0'+sd])]:[o.sid];
+    let set=[];
+    for(const c of (prev?[o.cls,prev]:[o.cls])){for(const sid of sids){set=await look(Object.assign({},o,{cls:c,sid:sid}));if(set.length)break}if(set.length)break}
+    $('pvFind').disabled=false;
    if(!set||!set.length)return serr('No matching student found. Check the spelling / date of birth, or clear the box you are unsure about and try again. If it still does not match, please contact the school office. / কোনো ছাত্রছাত্রী পাওয়া যায়নি। বানান / জন্মতারিখ দেখে নিয়ে সন্দেহের ঘরটি ফাঁকা রেখে আবার চেষ্টা করতে হবে। তবুও না মিললে বিদ্যালয় অফিসে যোগাযোগ করতে হবে।');
    if(set.length>1)return serr('More than one student matches. Please fill one more detail (BS ID, roll no. or class). / একাধিক মিল পাওয়া গেছে। আরও একটি তথ্য (BS আইডি, রোল বা শ্রেণি) দিতে হবে।');
    await open(set[0])}
