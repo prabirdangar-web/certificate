@@ -5953,16 +5953,17 @@ body[data-role=user] label:has(#apprF){display:none!important}
 (function(){
 const CO=['V','VI','VII','VIII','IX','X','XI','XII'];
 const e=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const COLS=[['sl','Sl.'],['cls','Class'],['sec','Sec'],['roll','Roll'],['name','Name of Student'],['sex','Sex'],['caste','Category'],['medium','Medium'],['father',"Father's Name"],['mother',"Mother's Name"],['dob','Date of Birth'],['sikshaId','Banglar Siksha ID'],['mobile','Mobile'],['village','Village'],['rcv','Received (✓)'],['sign','Signature / Thumb impression'],['date','Date'],['rem','Remarks']];
+const COLS=[['sl','Sl.'],['cls','Class'],['sec','Sec'],['roll','Roll'],['name','Name of Student'],['sex','Sex'],['caste','Category'],['medium','Medium'],['father',"Father's Name"],['mother',"Mother's Name"],['dob','Date of Birth'],['sikshaId','Banglar Siksha ID'],['mobile','Mobile'],['village','Village'],['rcv','Received (✓)'],['qty','Particulars / Qty'],['sign','Signature of Student'],['date','Date'],['rem','Remarks']];
 const BLANK={rcv:1,sign:1,date:1,rem:1};
 const PRE={
  auth:{t:'Submission to higher authority',h:'LIST OF STUDENTS',cols:['sl','cls','sec','roll','name','sex','caste','medium','father','dob','sikshaId'],sum:1},
- book:{t:'Distribution of text books',h:'DISTRIBUTION OF TEXT BOOKS',cols:['sl','cls','sec','roll','name','medium','father','sikshaId','sign','date'],sum:0},
- uniform:{t:'Distribution of uniform',h:'DISTRIBUTION OF UNIFORM',cols:['sl','cls','sec','roll','name','sex','medium','father','sign','date'],sum:0},
- tab:{t:'Distribution of tab',h:'DISTRIBUTION OF TAB',cols:['sl','cls','sec','roll','name','sex','medium','father','sikshaId','mobile','sign','date'],sum:0},
+ book:{t:'Distribution of text books',h:'DISTRIBUTION OF TEXT BOOKS',cols:['sl','roll','name','father','sikshaId','date','sign'],sum:0},
+ uniform:{t:'Distribution of uniform',h:'DISTRIBUTION OF UNIFORM',cols:['sl','roll','name','sex','father','date','sign'],sum:0},
+ tab:{t:'Distribution of tab',h:'DISTRIBUTION OF TAB',cols:['sl','roll','name','father','sikshaId','mobile','date','sign'],sum:0},
+ other:{t:'Other distribution (type the item yourself)',h:'DISTRIBUTION',cols:['sl','roll','name','father','qty','date','sign'],sum:0},
  custom:{t:'Student list',h:'LIST OF STUDENTS',cols:['sl','cls','sec','roll','name','sex','caste','medium'],sum:0}
 };
-const LS={purpose:'auth',head:'',sub:'',to:'',memo:'',date:'',cls:new Set(),med:'ALL',sec:'ALL',sex:'ALL',caste:'ALL',group:'medium',cols:new Set(PRE.auth.cols),orient:'portrait',sum:1,sign:1};
+const LS={item:'Test Papers',qty:'',rowh:'12',purpose:'auth',head:'',sub:'',to:'',memo:'',date:'',cls:new Set(),med:'ALL',sec:'ALL',sex:'ALL',caste:'ALL',group:'medium',cols:new Set(PRE.auth.cols),orient:'portrait',sum:1,sign:1};
 let built=false;
 const yr=()=>((document.getElementById('session')||{}).value||'2026');
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()};
@@ -5977,11 +5978,12 @@ function filterText(){
  const p=[];p.push(LS.cls.size?'Class '+CO.filter(c=>LS.cls.has(c)).join(', '):'All classes');
  if(LS.med!=='ALL')p.push(LS.med+' medium');if(LS.sec!=='ALL')p.push('Section '+LS.sec);if(LS.sex!=='ALL')p.push(LS.sex);if(LS.caste!=='ALL')p.push('Category '+LS.caste);return p.join(' · ')}
 function suggest(){
- const P=PRE[LS.purpose],y=yr();
+ let P=PRE[LS.purpose];const y=yr();
+ if(LS.purpose==='other'){const it=LS.item.trim()||'Materials';P={t:'Distribution of '+it,h:'DISTRIBUTION OF '+it.toUpperCase()}}
  LS.head=P.h+' — SESSION '+y;
  LS.sub='Sub: '+P.t+(LS.cls.size?' of Class '+CO.filter(c=>LS.cls.has(c)).join(', '):' of all classes')+(LS.med!=='ALL'?' ('+LS.med+' medium)':' (medium-wise)')+', session '+y+'.';
 }
-const DIST=()=>['book','uniform','tab'].includes(LS.purpose);
+const DIST=()=>['book','uniform','tab','other'].includes(LS.purpose);
 function groupsOf(L){
  if(LS.group==='classsec'){const M=new Map();L.forEach(s=>{const k='Class '+s._c+' — Section '+(s._s||'—');if(!M.has(k))M.set(k,[]);M.get(k).push(s)});return[...M].map(([t,r])=>({t,r}))}
  if(LS.group==='none')return[{t:'',r:L}];
@@ -5990,11 +5992,11 @@ function groupsOf(L){
  const ms=medsOf(),ord=k=>{const [c,m]=k.split('|');return LS.group==='medium'?ms.indexOf(k):LS.group==='class'?CO.indexOf(k):CO.indexOf(c)*100+ms.indexOf(m)};
  return [...M.keys()].sort((a,b)=>ord(a)-ord(b)).map(k=>{const [c,m]=k.split('|');return{t:LS.group==='medium'?'Medium: '+k:LS.group==='class'?'Class '+k:'Class '+c+' — '+m+' Medium',r:M.get(k)}});
 }
-const cv=(s,k,i)=>k==='sl'?i+1:k==='cls'?s._c:k==='sec'?s._s:k==='roll'?s.roll:k==='sex'?s._x:k==='caste'?s._k:k==='medium'?s._m:k==='dob'?(s.dob?s.dob.split('-').reverse().join('-'):''):BLANK[k]?'':k==='sikshaId'?(function(v){const d=String(v==null?'':v).replace(/\D/g,'');return d?d.slice(-14).padStart(14,'0'):''})(s.sikshaId):(s[k]||'');
+const cv=(s,k,i)=>k==='sl'?i+1:k==='qty'?LS.qty:k==='cls'?s._c:k==='sec'?s._s:k==='roll'?s.roll:k==='sex'?s._x:k==='caste'?s._k:k==='medium'?s._m:k==='dob'?(s.dob?s.dob.split('-').reverse().join('-'):''):BLANK[k]?'':k==='sikshaId'?(function(v){const d=String(v==null?'':v).replace(/\D/g,'');return d?d.slice(-14).padStart(14,'0'):''})(s.sikshaId):(s[k]||'');
 function table(g,top){
  const cs=COLS.filter(c=>LS.cols.has(c[0]));
- let h='<table class="ls-t"><thead>'+(top?'<tr><th class="ls-hc" colspan="'+cs.length+'">'+top+'</th></tr>':'')+'<tr>'+cs.map(c=>'<th'+(c[0]==='sign'?' style="width:34%"':'')+'>'+e(c[1])+'</th>').join('')+'</tr></thead><tbody>';
- g.r.forEach((s,i)=>{h+='<tr>'+cs.map(c=>'<td class="'+(c[0]==='name'||c[0]==='father'||c[0]==='mother'||c[0]==='village'?'l':'')+'">'+e(cv(s,c[0],i))+'</td>').join('')+'</tr>'});
+ let h='<table class="ls-t"><thead>'+(top?'<tr><th class="ls-hc" colspan="'+cs.length+'">'+top+'</th></tr>':'')+'<tr>'+cs.map(c=>'<th'+(c[0]==='sign'?' style="width:28%"':c[0]==='sl'||c[0]==='roll'?' style="width:6%"':'')+'>'+e(c[1])+'</th>').join('')+'</tr></thead><tbody>';
+ g.r.forEach((s,i)=>{h+='<tr>'+cs.map(c=>'<td'+(LS.cols.has('sign')?' style="height:'+LS.rowh+'mm"':'')+' class="'+(c[0]==='name'||c[0]==='father'||c[0]==='mother'||c[0]==='village'?'l':'')+'">'+e(cv(s,c[0],i))+'</td>').join('')+'</tr>'});
  const b=g.r.filter(s=>s._x==='Male').length,gl=g.r.filter(s=>s._x==='Female').length;
  return h+'<tr class="ls-tot"><td colspan="'+cs.length+'">Total: '+g.r.length+' &nbsp;(Boys '+b+', Girls '+gl+(g.r.length-b-gl?', Other '+(g.r.length-b-gl):'')+')</td></tr></tbody></table>';
 }
@@ -6006,14 +6008,14 @@ function summary(L){
  const t=mm.map(m=>L.filter(s=>s._m===m).length);
  return h+'<tr class="ls-tot"><td>Total</td>'+t.map(x=>'<td>'+x+'</td>').join('')+'<td>'+L.length+'</td></tr></tbody></table>';
 }
-const CSS='.ls-doc{font-family:Arial,sans-serif;color:#000;font-size:12px}.ls-doc h2{text-align:center;margin:0;font-size:17px}.ls-doc .c{text-align:center;margin:2px 0;font-size:11px}.ls-doc .hd{text-align:center;font-weight:bold;font-size:14px;margin:10px 0 2px;text-decoration:underline}.ls-doc .sb{margin:6px 0;font-size:12px}.ls-doc .mt{display:flex;justify-content:space-between;margin-top:6px}.ls-doc .gt{font-weight:bold;margin:12px 0 4px;font-size:13px}.ls-h2{font-weight:bold;margin:14px 0 4px}.ls-t{width:100%;border-collapse:collapse;margin-bottom:6px}.ls-t th,.ls-t td{border:1px solid #444;padding:4px 5px;text-align:center;font-size:11px}.ls-t td.l{text-align:left}.ls-t th{background:#e9efe9}.ls-t thead{display:table-header-group}.ls-t th.ls-hc{border:0;border-bottom:1px solid #444;background:#fff;font-weight:normal;padding:0 0 4px}.ls-hc .hd{margin:5px 0 2px}.ls-hc .sb{margin:2px 0}.ls-hc .gt{margin:4px 0 0}.ls-pb{break-before:page;page-break-before:always}.ls-t tr{page-break-inside:avoid}.ls-t td{height:20px}.ls-tot td{font-weight:bold;text-align:right;background:#f3f3f3}.ls-sg{display:flex;justify-content:space-between;margin-top:46px;font-size:12px}.ls-sg div{text-align:center;min-width:180px;border-top:1px solid #000;padding-top:3px}.ls-pb{page-break-before:always}';
+const CSS='.ls-doc{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ls-doc h2{font-family:Georgia,serif;letter-spacing:.5px}.ls-doc .ls-t th{background:#dfe6ee;font-size:11.5px;padding:6px 5px}.ls-doc .ls-t td{vertical-align:middle;font-size:12px}.ls-doc .ls-t th.ls-hc{background:#fff;padding:0 0 6px;border-bottom:2px solid #000}.ls-doc .ls-hc .hd{display:inline-block;text-decoration:none;border:1.5px solid #000;border-radius:4px;padding:4px 16px;letter-spacing:.5px}.ls-doc .ls-hc .gt{display:flex;justify-content:center;gap:6px;font-size:12.5px}.ls-doc .ls-sg{margin-top:42px;break-inside:avoid}'+'.ls-doc{font-family:Arial,sans-serif;color:#000;font-size:12px}.ls-doc h2{text-align:center;margin:0;font-size:17px}.ls-doc .c{text-align:center;margin:2px 0;font-size:11px}.ls-doc .hd{text-align:center;font-weight:bold;font-size:14px;margin:10px 0 2px;text-decoration:underline}.ls-doc .sb{margin:6px 0;font-size:12px}.ls-doc .mt{display:flex;justify-content:space-between;margin-top:6px}.ls-doc .gt{font-weight:bold;margin:12px 0 4px;font-size:13px}.ls-h2{font-weight:bold;margin:14px 0 4px}.ls-t{width:100%;border-collapse:collapse;margin-bottom:6px}.ls-t th,.ls-t td{border:1px solid #444;padding:4px 5px;text-align:center;font-size:11px}.ls-t td.l{text-align:left}.ls-t th{background:#e9efe9}.ls-t thead{display:table-header-group}.ls-t th.ls-hc{border:0;border-bottom:1px solid #444;background:#fff;font-weight:normal;padding:0 0 4px}.ls-hc .hd{margin:5px 0 2px}.ls-hc .sb{margin:2px 0}.ls-hc .gt{margin:4px 0 0}.ls-pb{break-before:page;page-break-before:always}.ls-t tr{page-break-inside:avoid}.ls-t td{height:20px}.ls-tot td{font-weight:bold;text-align:right;background:#f3f3f3}.ls-sg{display:flex;justify-content:space-between;margin-top:46px;font-size:12px}.ls-sg div{text-align:center;min-width:180px;border-top:1px solid #000;padding-top:3px}.ls-pb{page-break-before:always}';
 function doc(){
  const L=rows(),G=groupsOf(L);
  const SCH='<h2>TALDANGRA FULMATI HIGH SCHOOL [H.S.]<br><span style=font-size:max(9px,.6em)>(PM SHRI SCHOOL)</span></h2><div class="c">Taldangra, Bankura, West Bengal &nbsp;·&nbsp; UDISE: 19132104401</div>';
  const memo=(LS.memo||LS.date)?'<div class="mt"><span>'+(LS.memo?'Memo No: '+e(LS.memo):'')+'</span><span>'+(LS.date?'Date: '+e(LS.date):'')+'</span></div>':'';
  const to=LS.to?'<div class="sb"><b>To,</b><br>'+e(LS.to).replace(/\n/g,'<br>')+'</div>':'';
  const hd='<div class="hd">'+e(LS.head)+'</div>'+(LS.sub?'<div class="sb"><b>'+e(LS.sub)+'</b></div>':'');
- const sg='<div class="ls-sg"><div>Prepared by (Office)</div><div>Headmaster / Head of Institution<br>(with seal)</div></div>';
+ const sg='<div class="ls-sg"><div>Distributed by<br>(Name &amp; signature)</div><div>Class Teacher</div><div>Headmaster / Head of Institution<br>(with seal)</div></div>';
  const rp=DIST()||LS.group==='classsec';
  let h='<div class="ls-doc">'+(rp?'':SCH+memo+to+hd+'<div class="sb">Selection: '+e(filterText())+' &nbsp;|&nbsp; Students: <b>'+L.length+'</b></div>');
  if(!L.length)h+='<p>No student matches the selection.</p>';
@@ -6043,7 +6045,9 @@ function build(){
  const inp='style="padding:6px;width:100%;box-sizing:border-box"';
  B.innerHTML='<h2>📋 Student Lists — medium-wise / class-wise</h2><p class="mut">Make a list from the student data loaded in <b>Data &amp; Year</b> for submission to a higher authority or for distribution (books, uniform, tab). Students with no medium recorded are counted as Bengali.</p>'+
  '<div class="tw"><table class="marks-table" style="max-width:980px"><tr><td style="width:150px"><b>Purpose</b></td><td><select id="ls_purpose" onchange="LSL.set(\'purpose\',this.value)" '+inp+'>'+opt(Object.keys(PRE).map(k=>[k,PRE[k].t]),LS.purpose)+'</select></td></tr>'+
- '<tr><td><b>Headline</b></td><td><input id="ls_head" '+inp+' oninput="LSL.set(\'head\',this.value,1)"></td></tr>'+
+ '<tr id="ls_oth"><td><b>Item (manual)</b></td><td><input id="ls_item" list="ls_items" style="padding:6px;width:48%" placeholder="e.g. Test Papers" onchange="LSL.set(\'item\',this.value)"><datalist id="ls_items"><option>Test Papers</option><option>Admit Cards</option><option>Mark Sheets</option><option>Registration Certificates</option><option>Bicycles (Sabuj Sathi)</option><option>Shoes</option><option>School Bags</option></datalist> <input id="ls_qty" style="padding:6px;width:48%" placeholder="Particulars / Qty for each student (optional)" oninput="LSL.set(\'qty\',this.value,1)"></td></tr>'+
+ '<tr><td><b>Signature row height</b></td><td><select id="ls_rowh" onchange="LSL.set(\'rowh\',this.value)" style="padding:6px"><option value="10">Medium (10 mm)</option><option value="12">Large (12 mm)</option><option value="15">Extra large (15 mm)</option></select></td></tr>'+
+ '<tr><td><b>Headline</b></td><td><input id="ls_head '+inp+' oninput="LSL.set(\'head\',this.value,1)"></td></tr>'+
  '<tr><td><b>Subject (Sub:)</b></td><td><input id="ls_sub" '+inp+' oninput="LSL.set(\'sub\',this.value,1)"> <button class="dv-b g" type="button" onclick="LSL.sug()" style="margin-top:4px">↻ Suggest headline &amp; subject</button></td></tr>'+
  '<tr><td><b>To (authority)</b></td><td><textarea id="ls_to" rows="2" '+inp+' placeholder="Optional — e.g. The Sub-Inspector of Schools…" oninput="LSL.set(\'to\',this.value,1)"></textarea></td></tr>'+
  '<tr><td><b>Memo no. / Date</b></td><td><input id="ls_memo" style="padding:6px;width:48%" placeholder="Memo no. (optional)" oninput="LSL.set(\'memo\',this.value,1)"> <input id="ls_date" style="padding:6px;width:48%" oninput="LSL.set(\'date\',this.value,1)"></td></tr>'+
@@ -6058,7 +6062,7 @@ function build(){
 function fill(){
  const g=id=>document.getElementById(id);if(!g('ls_cls'))return;
  g('ls_head').value=LS.head;g('ls_sub').value=LS.sub;g('ls_to').value=LS.to;g('ls_memo').value=LS.memo;g('ls_date').value=LS.date||(LS.date=today());
- g('ls_group').value=LS.group;g('ls_sum').checked=!!LS.sum;g('ls_sign').checked=!!LS.sign;
+ g('ls_group').value=LS.group;g('ls_item').value=LS.item;g('ls_qty').value=LS.qty;g('ls_rowh').value=LS.rowh;g('ls_oth').style.display=LS.purpose==='other'?'':'none';g('ls_sum').checked=!!LS.sum;g('ls_sign').checked=!!LS.sign;
  g('ls_cls').innerHTML=CO.map(c=>'<label style="margin-right:10px"><input type="checkbox" '+(LS.cls.has(c)?'checked ':'')+'onchange="LSL.cl(\''+c+'\',this.checked)"> '+c+'</label>').join('');
  const A=all(),sel=(id,lab,v,a)=>lab+' <select onchange="LSL.set(\''+id+'\',this.value)" style="padding:6px;margin-right:8px"><option value="ALL">All</option>'+a.map(x=>'<option'+(x===v?' selected':'')+'>'+e(x)+'</option>').join('')+'</select>';
  g('ls_flt').innerHTML=sel('med','Medium',LS.med,medsOf())+sel('sec','Section',LS.sec,[...new Set(A.map(s=>s._s))].filter(Boolean).sort())+sel('sex','Sex',LS.sex,['Male','Female'])+sel('caste','Category',LS.caste,[...new Set(A.map(s=>s._k))].sort());
@@ -6067,7 +6071,7 @@ function fill(){
 }
 function prev(){const p=document.getElementById('ls_prev');if(!p)return;p.innerHTML=doc();const c=document.getElementById('ls_cnt');if(c)c.textContent=rows().length+' student(s) selected'}
 window.LSL={
- set(k,v,soft){if(k==='purpose'){LS.purpose=v;LS.cols=new Set(PRE[v].cols);LS.sum=PRE[v].sum;LS.group=['book','uniform','tab'].includes(v)?'classsec':'medium';suggest();fill();return}LS[k]=v;if(soft){prev();return}if(['med','cls'].includes(k)||k==='sec'||k==='sex'||k==='caste'){suggest();}fill()},
+ set(k,v,soft){if(k==='purpose'){LS.purpose=v;LS.cols=new Set(PRE[v].cols);LS.sum=PRE[v].sum;LS.group=['book','uniform','tab','other'].includes(v)?'classsec':'medium';suggest();fill();return}LS[k]=v;if(soft){prev();return}if(k==='item'||['med','cls'].includes(k)||k==='sec'||k==='sex'||k==='caste'){suggest();}fill()},
  cl(c,on){on?LS.cls.add(c):LS.cls.delete(c);suggest();fill()},
  col(k,on){on?LS.cols.add(k):LS.cols.delete(k);prev()},
  sug(){suggest();fill()},print,csv,_doc:doc,_rows:rows
