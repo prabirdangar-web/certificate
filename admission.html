@@ -222,6 +222,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
  <div id="done"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const XI=false;
@@ -378,6 +379,7 @@ const $=id=>document.getElementById(id);
 function phLabel(){const n=$('phNote'),c=$('cls');if(!c)return;const ix=c.value==='IX';
  if(n)n.textContent=ix?'(compulsory for Class IX – JPG/PNG, auto-resized)':'(optional – JPG/PNG, auto-resized)';
  const sn=$('sigNote');if(sn)sn.textContent=SIGN_REQUIRED?'(compulsory for Class IX)':'(optional upload)';
+ const P=ix||(typeof XI!=='undefined'&&XI),pb=$('photo').closest('.photo');if(pb)pb.style.display=P?'':'none';if(!P){photo='';$('photo').value='';$('pv').src=PH_BLANK}
  const w=$('sigWrap');if(w)w.style.display=ix?'':'none';
  if(!ix&&typeof signImg!=='undefined'&&signImg){signImg='';try{$('sign').value='';$('sv').src=SIGN_BLANK}catch(e){}}}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='cls')phLabel()});
@@ -623,8 +625,8 @@ async function loadGate(){
  if(!db){gateErr('Cannot connect to the school server');return}
  let c;try{c=await fetchCfg()}catch(e){gateErr(navigator.onLine===false?'ইন্টারনেট সংযোগ নেই / No internet connection':'Could not check whether admission is open ('+(e&&(e.code||e.message)||'error')+')');return}
  CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint();yrOpts()}
- const w=whyClosed(c);if(w){showClosed(w,c);return}
- const allowed=CL_ORDER.filter(x=>(c.classes||[]).indexOf(x)>=0);
+ const w=window.STAFF?'':whyClosed(c);if(w){showClosed(w,c);return}
+ const allowed=window.STAFF?CL_ORDER:CL_ORDER.filter(x=>(c.classes||[]).indexOf(x)>=0);
  if(!XI){fill('cls',allowed);if(allowed.length===1)$('cls').value=allowed[0];paint();phLabel()}
  $('gate').classList.add('hide');$('gate').innerHTML='';$('f').classList.remove('hide');OPENED=true;showIns(true)}
 
@@ -693,7 +695,7 @@ function check(){
  [['fatherOcc',"father's occupation"],['motherOcc',"mother's occupation"],['fatherEdu',"father's education"],['motherEdu',"mother's education"]].forEach(p=>{if(val(p[0])==='Other'&&val(p[0]+'O').length<2)E(p[0]+'O','Specify '+p[1]+'.')});
  if(!val('fatherEdu'))E('fatherEdu','Select father\'s education (NA if none).');
  if(!val('motherEdu'))E('motherEdu','Select mother\'s education (NA if none).');
- if(!XI&&val('cls')&&(CFGV.classes||[]).indexOf(val('cls'))<0)E('cls','This class is not open for admission.');
+ if(!window.STAFF&&!XI&&val('cls')&&(CFGV.classes||[]).indexOf(val('cls'))<0)E('cls','This class is not open for admission.');
  if(!/^[6-9]\d{9}$/.test(val('mobile')))E('mobile','Primary contact mobile must be a valid 10-digit number.');
  if(!val('guardianRel'))E('guardianRel','Select the relation of the primary contact person with the student.');
  ['fatherMob','motherMob','whatsapp'].forEach(i=>{if(val(i)&&!/^[6-9]\d{9}$/.test(val(i)))E(i,'Mobile number in "'+i.replace(/([A-Z])/g,' $1').toLowerCase()+'" must be a valid 10-digit number.')});
@@ -740,8 +742,8 @@ $('f').addEventListener('submit',async ev=>{
  if($('hp').value)return;
  const er=check();if(er.length){$('err').textContent='Please fix:\n• '+er.join('\n• ');const b=document.querySelector('.bad');if(b)b.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(!db){$('err').textContent='Cannot connect to the school server. Check your internet and try again.';return}
- if(!OPENED||(Date.now()-T0)<60000){$('err').textContent='Please re-check all details once more, then press Submit. / সব তথ্য আরেকবার মিলিয়ে নিয়ে তারপর জমা দিন।';return}
- try{const fc=await fetchCfg();const w=whyClosed(fc);if(w){showClosed(w,fc);return}if(!XI&&(fc.classes||[]).indexOf(val('cls'))<0){$('err').textContent='This class is not open for admission.';return}}catch(e){$('err').textContent='Could not confirm that admission is open. Please try again.';return}
+ if(!window.STAFF&&(!OPENED||(Date.now()-T0)<60000)){$('err').textContent='Please re-check all details once more, then press Submit. / সব তথ্য আরেকবার মিলিয়ে নিয়ে তারপর জমা দিন।';return}
+ if(!window.STAFF)try{const fc=await fetchCfg();const w=whyClosed(fc);if(w){showClosed(w,fc);return}if(!XI&&(fc.classes||[]).indexOf(val('cls'))<0){$('err').textContent='This class is not open for admission.';return}}catch(e){$('err').textContent='Could not confirm that admission is open. Please try again.';return}
  const d={year:YEAR,status:'pending'};IDS.forEach(i=>{d[i]=val(i)});
  ['fatherOcc','motherOcc','fatherEdu','motherEdu'].forEach(k=>{if(d[k]==='Other')d[k]='Other: '+val(k+'O')});
  if(d.nationality==='Other')d.nationality=up(val('nationalityO'));
@@ -750,7 +752,7 @@ $('f').addEventListener('submit',async ev=>{
  if(XI){d.cls='XI';d.mpPct=(+d.mpMarks/7).toFixed(2);
   d.subj='Language 1: '+d.lang1+'; Language 2: '+d.lang2+'; Electives: '+['el1','el2','el3'].map(s=>d[s]).filter(Boolean).join(', ')+(d.stream==='Vocational'?'; Trade: '+d.trade:'')+(d.opt?'; Optional: '+d.opt:'')}
  d.permSame=$('permSame').checked;if(d.permSame)d.permAddr='';
- d.photo=photo;d.sign=(d.cls==='IX')?signImg:'';d.decl=true;
+ d.photo=(XI||d.cls==='IX')?photo:'';if(window.STAFF)d.filledBy=window.STAFF;d.sign=(d.cls==='IX')?signImg:'';d.decl=true;
  d.ref='TF'+String(YEAR).slice(-2)+'-'+Math.random().toString(36).slice(2,7).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
  d.ts=firebase.firestore.FieldValue.serverTimestamp();
  $('btn').disabled=true;$('btn').textContent='Submitting…';
@@ -766,7 +768,7 @@ $('f').addEventListener('submit',async ev=>{
    guideHTML(d.ref,d,false)+
    '</div>';
   window.scrollTo(0,0);feeLive(d);
-  if(DRIVE_URL&&photo){try{fetch(DRIVE_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DRIVE_KEY,session:SES,cls:d.cls,stream:d.stream||'',ref:d.ref,portal:d.sikshaId,aadhaar:d.aadhaar,name:d.name,photo:photo})}).catch(()=>{})}catch(x){}}}
+  if(DRIVE_URL&&d.photo){try{fetch(DRIVE_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DRIVE_KEY,session:SES,cls:d.cls,stream:d.stream||'',ref:d.ref,portal:d.sikshaId,aadhaar:d.aadhaar,name:d.name,photo:photo})}).catch(()=>{})}catch(x){}}}
  catch(e){$('btn').disabled=false;$('btn').textContent='Submit application';
   if(e.code==='permission-denied'){$('sikshaId').classList.add('bad');$('err').textContent='An application with Banglar Siksha Portal ID '+d.sikshaId+' has already been submitted for session '+SES+'. A duplicate application is not allowed.\nIf the school has SENT BACK your application for correction, first open "Check application status" above to see what to correct; if it shows "Sent back" and you still cannot submit, the admission link may be switched OFF — contact the school.'}
   else $('err').textContent='Could not submit ('+(e.code||e.message)+'). Please try again later or contact the school.'}
@@ -903,5 +905,15 @@ const box=g('signOk'),sync=()=>{g('sign').disabled=!box.checked;if(!box.checked)
 box.onchange=sync;sync();
 })();
 </script>
+<div id="stf" style="text-align:center;margin:14px;font-size:13px"><button type="button" id="stfBtn">👤 Staff login (fill up by school staff)</button>
+<div id="stfBox" style="display:none;margin-top:8px"><input id="stfE" type="email" placeholder="Staff e-mail" autocomplete="username"> <input id="stfP" type="password" placeholder="Password" autocomplete="current-password"> <button type="button" id="stfGo">Sign in</button></div><div id="stfMsg"></div></div>
+<script>
+(function(){const g=i=>document.getElementById(i),app=firebase.apps.find(a=>a.name==='adm');if(!app)return;const A=app.auth();
+g('stfBtn').onclick=()=>{if(window.STAFF){if(confirm('Sign out staff?'))A.signOut().then(()=>location.reload())}else g('stfBox').style.display='block'};
+g('stfGo').onclick=()=>{g('stfMsg').textContent='Signing in…';A.signInWithEmailAndPassword(g('stfE').value.trim(),g('stfP').value).catch(x=>g('stfMsg').textContent='Login failed: '+(x.code||x.message))};
+A.onAuthStateChanged(u=>{if(!u||!u.email)return;window.STAFF=u.email;g('stfBox').style.display='none';g('stfP').value='';g('stfBtn').textContent='Sign out staff';g('stfMsg').textContent='Staff fill-up mode: '+u.email;loadGate()});
+})();
+</script>
+<script>phLabel()</script>
 </body>
 </html>

@@ -107,11 +107,11 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
  <div class="card"><h2><b>1</b> ছাত্রের তথ্য <span class="bnh">Student details — ALL fields are compulsory</span></h2>
   <div class="grid">
    <label class="full">Student's name in English <small>(as in birth certificate / Aadhaar)</small><span class="bn">ছাত্রের নাম ইংরেজিতে</span><input id="name" class="key req" maxlength="80"></label>
-   <label class="full">Student's name in Bengali<span class="bn">ছাত্রের নাম বাংলায়</span><input id="nameBn" class="req" maxlength="80"></label>
+   <label class="full">Student's name in Bengali <small>(optional)</small><span class="bn">ছাত্রের নাম বাংলায়</span><input id="nameBn" maxlength="80"></label>
    <label class="full">Father's name in English<span class="bn">পিতার নাম ইংরেজিতে</span><input id="father" class="req" maxlength="80"></label>
-   <label class="full">Father's name in Bengali<span class="bn">পিতার নাম বাংলায়</span><input id="fatherBn" class="req" maxlength="80"></label>
+   <label class="full">Father's name in Bengali <small>(optional)</small><span class="bn">পিতার নাম বাংলায়</span><input id="fatherBn" maxlength="80"></label>
    <label class="full">Mother's name in English<span class="bn">মায়ের নাম ইংরেজিতে</span><input id="mother" class="req" maxlength="80"></label>
-   <label class="full">Mother's name in Bengali<span class="bn">মায়ের নাম বাংলায়</span><input id="motherBn" class="req" maxlength="80"></label>
+   <label class="full">Mother's name in Bengali <small>(optional)</small><span class="bn">মায়ের নাম বাংলায়</span><input id="motherBn" maxlength="80"></label>
    <label>Father's occupation<span class="bn">পিতার পেশা</span><select id="fatherOcc" class="req"></select></label>
    <label class="hide" id="wFOccO">Father's occupation — specify<input id="fatherOccO" maxlength="60"></label>
    <label>Mother's occupation<span class="bn">মায়ের পেশা</span><select id="motherOcc" class="req"></select></label>
@@ -187,6 +187,7 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const CFG={apiKey:"AIzaSyCiqQFsnbSi6eCgUI_W3NTybzIkRmCI_54",authDomain:"tfhs-portal.firebaseapp.com",projectId:"tfhs-portal",storageBucket:"tfhs-portal.firebasestorage.app",messagingSenderId:"316041012204",appId:"1:316041012204:web:04ee8b19374c60f63716c9"};
@@ -476,8 +477,8 @@ async function loadGate(){
  gateShow('<div class="card gate chk"><h2>⏳ যাচাই করা হচ্ছে… / Checking…</h2></div>');
  if(!db){gateErr('Cannot connect to the school server');return}
  let c;try{c=await fetchCfg()}catch(e){gateErr(navigator.onLine===false?'ইন্টারনেট সংযোগ নেই / No internet connection':'Could not check whether hostel admission is open ('+(e&&(e.code||e.message)||'error')+')');return}
- CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint()}applyRules(c);
- const w=whyClosed(c);if(w){showClosed(w,c);return}
+ CFGV=c;if(!qs.get('y')&&+c.year){YEAR=+c.year;paint()}applyRules(window.STAFF?Object.assign({},c,{classes:null}):c);
+ const w=window.STAFF?'':whyClosed(c);if(w){showClosed(w,c);return}
  $('gate').classList.add('hide');$('gate').innerHTML='';$('f').classList.remove('hide');OPENED=true;showIns(true)}
 
 /* ===== Limited-seat rules: SC / ST boys only, min 4 km, classes opened by admin (admConfig/main.hostel.classes, seatSC, seatST) ===== */
@@ -508,11 +509,8 @@ function check(){
  if(!val('cls'))E('cls','Select the class for the new session.');
  else if(ALLOWED.indexOf(val('cls'))<0)E('cls','This class is not open for hostel application. Select one of: '+ALLOWED.join(', ')+'.');
  if(val('name').length<3)E('name','Enter the student\'s name in English.');
- if(val('nameBn').length<2)E('nameBn','Enter the student\'s name in Bengali.');
  if(val('father').length<2)E('father','Enter father\'s name in English.');
- if(val('fatherBn').length<2)E('fatherBn','Enter father\'s name in Bengali.');
  if(val('mother').length<2)E('mother','Enter mother\'s name in English.');
- if(val('motherBn').length<2)E('motherBn','Enter mother\'s name in Bengali.');
  if(!val('fatherOcc'))E('fatherOcc','Select father\'s occupation (NA if none).');
  if(!val('motherOcc'))E('motherOcc','Select mother\'s occupation (NA if none).');
  [['fatherOcc',"father's occupation"],['motherOcc',"mother's occupation"]].forEach(p=>{if(val(p[0])==='Other'&&val(p[0]+'O').length<2)E(p[0]+'O','Specify '+p[1]+'.')});
@@ -553,7 +551,7 @@ function ackHTML(d){
  const row=(a,b)=>'<tr><td>'+a+'</td><td><b>'+esc(b)+'</b></td></tr>';
  const addr=[d.village,d.po,d.block,d.dist,d.state,d.pin].filter(Boolean).join(', ');
  return '<div class="card ack"><h2 style="justify-content:center">✔ আবেদন গৃহীত / Application received</h2><div>Your application reference number</div><div class="ref">'+esc(d.ref)+'</div>'+
-  '<table>'+row('Student / ছাত্র',d.name+' ('+d.nameBn+')')+row('Father / পিতা',d.father+' ('+d.fatherBn+')')+row('Mother / মাতা',d.mother+' ('+d.motherBn+')')+row('Class / শ্রেণি',d.cls)+row('Gender / Category',d.gender+' / '+d.caste)+row('Date of birth',d.dob)+row('Aadhaar',d.aadhaar)+row('Guardian mobile',d.mobile)+row('Address',addr)+row('Distance to school',d.distKm+' km')+row('Last school / class',d.prevSchool+' / '+d.prevClass)+row('Hostel last year',d.stayed==='Yes'?'Yes — fees deposited: '+d.feesPaid+(d.dueDetails?' ('+d.dueDetails+')':''):'No')+row('Bank A/C · IFSC',d.accNo+' · '+d.ifsc)+row('Session',String(d.year))+'</table>'+
+  '<table>'+row('Student / ছাত্র',d.name+(d.nameBn?' ('+d.nameBn+')':''))+row('Father / পিতা',d.father+(d.fatherBn?' ('+d.fatherBn+')':''))+row('Mother / মাতা',d.mother+(d.motherBn?' ('+d.motherBn+')':''))+row('Class / শ্রেণি',d.cls)+row('Gender / Category',d.gender+' / '+d.caste)+row('Date of birth',d.dob)+row('Aadhaar',d.aadhaar)+row('Guardian mobile',d.mobile)+row('Address',addr)+row('Distance to school',d.distKm+' km')+row('Last school / class',d.prevSchool+' / '+d.prevClass)+row('Hostel last year',d.stayed==='Yes'?'Yes — fees deposited: '+d.feesPaid+(d.dueDetails?' ('+d.dueDetails+')':''):'No')+row('Bank A/C · IFSC',d.accNo+' · '+d.ifsc)+row('Session',String(d.year))+'</table>'+
   '<div class="decl" style="text-align:left">'+esc(DECL)+'</div>'+
   '<p style="font-size:13.5px">Your application is submitted. Please keep this reference number. <b>Do not print this page.</b> Collect the printed hostel application form from the <b>school office</b>, get it <b>signed</b> (guardian and student) and deposit it with the supporting documents <b>as one bunch</b> at the school office. <b>No admission fee is required for admission in the hostel.</b> Then watch the approval under “Check application status” above — if approved, contact the school immediately with the original documents.</p>'+
   '<p style="font-size:13.5px;font-family:\'Noto Sans Bengali\',Arial">আপনার আবেদন গৃহীত হয়েছে। রেফারেন্স নম্বরটি লিখে রাখুন। স্কুল অফিস থেকে ছাপানো ফর্ম সংগ্রহ করুন, অভিভাবক ও ছাত্র সই করে নথিপত্র-সহ সব একসঙ্গে একটি গোছায় স্কুল অফিসে জমা দিন। ছাত্রাবাসে ভর্তির জন্য কোনো ভর্তি ফি লাগবে না। অনুমোদন হয়েছে কিনা “আবেদনের অবস্থা জানুন” অংশে দেখুন; অনুমোদিত হলে অবিলম্বে মূল নথিপত্র নিয়ে স্কুল অফিসে যোগাযোগ করুন।</p>'+
@@ -563,13 +561,13 @@ $('f').addEventListener('submit',async ev=>{
  if($('hp').value)return;
  const er=check();if(er.length){$('err').textContent='Please fix:\n• '+er.join('\n• ');const b=document.querySelector('.bad');if(b)b.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(!db){$('err').textContent='Cannot connect to the school server. Check your internet and try again.';return}
- if(!OPENED||(Date.now()-T0)<45000){$('err').textContent='সব তথ্য আরেকবার মিলিয়ে নিয়ে তারপর জমা দিন। / Please re-check all details once more, then press Submit.';return}
- try{const fc=await fetchCfg();const w=whyClosed(fc);if(w){showClosed(w,fc);return}applyRules(fc);if(ALLOWED.indexOf(val('cls'))<0){$('err').textContent='This class is not open for hostel application now. Please select one of: '+ALLOWED.join(', ');return}}catch(e){$('err').textContent='Could not confirm that hostel admission is open. Please try again.';return}
+ if(!window.STAFF&&(!OPENED||(Date.now()-T0)<45000)){$('err').textContent='সব তথ্য আরেকবার মিলিয়ে নিয়ে তারপর জমা দিন। / Please re-check all details once more, then press Submit.';return}
+ if(!window.STAFF)try{const fc=await fetchCfg();const w=whyClosed(fc);if(w){showClosed(w,fc);return}applyRules(fc);if(ALLOWED.indexOf(val('cls'))<0){$('err').textContent='This class is not open for hostel application now. Please select one of: '+ALLOWED.join(', ');return}}catch(e){$('err').textContent='Could not confirm that hostel admission is open. Please try again.';return}
  const d={year:YEAR,status:'pending',kind:'hostel'};IDS.forEach(i=>{d[i]=val(i)});
  ['fatherOcc','motherOcc'].forEach(k=>{if(d[k]==='Other')d[k]='Other: '+val(k+'O')});
  ['name','father','mother'].forEach(k=>d[k]=up(d[k]));d.ifsc=up(d.ifsc);
  if(d.stayed!=='Yes'){d.feesPaid='';d.dueDetails='';['prevAdmDate','prevReceipt','prevHsClass','prevSec','prevRoll'].forEach(k=>d[k]='')}else if(d.feesPaid!=='No')d.dueDetails='';
- d.photo=photo;d.sign=signImg;d.decl=true;
+ if(window.STAFF)d.filledBy=window.STAFF;d.photo=photo;d.sign=signImg;d.decl=true;
  d.ref='HS'+String(YEAR).slice(-2)+'-'+Math.random().toString(36).slice(2,7).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
  d.ts=firebase.firestore.FieldValue.serverTimestamp();
  $('btn').disabled=true;$('btn').textContent='Submitting…';
@@ -622,6 +620,15 @@ paint();loadGate();
   $('stGo').disabled=false;$('stGo').textContent='Check status / অবস্থা দেখুন'});
  $('stRef').addEventListener('input',function(){this.value=this.value.toUpperCase()});
  $('stMob').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,10)});
+})();
+</script>
+<div id="stf" style="text-align:center;margin:14px;font-size:13px"><button type="button" id="stfBtn">👤 Staff login (fill up by school staff)</button>
+<div id="stfBox" style="display:none;margin-top:8px"><input id="stfE" type="email" placeholder="Staff e-mail" autocomplete="username"> <input id="stfP" type="password" placeholder="Password" autocomplete="current-password"> <button type="button" id="stfGo">Sign in</button></div><div id="stfMsg"></div></div>
+<script>
+(function(){const g=i=>document.getElementById(i),app=firebase.apps.find(a=>a.name==='adm');if(!app)return;const A=app.auth();
+g('stfBtn').onclick=()=>{if(window.STAFF){if(confirm('Sign out staff?'))A.signOut().then(()=>location.reload())}else g('stfBox').style.display='block'};
+g('stfGo').onclick=()=>{g('stfMsg').textContent='Signing in…';A.signInWithEmailAndPassword(g('stfE').value.trim(),g('stfP').value).catch(x=>g('stfMsg').textContent='Login failed: '+(x.code||x.message))};
+A.onAuthStateChanged(u=>{if(!u||!u.email)return;window.STAFF=u.email;g('stfBox').style.display='none';g('stfP').value='';g('stfBtn').textContent='Sign out staff';g('stfMsg').textContent='Staff fill-up mode: '+u.email;loadGate()});
 })();
 </script>
 </body>
