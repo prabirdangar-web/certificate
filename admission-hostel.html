@@ -25,6 +25,7 @@ input,select,textarea{padding:10px;border:1px solid var(--line);border-radius:9p
 input:focus,select:focus,textarea:focus{outline:3px solid rgba(20,88,40,.25);border-color:var(--g)}
 .key{background:#FFF3C4;border:2px solid #b78600;font-weight:700}
 .req::after{content:" *";color:#b00020}
+input[type=date].req::after{content:none}
 .chk{flex-direction:row;align-items:flex-start;gap:9px;font-weight:600;font-size:13.5px}
 .chk input{width:20px;height:20px;margin-top:1px;flex:none}
 .note{font-size:12px;color:var(--mut);margin:-4px 0 10px}
@@ -142,13 +143,13 @@ button.sec{padding:10px 16px;border:0;border-radius:10px;background:#e1e9e3;colo
  <div class="card"><h2><b>3</b> বিদ্যালয় ও ছাত্রাবাস <span class="bnh">School &amp; hostel history</span></h2>
   <div class="grid">
    <label>Class in the new session <small id="newClsLab"></small><span class="bn">নতুন শিক্ষাবর্ষে কোন শ্রেণিতে পড়বে</span><select id="cls" class="key req"></select></label>
+   <label><span><span id="lblAdmEn">Date on admission receipt</span> <b style="color:#b00020">*</b></span><span class="bn" id="lblAdmDt"></span><input class="req" id="prevAdmDate" type="date"></label>
+   <label><span id="lblRcEn">Admission receipt no.</span><span class="bn" id="lblRcBn"></span><input class="req" id="prevReceipt" maxlength="30"></label>
    <label>Name of the school attended last year<span class="bn">বিগত বছরে পঠিত বিদ্যালয়ের নাম</span><input id="prevSchool" class="req" maxlength="100"></label>
    <label>Class studied last year<span class="bn">বিগত বছরে পঠিত শ্রেণি</span><select id="prevClass" class="req"></select></label>
    <label class="full">Did the student stay in this school's hostel last year?<span class="bn" id="lblStayed"></span><select id="stayed" class="req"><option value="">— select / বাছুন —</option><option value="Yes">হ্যাঁ / Yes</option><option value="No">না / No</option></select></label>
    <label class="full hide" id="wPaid">If yes — were ALL hostel fees of last year deposited to the school?<span class="bn" id="lblPaid"></span><select id="feesPaid"><option value="">— select / বাছুন —</option><option value="Yes">হ্যাঁ / Yes</option><option value="No">না / No</option></select></label>
    <label class="full hide" id="wDue">If not deposited — details and reason<span class="bn" id="lblDue"></span><textarea id="dueDetails" rows="2" maxlength="300"></textarea></label>
-   <label class="wPrev hide">Date of admission last year<span class="bn" id="lblAdmDt"></span><input class="req" id="prevAdmDate" type="date"></label>
-   <label class="wPrev hide">Admission receipt no.<span class="bn">রসিদ নং</span><input class="req" id="prevReceipt" maxlength="30"></label>
    <label class="wPrev hide">Class studied in this school last year<span class="bn">গত বছর এই স্কুলে ক্লাস</span><input class="req" id="prevHsClass" maxlength="10"></label>
    <label class="wPrev hide">Section<span class="bn">বিভাগ</span><input class="req" id="prevSec" maxlength="5"></label>
    <label class="wPrev hide">Roll no.<span class="bn">রোল</span><input class="req" id="prevRoll" inputmode="numeric" maxlength="4"></label>
@@ -352,7 +353,10 @@ function paint(){
  $('lblStayed').textContent='আগের বছর ['+PREV()+'] বিদ্যালয়ের ছাত্রাবাসে থাকত কিনা';
  $('lblPaid').textContent='থাকলে '+PREV()+' সালের ছাত্রাবাসের সমস্ত ফি বিদ্যালয়ে জমা দেওয়া হয়েছে কিনা';
  $('lblDue').textContent='জমা দেওয়া না হয়ে থাকলে তার বিবরণ এবং তার কারণ';
- $('lblAdmDt').textContent=PREV()+' শিক্ষাবর্ষে ভর্তির তারিখ';
+ $('lblAdmDt').textContent=YEAR+' শিক্ষাবর্ষের ভর্তির রসিদের তারিখ';
+ $('lblAdmEn').textContent='Date on '+YEAR+' admission receipt';
+ $('lblRcEn').textContent=YEAR+' admission receipt no.';
+ $('lblRcBn').textContent=YEAR+' শিক্ষাবর্ষের ভর্তির রসিদ নং';
  $('declTxt').textContent=DECL;
  const yo=[];for(let i=0;i<4;i++)yo.push(YEAR-i);}
 const DECL='আমি প্রতিজ্ঞা পূর্বক বলিতেছি যে আমার সম্বন্ধে সম্পূর্ণ দেওয়া তথ্য সঠিক এবং নির্ভুল | কোন তথ্য মিথ্যা প্রমাণিত হইলে এই আবেদন পত্র বাতিল হইয়া যাইবে | আমি ছাত্রাবাসে ভর্তির সুযোগ পেলে ছাত্রাবাসে নিয়মিতভাবে থাকবো ও ছাত্রাবাসের নিয়মাবলী মেনে চলতে বাধ্য থাকব। এবং সরকার প্রদত্ত হোস্টেল চার্জ আমার ব্যাংক অ্যাকাউন্টে জমা মাত্রই বিদ্যালয়ের কর্তৃপক্ষের হাতে জমা দিতে বাধ্য থাকব। এবং বিদ্যালয়ের পঠন-পাঠনে নিয়মিতভাবে অংশগ্রহণ করব |';
@@ -526,12 +530,12 @@ function check(){
  else if(+val('distKm')<MINKM)E('distKm','Hostel admission is only for students living at least '+MINKM+' km from the school.');
  if(val('prevSchool').length<2)E('prevSchool','Enter the name of the school attended last year.');
  if(!val('prevClass'))E('prevClass','Select the class studied last year.');
+ if(!val('prevAdmDate'))E('prevAdmDate','Enter the date on the '+YEAR+' admission receipt.');
+ if(!val('prevReceipt'))E('prevReceipt','Enter the '+YEAR+' admission receipt no.');
  if(!val('stayed'))E('stayed','Select whether the student stayed in the hostel last year.');
  if(val('stayed')==='Yes'){
   if(!val('feesPaid'))E('feesPaid','Select whether all hostel fees of last year were deposited.');
   else if(val('feesPaid')==='No'&&val('dueDetails').length<5)E('dueDetails','Give details and the reason for the unpaid hostel fees.');
-  if(!val('prevAdmDate'))E('prevAdmDate','Enter last year\'s hostel admission date.');
-  if(!val('prevReceipt'))E('prevReceipt','Enter last year\'s admission receipt no.');
   if(!val('prevHsClass'))E('prevHsClass','Enter the class studied in this school last year.');
   if(!val('prevSec'))E('prevSec','Enter last year\'s section.');
   if(!val('prevRoll'))E('prevRoll','Enter last year\'s roll no.')}
@@ -566,7 +570,7 @@ $('f').addEventListener('submit',async ev=>{
  const d={year:YEAR,status:'pending',kind:'hostel'};IDS.forEach(i=>{d[i]=val(i)});
  ['fatherOcc','motherOcc'].forEach(k=>{if(d[k]==='Other')d[k]='Other: '+val(k+'O')});
  ['name','father','mother'].forEach(k=>d[k]=up(d[k]));d.ifsc=up(d.ifsc);
- if(d.stayed!=='Yes'){d.feesPaid='';d.dueDetails='';['prevAdmDate','prevReceipt','prevHsClass','prevSec','prevRoll'].forEach(k=>d[k]='')}else if(d.feesPaid!=='No')d.dueDetails='';
+ if(d.stayed!=='Yes'){d.feesPaid='';d.dueDetails='';['prevHsClass','prevSec','prevRoll'].forEach(k=>d[k]='')}else if(d.feesPaid!=='No')d.dueDetails='';
  if(window.STAFF)d.filledBy=window.STAFF;d.photo=photo;d.sign=signImg;d.decl=true;
  d.ref='HS'+String(YEAR).slice(-2)+'-'+Math.random().toString(36).slice(2,7).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
  d.ts=firebase.firestore.FieldValue.serverTimestamp();
