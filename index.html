@@ -5963,7 +5963,7 @@ const PRE={
  other:{t:'Other distribution (type the item yourself)',h:'DISTRIBUTION',cols:['sl','roll','name','father','qty','date','sign'],sum:0},
  custom:{t:'Student list',h:'LIST OF STUDENTS',cols:['sl','cls','sec','roll','name','sex','caste','medium'],sum:0}
 };
-const LS={item:'Test Papers',qty:'',rowh:'12',purpose:'auth',head:'',sub:'',to:'',memo:'',date:'',cls:new Set(),med:'ALL',sec:'ALL',sex:'ALL',caste:'ALL',group:'medium',cols:new Set(PRE.auth.cols),orient:'portrait',sum:1,sign:1};
+const LS={item:'Test Papers',qty:'',rowh:'12',blank:'after',purpose:'auth',head:'',sub:'',to:'',memo:'',date:'',cls:new Set(),med:'ALL',sec:'ALL',sex:'ALL',caste:'ALL',group:'medium',cols:new Set(PRE.auth.cols),orient:'portrait',sum:1,sign:1};
 let built=false;
 const yr=()=>((document.getElementById('session')||{}).value||'2026');
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()};
@@ -5995,7 +5995,10 @@ function groupsOf(L){
 const cv=(s,k,i)=>k==='sl'?i+1:k==='qty'?LS.qty:k==='cls'?s._c:k==='sec'?s._s:k==='roll'?s.roll:k==='sex'?s._x:k==='caste'?s._k:k==='medium'?s._m:k==='dob'?(s.dob?s.dob.split('-').reverse().join('-'):''):BLANK[k]?'':k==='sikshaId'?(function(v){const d=String(v==null?'':v).replace(/\D/g,'');return d?d.slice(-14).padStart(14,'0'):''})(s.sikshaId):(s[k]||'');
 function table(g,top){
  const cs=COLS.filter(c=>LS.cols.has(c[0]));
+ const nb=Math.max(5,Math.floor(((LS.orient==='portrait'?277:190)-95)/(+LS.rowh)));
  let h='<table class="ls-t"><thead>'+(top?'<tr><th class="ls-hc" colspan="'+cs.length+'">'+top+'</th></tr>':'')+'<tr>'+cs.map(c=>'<th'+(c[0]==='sign'?' style="width:28%"':c[0]==='sl'||c[0]==='roll'?' style="width:6%"':'')+'>'+e(c[1])+'</th>').join('')+'</tr></thead><tbody>';
+ if(g.blank)for(let i=0;i<nb;i++)h+='<tr>'+cs.map(c=>'<td style="height:'+LS.rowh+'mm">'+(c[0]==='sl'?i+1:c[0]==='qty'?e(LS.qty):'')+'</td>').join('')+'</tr>';
+ if(g.blank)return h+'</tbody></table>';
  g.r.forEach((s,i)=>{h+='<tr>'+cs.map(c=>'<td'+(LS.cols.has('sign')?' style="height:'+LS.rowh+'mm"':'')+' class="'+(c[0]==='name'||c[0]==='father'||c[0]==='mother'||c[0]==='village'?'l':'')+'">'+e(cv(s,c[0],i))+'</td>').join('')+'</tr>'});
  const b=g.r.filter(s=>s._x==='Male').length,gl=g.r.filter(s=>s._x==='Female').length;
  return h+'<tr class="ls-tot"><td colspan="'+cs.length+'">Total: '+g.r.length+' &nbsp;(Boys '+b+', Girls '+gl+(g.r.length-b-gl?', Other '+(g.r.length-b-gl):'')+')</td></tr></tbody></table>';
@@ -6018,9 +6021,16 @@ function doc(){
  const sg='<div class="ls-sg"><div>Distributed by<br>(Name &amp; signature)</div><div>Class Teacher</div><div>Headmaster / Head of Institution<br>(with seal)</div></div>';
  const rp=DIST()||LS.group==='classsec';
  let h='<div class="ls-doc">'+(rp?'':SCH+memo+to+hd+'<div class="sb">Selection: '+e(filterText())+' &nbsp;|&nbsp; Students: <b>'+L.length+'</b></div>');
- if(!L.length)h+='<p>No student matches the selection.</p>';
- G.forEach((g,i)=>{
-  if(rp){const top=SCH+memo+hd+'<div class="gt">'+e(g.t||filterText())+' &nbsp;|&nbsp; Students: '+g.r.length+'</div>';
+ const bm=rp?LS.blank:'0';
+ let PG=G;
+ if(bm!=='0'){
+  const bl=t=>({t:t,r:[],blank:1}),mk=g=>bl(LS.group==='classsec'?g.t:(g.t||filterText()));
+  const have=new Set(L.map(s=>s._c)),none=CO.filter(c=>(!LS.cls.size||LS.cls.has(c))&&!have.has(c)).map(c=>bl('Class '+c+' — Section ______'));
+  PG=[];G.forEach(g=>{if(bm==='after')PG.push(g,mk(g));else PG.push(mk(g))});PG.push(...none);
+ }
+ if(!PG.length)h+='<p>No student matches the selection.</p>';
+ PG.forEach((g,i)=>{
+  if(rp){const top=SCH+memo+hd+'<div class="gt">'+e(g.t||filterText())+' &nbsp;|&nbsp; '+(g.blank?'Newly admitted students':'Students: '+g.r.length)+'</div>';
    h+='<div'+(i?' class="ls-pb"':'')+'>'+(i?'':to)+table(g,top)+(LS.sign?sg:'')+'</div>';return}
   if(g.t)h+='<div class="gt'+(i&&LS.group==='medium'?' ls-pb':'')+'">'+e(g.t)+' — '+g.r.length+' student(s)</div>';h+=table(g)});
  if(LS.sum&&L.length)h+=summary(L);
@@ -6046,6 +6056,7 @@ function build(){
  B.innerHTML='<h2>📋 Student Lists — medium-wise / class-wise</h2><p class="mut">Make a list from the student data loaded in <b>Data &amp; Year</b> for submission to a higher authority or for distribution (books, uniform, tab). Students with no medium recorded are counted as Bengali.</p>'+
  '<div class="tw"><table class="marks-table" style="max-width:980px"><tr><td style="width:150px"><b>Purpose</b></td><td><select id="ls_purpose" onchange="LSL.set(\'purpose\',this.value)" '+inp+'>'+opt(Object.keys(PRE).map(k=>[k,PRE[k].t]),LS.purpose)+'</select></td></tr>'+
  '<tr id="ls_oth"><td><b>Item (manual)</b></td><td><input id="ls_item" list="ls_items" style="padding:6px;width:48%" placeholder="e.g. Test Papers" onchange="LSL.set(\'item\',this.value)"><datalist id="ls_items"><option>Test Papers</option><option>Admit Cards</option><option>Mark Sheets</option><option>Registration Certificates</option><option>Bicycles (Sabuj Sathi)</option><option>Shoes</option><option>School Bags</option></datalist> <input id="ls_qty" style="padding:6px;width:48%" placeholder="Particulars / Qty for each student (optional)" oninput="LSL.set(\'qty\',this.value,1)"></td></tr>'+
+ '<tr><td><b>Blank sheets (new admission)</b></td><td><select id="ls_blank" onchange="LSL.set(\'blank\',this.value)" style="padding:6px"><option value="after">One blank page after each class-section</option><option value="only">Blank set only (headings, no names)</option><option value="0">No blank page</option></select></td></tr>'+
  '<tr><td><b>Signature row height</b></td><td><select id="ls_rowh" onchange="LSL.set(\'rowh\',this.value)" style="padding:6px"><option value="10">Medium (10 mm)</option><option value="12">Large (12 mm)</option><option value="15">Extra large (15 mm)</option></select></td></tr>'+
  '<tr><td><b>Headline</b></td><td><input id="ls_head '+inp+' oninput="LSL.set(\'head\',this.value,1)"></td></tr>'+
  '<tr><td><b>Subject (Sub:)</b></td><td><input id="ls_sub" '+inp+' oninput="LSL.set(\'sub\',this.value,1)"> <button class="dv-b g" type="button" onclick="LSL.sug()" style="margin-top:4px">↻ Suggest headline &amp; subject</button></td></tr>'+
@@ -6062,7 +6073,7 @@ function build(){
 function fill(){
  const g=id=>document.getElementById(id);if(!g('ls_cls'))return;
  g('ls_head').value=LS.head;g('ls_sub').value=LS.sub;g('ls_to').value=LS.to;g('ls_memo').value=LS.memo;g('ls_date').value=LS.date||(LS.date=today());
- g('ls_group').value=LS.group;g('ls_item').value=LS.item;g('ls_qty').value=LS.qty;g('ls_rowh').value=LS.rowh;g('ls_oth').style.display=LS.purpose==='other'?'':'none';g('ls_sum').checked=!!LS.sum;g('ls_sign').checked=!!LS.sign;
+ g('ls_group').value=LS.group;g('ls_item').value=LS.item;g('ls_qty').value=LS.qty;g('ls_rowh').value=LS.rowh;g('ls_blank').value=LS.blank;g('ls_oth').style.display=LS.purpose==='other'?'':'none';g('ls_sum').checked=!!LS.sum;g('ls_sign').checked=!!LS.sign;
  g('ls_cls').innerHTML=CO.map(c=>'<label style="margin-right:10px"><input type="checkbox" '+(LS.cls.has(c)?'checked ':'')+'onchange="LSL.cl(\''+c+'\',this.checked)"> '+c+'</label>').join('');
  const A=all(),sel=(id,lab,v,a)=>lab+' <select onchange="LSL.set(\''+id+'\',this.value)" style="padding:6px;margin-right:8px"><option value="ALL">All</option>'+a.map(x=>'<option'+(x===v?' selected':'')+'>'+e(x)+'</option>').join('')+'</select>';
  g('ls_flt').innerHTML=sel('med','Medium',LS.med,medsOf())+sel('sec','Section',LS.sec,[...new Set(A.map(s=>s._s))].filter(Boolean).sort())+sel('sex','Sex',LS.sex,['Male','Female'])+sel('caste','Category',LS.caste,[...new Set(A.map(s=>s._k))].sort());
