@@ -1961,11 +1961,11 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
         function prr_fetch(pc) {
             try {
                 const v = id => document.getElementById(id).value.trim(), nm = t => String(t || '').toUpperCase().replace(/[^A-Z]/g, '');
-                const cls = v('class').toUpperCase(), name = nm(v('studentName')), ry = prr_year(cls), pr = (D.prom || {})[pc];
+                const cls = v('class').toUpperCase(), name = nm(v('studentName')), ry = prr_year(cls), pr = ((window.tfPromData && window.tfPromData()) || {})[pc];
                 if (!name || !pr || (pr.ts && (pr.ts < +new Date(ry, 9, 1) || pr.ts >= +new Date(ry + 1, 6, 1)))) return '';
                 let L = [...(pr.pass || []), ...(pr.fail || [])].filter(x => nm(x.n) === name && !x.ab && typeof x.p === 'number');
                 if (L.length > 1) {
-                    const g = ((D.reg || {})[cls] || []).find(x => nm(x.n) === name && x.sec === v('sec') && +x.roll === +v('rollNo'));
+                    const g = (((window.tfRegData && window.tfRegData()) || {})[cls] || []).find(x => nm(x.n) === name && x.sec === v('sec') && +x.roll === +v('rollNo'));
                     L = g ? L.filter(x => g.from === pc + '-' + x.sec + '-' + x.roll) : [];
                 }
                 return L.length === 1 ? String(L[0].p) : '';
@@ -5213,7 +5213,10 @@ const W=o=>{
  if(pr!==undefined)b.set(refPr,{prom:pr},{merge:true});
  if(rg!==undefined)b.set(refRg,{reg:rg},{merge:true});
  return b.commit().catch(e=>{if(e&&e.code==='permission-denied'){NEWOK=false;if(!FBWARN){FBWARN=1;alert('Saved in the main document for now.\n\nFirestore rules do not yet allow the new documents tfhs/portalProm and tfhs/portalReg. Add the same rule you have for tfhs/portal to these two documents, then promotion data will move out of the main document automatically.')}return ref.set(o,{merge:true})}throw e})};
-function build(){D={...LEG,prom:{...(LEG.prom||{}),...PR},reg:{...(LEG.reg||{}),...RG}};if(PASSL!=null)D.pass=PASSL}
+function build(){D={...LEG,prom:{...(LEG.prom||{}),...PR},reg:{...(LEG.reg||{}),...RG}};if(PASSL!=null)D.pass=PASSL;
+ /* certificate panel: fill the previous-year % once the promotion data arrives (not while it is being typed) */
+ try{const a=document.activeElement;if(window.prr_load&&!(a&&a.closest&&a.closest('#prrRows')))window.prr_load()}catch(e){}}
+window.tfPromData=()=>D.prom||{};window.tfRegData=()=>D.reg||{};
 function u8(t){let n=0;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);n+=c<128?1:c<2048?2:(c>=0xD800&&c<=0xDBFF)?(i++,4):3}return n}
 function fsSize(v){if(v==null)return 1;const t=typeof v;if(t=='boolean')return 1;if(t=='number')return 8;if(t=='string')return u8(v)+1;if(Array.isArray(v))return v.reduce((a,x)=>a+fsSize(x),0);if(t=='object'){if(typeof v.toMillis=='function')return 8;return Object.keys(v).reduce((a,k)=>a+u8(k)+1+fsSize(v[k]),0)}return 0}
 const docBytes=v=>fsSize(v)+60;
