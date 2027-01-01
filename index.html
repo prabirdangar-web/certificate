@@ -1956,14 +1956,31 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
             return 'tfPrevRes:' + k;
         }
         function prr_store() { try { localStorage.setItem(prr_key(), JSON.stringify(PREVRES)); } catch (e) {} }
+        /* previous class % from the saved promotion result; only a same-name, unambiguous, same-year entry is used */
+        function prr_year(cls) { const y = parseInt(document.getElementById('session').value, 10) || new Date().getFullYear(); return /^XII?$/.test(cls) ? y : y - 1; }
+        function prr_fetch(pc) {
+            try {
+                const v = id => document.getElementById(id).value.trim(), nm = t => String(t || '').toUpperCase().replace(/[^A-Z]/g, '');
+                const cls = v('class').toUpperCase(), name = nm(v('studentName')), ry = prr_year(cls), pr = (D.prom || {})[pc];
+                if (!name || !pr || (pr.ts && (pr.ts < +new Date(ry, 9, 1) || pr.ts >= +new Date(ry + 1, 6, 1)))) return '';
+                let L = [...(pr.pass || []), ...(pr.fail || [])].filter(x => nm(x.n) === name && !x.ab && typeof x.p === 'number');
+                if (L.length > 1) {
+                    const g = ((D.reg || {})[cls] || []).find(x => nm(x.n) === name && x.sec === v('sec') && +x.roll === +v('rollNo'));
+                    L = g ? L.filter(x => g.from === pc + '-' + x.sec + '-' + x.roll) : [];
+                }
+                return L.length === 1 ? String(L[0].p) : '';
+            } catch (e) { return ''; }
+        }
         function prr_load() {
             let saved = null;
             try { saved = JSON.parse(localStorage.getItem(prr_key()) || 'null'); } catch (e) {}
             if (Array.isArray(saved) && saved.length) PREVRES = saved;
             else {
                 const pc = prr_prevCls(document.getElementById('class').value);
-                PREVRES = pc ? [{ c: pc, y: document.getElementById('session').value || '2026', p: '' }] : [];
+                PREVRES = pc ? [{ c: pc, y: String(prr_year(document.getElementById('class').value)), p: '' }] : [];
             }
+            { const cls = document.getElementById('class').value.trim().toUpperCase(), pc = prr_prevCls(cls);
+              PREVRES.forEach(r => { if (r.c !== pc || String(r.p).trim() !== '') return; const p = prr_fetch(pc); if (p !== '') { r.p = p; r.y = String(prr_year(cls)); } }); }
             prr_draw(); prr_apply();
         }
         function prr_draw() {
