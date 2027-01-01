@@ -2043,6 +2043,9 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
                 return;
             }
 
+            const _se = document.getElementById('session');
+            if (_se && typeof TFDB !== 'undefined' && TFDB.getSrc() === 'firebase') { const y = +(student._py || TFDB.getYear());
+                _se.value = /^XII?$/.test(cls) ? y + '-' + String(y + 1).slice(-2) : String(y); }
             document.getElementById('studentName').value = student.name;
             document.getElementById('fatherName').value = student.father;
             document.getElementById('motherName').value = student.mother;
@@ -2780,20 +2783,42 @@ const TFDB=(function(){
   let b=0,g=0;$('dvCls').innerHTML='<table class="dv-t"><tr><th>Class</th><th>Boys</th><th>Girls</th><th>Total</th></tr>'+CLS.map(c=>{b+=m[c][0];g+=m[c][1];return '<tr><td><b>'+c+'</b></td><td>'+m[c][0]+'</td><td>'+m[c][1]+'</td><td>'+(m[c][0]+m[c][1])+'</td></tr>'}).join('')+'<tr><th>Total</th><th>'+b+'</th><th>'+g+'</th><th>'+(b+g)+'</th></tr></table>'}
  function apply(rows,label){STUDENT_DB.length=0;rows.forEach(r=>{if(r&&r.sikshaId!=null)r.sikshaId=(function(v){const d=String(v==null?'':v).replace(/\D/g,'');return d?d.slice(-14).padStart(14,'0'):''})(r.sikshaId);STUDENT_DB.push(r)});Object.keys(STUDENT_INDEX).forEach(k=>delete STUDENT_INDEX[k]);STUDENT_DB.forEach(s=>{STUDENT_INDEX[s.cls+'|'+s.sec+'|'+s.roll]=s});
   const se=$('session');if(se){se.value=year;se.dispatchEvent(new Event('input'))}try{lookupStudent()}catch(e){}src=label;chips();summary();try{document.dispatchEvent(new Event('tf-students-changed'))}catch(e){}}
- function need(){if(!(auth&&auth.currentUser)){msg('Sign in first (sidebar → Sign in).',true);return false}return true}
+   /* XI–XII sessions run mid-year to mid-year: they stay in the previous year's database until XI → XII promotion is in the new year */
+  let carry=null;
+  const cu=c=>String(c||'').trim().toUpperCase(),ck=r=>[cu(r.cls),cu(r.sec),+r.roll,cu(r.name)].join('|');
+  const clean=r=>{const o=Object.assign({},r);delete o._py;return o},snap=a=>JSON.stringify(a.map(clean));
+  async function readYear(y){const m=await db.collection('certDb').doc(y).get();if(!m.exists)return null;const rows=[];for(let i=0;i<m.data().chunks;i++){const c=await db.collection('certDb').doc(y+'_'+i).get();rows.push(...((c.data()||{}).rows||[]))}return rows}
+  function putYear(b,y,rows){const n=Math.ceil(rows.length/CH);for(let i=0;i<n;i++)b.set(db.collection('certDb').doc(y+'_'+i),{year:y,i,rows:rows.slice(i*CH,(i+1)*CH).map(clean)});
+   b.set(db.collection('certDb').doc(y),{year:y,count:rows.length,chunks:n,updatedBy:auth.currentUser.email,updated:firebase.firestore.FieldValue.serverTimestamp()})}
+  async function addCarry(y,rows){
+   if(+y!==new Date().getFullYear())return rows;
+   const py=String(+y-1),prev=await readYear(py);if(!prev)return rows;
+   const n=(a,c)=>a.filter(r=>cu(r.cls)===c).length,cls=['XI','XII'];
+   /* promotion done = new year has a real XII batch, not just one or two late entries */
+   if(n(rows,'XII')>=Math.max(1,0.3*n(prev,'XI')))return rows;
+   const have=new Set(rows.map(ck)),old=prev.filter(r=>cls.includes(cu(r.cls))),add=old.filter(r=>!have.has(ck(r))).map(r=>Object.assign({},r,{_py:py}));
+   carry={y,py,cls,skip:old.filter(r=>have.has(ck(r)))};
+   return add.concat(rows); /* new-year rows last, so they win a same-roll lookup */
+  }
+  async function writeDb(){
+   const b=db.batch();let own=STUDENT_DB,now='';
+   if(carry&&carry.y===year){own=STUDENT_DB.filter(s=>!s._py);const old=STUDENT_DB.filter(s=>s._py);now=snap(old);
+    if(now!==carry.snap){const prev=await readYear(carry.py);if(!prev)throw new Error('Could not read '+carry.py);
+     putYear(b,carry.py,prev.filter(r=>!carry.cls.includes(cu(r.cls))).concat(carry.skip,old))}}
+   putYear(b,year,own);await b.commit();if(now)carry.snap=now;
+  }
+function need(){if(!(auth&&auth.currentUser)){msg('Sign in first (sidebar → Sign in).',true);return false}return true}
  async function load(){if(!need())return;year=$('dvYear').value;msg('Loading '+year+'…');
-  try{const m=await db.collection('certDb').doc(year).get();if(!m.exists){lastErr='no online database saved for '+year;msg('No online database saved for '+year+' yet.',true);return}
-   const n=m.data().chunks,rows=[];for(let i=0;i<n;i++){const c=await db.collection('certDb').doc(year+'_'+i).get();(c.data().rows||[]).forEach(r=>rows.push(r))}
-   lastErr='';apply(rows,'firebase');const _mc={};rows.forEach(r=>{const k=medN(r.medium);_mc[k]=(_mc[k]||0)+1});msg('Loaded '+rows.length+' students for '+year+' from Firebase ✔ · Medium: '+Object.keys(_mc).sort(medSort).map(k=>k+' '+_mc[k]).join(', '))}catch(e){lastErr=e.code||e.message;msg('Load failed: '+(e.code||e.message),true)}}
+   try{const y=year;let rows=await readYear(y);if(!rows){lastErr='no online database saved for '+y;msg('No online database saved for '+y+' yet.',true);return}
+    carry=null;rows=await addCarry(y,rows);
+lastErr='';apply(rows,'firebase');if(carry)carry.snap=snap(STUDENT_DB.filter(s=>s._py));const _mc={};rows.forEach(r=>{const k=medN(r.medium);_mc[k]=(_mc[k]||0)+1});msg('Loaded '+rows.length+' students for '+year+' from Firebase ✔ · Medium: '+Object.keys(_mc).sort(medSort).map(k=>k+' '+_mc[k]).join(', ')+(carry?' · '+carry.cls.join(' & ')+' of session '+carry.py+'-'+String(+carry.py+1).slice(-2):''))}catch(e){lastErr=e.code||e.message;msg('Load failed: '+(e.code||e.message),true)}}
  async function upload(){if(!need())return;year=$('dvYear').value;if(!confirm('Upload '+STUDENT_DB.length+' students as database for '+year+'? This replaces the online copy.'))return;
-  try{const b=db.batch(),n=Math.ceil(STUDENT_DB.length/CH);for(let i=0;i<n;i++)b.set(db.collection('certDb').doc(year+'_'+i),{year,i,rows:STUDENT_DB.slice(i*CH,(i+1)*CH).map(s=>Object.assign({},s))});
-   b.set(db.collection('certDb').doc(year),{year,count:STUDENT_DB.length,chunks:n,updatedBy:auth.currentUser.email,updated:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();chips();msg('Uploaded '+STUDENT_DB.length+' students for '+year+' ✔')}catch(e){msg('Upload failed (admin only): '+(e.code||e.message),true)}}
+     try{await writeDb();chips();msg('Uploaded '+STUDENT_DB.length+' students for '+year+' ✔')}catch(e){msg('Upload failed (admin only): '+(e.code||e.message),true)}}
  function touch(){Object.keys(STUDENT_INDEX).forEach(k=>delete STUDENT_INDEX[k]);STUDENT_DB.forEach(s=>{STUDENT_INDEX[s.cls+'|'+s.sec+'|'+s.roll]=s});try{lookupStudent()}catch(e){}chips();summary()}
  async function saveOnline(){if(!need())return false;year=$('dvYear').value;if(src!=='firebase'&&!confirm('This screen is using the '+src+' student list, not the online copy.\nSaving will REPLACE the online database for '+year+' with this list plus your edit.\n\nTip: Data & Year → Load from Firebase first. Continue?'))return false;
-  try{const b=db.batch(),n=Math.ceil(STUDENT_DB.length/CH);for(let i=0;i<n;i++)b.set(db.collection('certDb').doc(year+'_'+i),{year,i,rows:STUDENT_DB.slice(i*CH,(i+1)*CH).map(s=>Object.assign({},s))});
-   b.set(db.collection('certDb').doc(year),{year,count:STUDENT_DB.length,chunks:n,updatedBy:auth.currentUser.email,updated:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();chips();msg('Saved '+STUDENT_DB.length+' students online for '+year+' ✔');return true}
+     try{await writeDb();chips();msg('Saved '+STUDENT_DB.length+' students online for '+year+' ✔');return true}
   catch(e){msg('Online save failed (admin only): '+(e.code||e.message),true);return false}}
- function builtin(){apply(BUILTIN.slice(),'built-in');msg('Source: built-in database (offline).')}
+ function builtin(){carry=null;apply(BUILTIN.slice(),'built-in');msg('Source: built-in database (offline).')}
  async function clearLogin(){
   if(!confirm('Remove trial / test login from this browser?\n\n• signs out of Firebase\n• clears e-mail and password boxes\n• erases the saved Firebase sign-in session of this page\n\nYou will have to sign in again. (A password saved by the browser itself is removed in Browser settings → Passwords.)'))return;
   try{if(ok)await Promise.all(firebase.apps.map(a=>{try{return a.auth().signOut()}catch(e){return null}}))}catch(e){}
