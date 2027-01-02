@@ -1157,7 +1157,7 @@ const REGF=(function(){
 body:not([data-role=admin]):not([data-role=teacher]):not([data-role=user]) :is(.tf-side,.tf-top){display:none!important}
 body[data-role=admin] [data-r]:not([data-r*=a]),body[data-role=teacher] [data-r]:not([data-r*=t]),body[data-role=user] [data-r]:not([data-r*=u]){display:none!important}
 body:not([data-view=cert]):not([data-view=reports]):not([data-view=wifs]):not([data-view=data]):not([data-view=fees]):not([data-view=adm]):not([data-view=prom]) :is(.dashboard-panel,.page,.wifs-panel,.wifs-sheet,#dataView){display:none!important}
-body[data-view=home] #homePanel,body[data-view=setup] #setupPanel,body[data-view=marks] #marksPanel,body[data-view=merit] #meritPanel,body[data-view=lists] #listsPanel{display:block}body[data-view=k2] #k2Panel{display:block}body[data-view=idc] #idcPanel{display:block}
+body[data-view=home] #homePanel,body[data-view=setup] #setupPanel,body[data-view=marks] #marksPanel,body[data-view=merit] #meritPanel,body[data-view=lists] #listsPanel{display:block}body[data-view=k2] #k2Panel{display:block}body[data-view=idc] #idcPanel{display:block}body[data-view=freg] #fregPanel{display:block}
 .tf-new-panel{max-width:1040px!important;font-family:'Segoe UI',Arial,sans-serif;border:0!important;border-radius:16px!important;padding:20px 22px!important}
 .tf-new-panel h2{display:flex;align-items:center;gap:8px;margin:24px 0 10px}.tf-new-panel>h2:first-child,.tf-new-panel>div>h2:first-child{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:16px 0}
@@ -1218,7 +1218,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
 <div class="gp">MAIN</div><button data-v="home" class="on"><span class="ic">🏠</span><span class="l">Dashboard</span></button><button data-v="lists"><span class="ic">📋</span><span class="l">Student Lists</span></button>
 <div class="gp">DAILY</div><button data-v="cert"><span class="ic">📜</span><span class="l">Certificate</span></button>
 <div class="gp">ON DEMAND</div><button data-v="reports"><span class="ic">📊</span><span class="l">Student Reports</span></button><button data-v="wifs"><span class="ic">📝</span><span class="l">WIFS Data Entry</span></button><button data-v="fees"><span class="ic">🧾</span><span class="l">Fee Receipts (Next Yr)</span></button>
-<button data-v="adm"><span class="ic">🎓</span><span class="l">Admission</span></button><button data-v="prom"><span class="ic">🔁</span><span class="l">Promotion</span></button><button data-v="data"><span class="ic">🗄️</span><span class="l">Data &amp; Year</span></button>
+<button data-v="freg"><span class="ic">📒</span><span class="l">Fee Register</span></button><button data-v="adm"><span class="ic">🎓</span><span class="l">Admission</span></button><button data-v="prom"><span class="ic">🔁</span><span class="l">Promotion</span></button><button data-v="data"><span class="ic">🗄️</span><span class="l">Data &amp; Year</span></button>
 <div class="gp">TASKS</div><button data-v="marks"><span class="ic">✏️</span><span class="l">Marks Entry</span></button><button data-v="setup"><span class="ic">✅</span><span class="l">Approvals &amp; Setup</span></button><button data-v="merit"><span class="ic">🏅</span><span class="l">Merit List</span></button><button data-v="k2"><span class="ic">🌸</span><span class="l">Kanyashree K2</span></button><button data-v="idc"><span class="ic">🆔</span><span class="l">Student ID Cards</span></button><button data-v="xiimarks"><span class="ic">🧪</span><span class="l">XII Proj/Prac Marks</span></button><button data-v="mpff"><span class="ic">📝</span><span class="l">MP-27 Form Fill-up</span></button>
 <div class="fo"><div id="tfMode">Offline mode</div><button id="tfSign"><span class="ic">👤</span><span class="l">Sign in</span></button><button id="tfCol"><span class="ic">«</span><span class="l">Collapse</span></button></div></nav>
 <div id="tfLogin"><b style="font-size:13px">Firebase sign in</b><input type="email" id="tfE" placeholder="Email" autocomplete="username"><input type="password" id="tfP" placeholder="Password" autocomplete="current-password"><button class="dv-b" type="button" onclick="TFDB.login()">Sign in</button><button class="dv-b" type="button" onclick="pt_googleLogin()">Google</button><button class="dv-b g" type="button" onclick="TFDB.logout()">Sign out</button><span id="tfLm" style="font-size:11px;color:#b00020"></span></div>
@@ -1239,6 +1239,7 @@ body[data-sub="1"] .tf-side button[data-v=marks]{display:none!important}
 <div id="meritPanel" class="tf-new-panel"><div id="promBody"></div></div>
 <div id="listsPanel" class="tf-new-panel"><div id="listsBody"></div></div>
 <div id="k2Panel" class="tf-new-panel"><div id="k2Body"></div></div>
+<div id="fregPanel" class="tf-new-panel"></div>
 <div id="idcPanel" class="tf-new-panel"><div id="idcBody"></div></div>
 
 <div id="dataView">
@@ -2792,7 +2793,7 @@ const WIFS = (function(){
 const TFDB=(function(){
  const $=id=>document.getElementById(id),CLS=['V','VI','VII','VIII','IX','X','XI','XII'];
  const CFG={apiKey:"AIzaSyCiqQFsnbSi6eCgUI_W3NTybzIkRmCI_54",authDomain:"tfhs-portal.firebaseapp.com",projectId:"tfhs-portal",storageBucket:"tfhs-portal.firebasestorage.app",messagingSenderId:"316041012204",appId:"1:316041012204:web:04ee8b19374c60f63716c9"};
- const T={mpff:['Madhyamik 2027 Form Fill-up','Class X (M.P. 2027) — candidate list, fee collection, receipts & lists'],xiimarks:['Class XII Project / Practical Marks','Registration No., subjects and project (FM-20) / practical (FM-30) marks'],idc:['Student ID Cards','Class-wise or individual identity cards — stamp-size photo, A4 bulk colour print'],k2:['Kanyashree K2','Girls aged 18+ as on date — one-time grant (K2) list'],lists:['Student Lists','Medium-wise lists for higher authority and book / uniform / tab distribution'],cert:['Certificate','Find a student and print the A4 certificate'],reports:['Student Reports','Class, sex and caste-wise reports'],wifs:['WIFS Data Entry','Monthly Annex-3 report and A4 print'],fees:['Fee Receipts','Next-year admission receipts, class-wise (promoted to next class)'],adm:['Admission','Promote old students, admit new ones, online form, auto roll no.'],data:['Data & Year','Student database by year, live from Firebase'],prom:['Promotion','Draft, finalize & lock roll lists for the new session, class-teacher logins'],home:['Dashboard','Taldangra Fulmati H.S.'],marks:['Marks Entry','Final exam % of marks — save draft, finalise & lock'],setup:['Approvals & Setup','Class-teacher approvals, marks unlock, new-session sections'],merit:['Merit List','Combined class merit list, medium-wise, with new section & roll']};
+ const T={freg:['Fee Register','New admission — form distribution and fee collection (V-IX, XI, Hostel)'],mpff:['Madhyamik 2027 Form Fill-up','Class X (M.P. 2027) — candidate list, fee collection, receipts & lists'],xiimarks:['Class XII Project / Practical Marks','Registration No., subjects and project (FM-20) / practical (FM-30) marks'],idc:['Student ID Cards','Class-wise or individual identity cards — stamp-size photo, A4 bulk colour print'],k2:['Kanyashree K2','Girls aged 18+ as on date — one-time grant (K2) list'],lists:['Student Lists','Medium-wise lists for higher authority and book / uniform / tab distribution'],cert:['Certificate','Find a student and print the A4 certificate'],reports:['Student Reports','Class, sex and caste-wise reports'],wifs:['WIFS Data Entry','Monthly Annex-3 report and A4 print'],fees:['Fee Receipts','Next-year admission receipts, class-wise (promoted to next class)'],adm:['Admission','Promote old students, admit new ones, online form, auto roll no.'],data:['Data & Year','Student database by year, live from Firebase'],prom:['Promotion','Draft, finalize & lock roll lists for the new session, class-teacher logins'],home:['Dashboard','Taldangra Fulmati H.S.'],marks:['Marks Entry','Final exam % of marks — save draft, finalise & lock'],setup:['Approvals & Setup','Class-teacher approvals, marks unlock, new-session sections'],merit:['Merit List','Combined class merit list, medium-wise, with new section & roll']};
  const BUILTIN=STUDENT_DB.slice(),CH=300,ok=typeof firebase!=='undefined';let db,auth,year=String(new Date().getFullYear()),src='built-in',lastErr='';
  function msg(m,bad){const e=$('dvMsg');e.textContent=m;e.className=bad?'bad':''}
  function chips(){const _ex=STUDENT_DB.filter(s=>String(s.tcDate||'').trim()).length;$('tfYr').textContent='Year '+year+' · '+(STUDENT_DB.length-_ex)+' students'+(_ex?' · '+_ex+' ex (TC)':'');const u=auth&&auth.currentUser;$('tfOn').textContent=u?'● Online':'Offline';$('tfOn').className='tf-chip'+(u?' on':'');$('tfMode').textContent=u?u.email:'Offline mode';$('tfSign').querySelector('.l').textContent=u?'Account':'Sign in'}
@@ -5318,7 +5319,7 @@ function pt_go(v){const b=document.querySelector('.tf-side button[data-v="'+v+'"
 function render(f){const a=document.activeElement;
  if(!f&&a&&a.closest&&a.closest('.tf-new-panel')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
  (R[document.body.dataset.view]||(()=>{}))()}
-const RMAP={mpff:'au',xiimarks:'atu',home:'atu',cert:'au',reports:'au',wifs:'au',fees:'au',adm:'au',data:'au',prom:'a',marks:'at',setup:'a',merit:'a',lists:'au',k2:'au',idc:'au'};
+const RMAP={freg:'au',mpff:'au',xiimarks:'atu',home:'atu',cert:'au',reports:'au',wifs:'au',fees:'au',adm:'au',data:'au',prom:'a',marks:'at',setup:'a',merit:'a',lists:'au',k2:'au',idc:'au'};
 document.querySelectorAll('.tf-side button[data-v]').forEach(b=>b.dataset.r=RMAP[b.dataset.v]||'a');
 document.querySelector('.tf-side').addEventListener('click',e=>{if(e.target.closest('button[data-v]'))render(true)});
  document.addEventListener('tf-students-changed',()=>{if(document.body.dataset.view==='home')render()});
@@ -8189,5 +8190,110 @@ $('pvF').onchange=draw;$('pvQ').oninput=draw;
 })();
 </script>
 
+<!-- ===== FEE REGISTER: distribution + fee collection (Class V-IX, XI, Hostel) ===== -->
+<style>
+#frBar label{display:flex;flex-direction:column;font-size:12px}#frBar input,#frBar select{padding:6px;font-size:14px}#frBar{flex-wrap:wrap;gap:10px;align-items:flex-end}
+#fregPanel .fr-g{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+#fregPanel label,#naCard .na-f label{font-weight:600}
+#fregPanel .fr-g label{display:flex;flex-direction:column;font-size:12px;gap:3px}
+#fregPanel input,#fregPanel select{padding:7px;border:1px solid #bbb;border-radius:6px;font-size:14px}
+.fr-bad{border:2px solid #b00020!important;background:#fff0f2!important}
+#frMsg,#frsMsg{margin-top:8px;font-weight:700}
+</style>
+<script>
+(function(){
+const $=i=>document.getElementById(i);
+const STAGES=['V-IX','XI','Hostel'],JR=['V','VI','VII','VIII','IX'];
+const stageOf=c=>JR.includes(c)?'V-IX':c;
+const esc2=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fb=()=>{try{const a=firebase.apps.find(x=>x.name==='tfdb');return a?{db:a.firestore(),auth:a.auth()}:null}catch(e){return null}};
+const isAdm=()=>document.body.dataset.role==='admin';
+const opts=a=>a.map(v=>'<option value="'+v+'">'+(v||'—')+'</option>').join('');
+const now=new Date(), Y=now.getMonth()<6?now.getFullYear():now.getFullYear()+1;
+let found=[];
+
+$('fregPanel').innerHTML=
+'<h2>🖨 Blank register (A4 portrait)</h2><div class="fr-g">'+
+ '<label>Register for<select id="frbForm">'+opts(STAGES)+'</select></label>'+
+ '<label>Session<input id="frbYear" type="number" value="'+Y+'" style="width:90px"></label>'+
+ '<label>Pages<input id="frbPages" type="number" min="1" max="30" value="2" style="width:70px"></label>'+
+ '<button type="button" class="dv-b" id="frbPrint">Print blank register</button></div>';
+
+/* ---------- printing ---------- */
+function sheets(form,year,rows,pages){
+ const N=20,cols=[['Sl',8],['Name of Student',45],['Class',11],['Sec',9],['New<br>Roll',11],['Mobile No.',27],['Fee<br>(₹)',18],['Student Sig.<br>(Form Received)',32],['Student Sig.<br>(Fee Paid)',32]];
+ const n=rows?Math.max(1,Math.ceil(rows.length/N)):pages;
+ const title=form==='Hostel'?'HOSTEL ADMISSION':form?'NEW ADMISSION : CLASS '+form:'NEW ADMISSION';
+ let o='';
+ for(let p=0;p<n;p++){
+  let tot=0,body='';
+  for(let i=0;i<N;i++){const k=p*N+i,r=rows&&rows[k];if(r)tot+=+r.fee||0;
+   const v=r?[r.name,r.cls,r.sec,r.roll,r.mobile,r.fee]:['',form==='XI'?'XI':'','','','',''];
+   body+='<tr><td>'+(k+1)+'</td>'+v.map((x,j)=>'<td'+(j===0?' class="l"':'')+'>'+esc2(x)+'</td>').join('')+'<td></td><td></td></tr>'}
+  o+='<div class="pg"><h1>TALDANGRA FULMATI HIGH SCHOOL (H.S.)</h1><h2>'+title+' – FORM DISTRIBUTION &amp; FEE COLLECTION REGISTER, SESSION '+esc2(year)+'</h2>'+
+   '<div class="f"><span>Date: ______________</span><span>Teacher in charge: ______________________</span><span>Page '+(p+1)+' of '+n+'</span></div><table><colgroup>'+
+   cols.map(c=>'<col style="width:'+c[1]+'mm">').join('')+'</colgroup><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+body+
+   '<tr class="t"><td colspan="6">Page Total ₹</td><td>'+(rows&&tot?tot:'')+'</td><td colspan="2"></td></tr></tbody></table>'+
+   '<div class="f s"><span>Signature of Collecting Teacher</span><span>Signature of Head Master / TIC</span></div></div>';
+ }
+ return o}
+function printSheets(html){
+ const w=window.open('','_blank');if(!w)return alert('Allow pop-ups to print.');
+ w.document.write('<html><head><meta charset="utf-8"><title>Fee register</title><style>@page{size:A4 portrait;margin:8mm}body{margin:0;font-family:Arial,sans-serif}.pg{width:193mm;margin:0 auto;break-after:page}.pg:last-child{break-after:auto}h1{font-size:15pt;text-align:center;margin:0}h2{font-size:11pt;text-align:center;margin:1mm 0 2mm}table{width:193mm;border-collapse:collapse;table-layout:fixed}th,td{border:.3mm solid #000;font-size:9pt;padding:0 1mm;text-align:center;overflow:hidden;height:11mm}td.l{text-align:left}tr.t td{height:8mm;font-weight:bold;text-align:right}.f{display:flex;justify-content:space-between;font-size:10pt;margin-bottom:2mm}.s{margin-top:12mm}</style></head><body>'+html+'</body></html>');
+ w.document.close();w.focus();setTimeout(()=>w.print(),400)}
+$('frbPrint').onclick=()=>printSheets(sheets($('frbForm').value,$('frbYear').value,null,Math.max(1,Math.min(30,+$('frbPages').value||1))));
+
+/* ---------- stage view, search and register inside the existing applications list (admin) ---------- */
+(function(){
+ const box=$('amApps');if(!box)return;
+ const bar=document.createElement('div');bar.id='frBar';bar.className='fr-g';bar.style.cssText='margin:8px 0;display:none';
+ bar.innerHTML='<label>Stage<select id="apStage"><option value="">All</option>'+opts(STAGES)+'</select></label><label>Search name / mobile<input id="apQ" autocomplete="off"></label>'+
+  '<button type="button" class="dv-b" id="apReg">Print register of submissions</button><button type="button" class="dv-b g" id="apBlank">Print blank register</button><b id="apInfo"></b>';
+ const extra=document.createElement('div');extra.style.overflowX='auto';
+ box.parentNode.insertBefore(bar,box);box.parentNode.insertBefore(extra,box);
+ let hostel=null,hkey='';
+ const year=()=>+$('amYear').value;
+ const match=(n,m)=>{const q=$('apQ').value.trim().toUpperCase();return !q||String(n||'').toUpperCase().includes(q)||String(m||'').includes(q)};
+ async function get(col){const f=fb();if(!f||!f.auth.currentUser)throw new Error('Sign in first');return (await f.db.collection(col).where('year','==',year()).get()).docs.map(d=>d.data())}
+ function filter(){
+  const st=$('apStage').value,h=st==='Hostel';box.style.visibility=h?'hidden':'';box.style.height=h?'0':'';box.style.overflow=h?'hidden':'';
+  if(h)return;
+  extra.innerHTML='';let n=0;
+  box.querySelectorAll('tr').forEach(tr=>{const c=tr.cells;if(!c.length||c[0].tagName==='TH')return;
+   const cl=((c[3]&&c[3].querySelector('b'))||{}).textContent||'';
+   const ok=(!st||stageOf(cl)===st)&&match(c[2].textContent,c[4].textContent);tr.style.display=ok?'':'none';if(ok)n++});
+  $('apInfo').textContent=box.querySelector('table')?n+' shown':'Press Load applications'}
+ async function showHostel(){
+  try{if(!hostel||hkey!==year()){hostel=await get('hostelApps');hkey=year()}}catch(e){$('apInfo').textContent='Could not load hostel forms: '+(e.code||e.message);return}
+  if($('apStage').value!=='Hostel'||!isAdm())return;
+  const L=hostel.filter(a=>match(a.name,a.mobile));$('apInfo').textContent=L.length+' hostel application(s)';
+  extra.innerHTML=L.length?'<table class="am-t"><tr><th>Ref</th><th>Name</th><th>Class</th><th>Mobile</th><th>Status</th></tr>'+L.map(a=>'<tr>'+[a.ref,a.name,a.cls,a.mobile,a.status].map(v=>'<td>'+esc2(v)+'</td>').join('')+'</tr>').join('')+'</table>':''}
+ const run=()=>{filter();if($('apStage').value==='Hostel')showHostel()};
+ $('apStage').onchange=()=>{hostel=null;run()};$('apQ').oninput=run;
+ $('amYear').addEventListener('change',()=>{hostel=null;run()});
+ new MutationObserver(filter).observe(box,{childList:true});
+ $('apBlank').onclick=()=>printSheets(sheets($('apStage').value,year(),null,2));
+ $('apReg').onclick=async()=>{
+  if(!isAdm())return;const st=$('apStage').value;
+  if(!st){$('apInfo').textContent='Choose a stage first: V-IX, XI or Hostel';return}
+  try{const L=(await get(st==='Hostel'?'hostelApps':'admApps')).filter(a=>a.status!=='rejected'&&(st==='Hostel'||stageOf(a.cls)===st)&&match(a.name,a.mobile))
+    .sort((a,b)=>JR.indexOf(a.cls)-JR.indexOf(b.cls)||String(a.name).localeCompare(String(b.name)))
+    .map(a=>({name:a.name,cls:a.cls,sec:'',roll:'',mobile:a.mobile,fee:''}));
+   if(!L.length){$('apInfo').textContent='No submissions for this stage';return}
+   printSheets(sheets(st,year(),L))}
+  catch(e){$('apInfo').textContent='Could not print: '+(e.code||e.message)}};
+ const ui=()=>{bar.style.display=isAdm()?'flex':'none';if(!isAdm()){$('apStage').value='';$('apQ').value='';hostel=null;extra.innerHTML='';filter()}};
+ new MutationObserver(ui).observe(document.body,{attributes:true,attributeFilter:['data-role']});ui();
+})();
+/* ---------- compulsory fields on the portal's new-admission form ---------- */
+const REQ=[['naName','Student name'],['naDob','Date of birth'],['naFat',"Father's name"],['naMot',"Mother's name"],['naMob','Mobile'],['naVil','Village'],['naPO','P.O.'],['naPS','P.S.'],['naDist','District'],['naPIN','PIN code']];
+REQ.forEach(([id])=>{const e=$(id),l=e&&e.closest('label');if(!l)return;const s=document.createElement('b');s.textContent=' *';s.style.color='#b00020';l.insertBefore(s,e);e.addEventListener('input',()=>e.classList.remove('fr-bad'))});
+const addNew=ADM.addNew;
+ADM.addNew=function(){
+ const bad=REQ.filter(([id])=>{const e=$(id),v=e.value.trim(),ok=v!==''&&(id!=='naMob'||/^[6-9]\d{9}$/.test(v))&&(id!=='naPIN'||/^\d{6}$/.test(v));e.classList.toggle('fr-bad',!ok);return !ok});
+ if(bad.length){$('naLast').innerHTML='<div class="am-msg bad" style="font-size:15px;padding:10px 0">NOT SUBMITTED. Fill correctly: '+esc2(bad.map(b=>b[1]).join(', '))+'</div>';$(bad[0][0]).focus();return}
+ return addNew.apply(this,arguments)};
+})();
+</script>
 </body>
 </html>
