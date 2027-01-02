@@ -128,7 +128,30 @@ const REGF=(function(){
  const dobWords=p=>p?'( '+ORD[p.d]+' '+MON[p.m-1]+', '+yrW(p.y)+' )':'';
  const medOfS=s=>{const m=typeof medN==='function'?medN(s.medium):String(s.medium||'Bengali');return (String(m).trim()||'Bengali').toUpperCase()};
  const SCHOOL='TALDANGRA FULMATI HIGH SCHOOL [H.S.]';
+ /* ---------- address: own record -> saved database (same Portal ID, or same name+father+DOB) -> school village list ---------- */
+ const AK=['village','po','ps','dist','pin'];
+ const txt=v=>String(v==null?'':v).trim();
+ const up=v=>txt(v).toUpperCase().replace(/\s+/g,' ');
+ const keys=r=>{const k=[],i=PMEDIA.sid(r),d=dobParts(r.dob);if(i)k.push('i'+i);if(up(r.name)&&up(r.father)&&d)k.push('n'+up(r.name)+'|'+up(r.father)+'|'+d.iso);return k};
+ async function addressBook(year){
+  const book={},add=r=>{if(!r||!AK.some(k=>txt(r[k])))return;keys(r).forEach(k=>{const o=book[k]||(book[k]={});AK.forEach(f=>{if(!o[f]&&txt(r[f]))o[f]=txt(r[f])})})};
+  let failed=false;const a=(()=>{try{return firebase.apps.find(x=>x.name==='tfdb')}catch(e){return null}})();
+  if(!a||!a.auth().currentUser)return {book,failed:true};
+  const db=a.firestore(),y=parseInt(year,10)||new Date().getFullYear(),run=async f=>{try{await f()}catch(e){failed=true}};
+  for(const yy of [y,y-1]){
+   for(const col of ['admStudents','admApps'])await run(async()=>(await db.collection(col).where('year','==',yy).get()).docs.forEach(d=>add(d.data())));
+   await run(async()=>{const m=await db.collection('certDb').doc(String(yy)).get();if(!m.exists)return;
+    for(let i=0;i<m.data().chunks;i++){const c=await db.collection('certDb').doc(yy+'_'+i).get();if(c.exists)(c.data().rows||[]).forEach(add)}});
+  }
+  return {book,failed}}
+ function addressOf(s,book){
+  const o={};AK.forEach(k=>o[k]=txt(s[k]));
+  keys(s).forEach(k=>{const b=book[k];if(b)AK.forEach(f=>{if(!o[f])o[f]=b[f]||''})});
+  let v=null;try{v=o.village?VILLAGE_LOOKUP[up(o.village)]:null}catch(e){}
+  if(v)['po','ps','dist','pin'].forEach(f=>{if(!o[f])o[f]=txt(v[f])});
+  return o}
  function form(s,o){
+  const A=(o.A&&o.A.get(s))||{},box=(v,x)=>'<span class="fb" style="width:36mm'+(x||'')+'">'+esc(v||'')+'</span>';
   const p=dobParts(s.dob),ok=p&&p.iso<o.cut,sex=/^f/i.test(s.sex||'')?'GIRLS':'BOYS',caste=String(s.caste||'GENERAL').toUpperCase(),cut=dobTxt(dobParts(o.cut));
   return '<div class="rf"><div class="wm">'+SCHOOL+'</div>'+
   '<div class="h1">WEST BENGAL BOARD OF SECONDARY EDUCATION</div>'+
@@ -144,9 +167,9 @@ const REGF=(function(){
   '<div class="nm"><b>Mother\'s Name: '+esc(s.mother||'')+'</b></div>'+
   '<div class="ln"><b>Guardian:</b> <i class="bx"></i> FATHER <i class="bx"></i> MOTHER <i class="bx"></i> OTHER</div>'+
   '<div class="ln"><b>PWD (Y/N):</b> _______ <small>(If Yes, certificate required)</small></div>'+
-  '<div class="ln"><b>Village:</b> <span class="fb" style="width:36mm"></span> <b style="margin-left:14mm">P.O.:</b> <span class="fb" style="width:36mm"></span></div>'+
-  '<div class="ln"><b>District:</b> <span class="fb" style="width:36mm;margin-left:1mm"></span> <b style="margin-left:14mm">PIN:</b> <span class="fb" style="width:36mm;margin-left:3mm"></span></div>'+
-  '<div class="ln"><b>Mobile No.:</b> '+esc(s.mobile||'')+'</div>'+
+  '<div class="ln"><b>Village:</b> '+box(A.village)+' <b style="margin-left:14mm">P.O.:</b> '+box(A.po)+'</div>'+
+  '<div class="ln"><b>P.S.:</b> '+box(A.ps,';margin-left:6mm')+' <b style="margin-left:14mm">District:</b> '+box(A.dist)+'</div>'+
+  '<div class="ln"><b>PIN:</b> '+box(A.pin,';margin-left:6mm')+' <b style="margin-left:14mm">Mobile No.:</b> '+esc(s.mobile||'')+'</div>'+
   '<div class="ln"><b>Nationality: INDIAN</b> &nbsp;&nbsp;&nbsp; <b>Religion:</b> HINDUISM / MUSLIM / OTHERS (circle)</div>'+
   '<div class="ln"><b>Caste:</b> '+esc(caste)+' <small style="margin-left:22mm">(If other than General, certificate required)</small></div>'+
   '<div class="ln"><b>Language-1: BENGALI &nbsp;&nbsp; Language-2: ENGLISH</b></div>'+
@@ -192,8 +215,11 @@ const REGF=(function(){
   if(!L.length){R('rgMsg').textContent='No Class IX students found for this selection.';R('rgMsg').style.color='#b00020';return}
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the forms.');return}
   o.M={};await Promise.all(L.map(async s=>{const i=PMEDIA.sid(s);if(!i)return;try{const m=await PMEDIA.get(s);if(m)o.M[i]=m}catch(e){}}));
+  R('rgMsg').textContent='Fetching addresses…';
+  const AB=await addressBook(o.year);o.A=new Map(L.map(s=>[s,addressOf(s,AB.book)]));
+  const noAd=L.filter(s=>!o.A.get(s).village).length;
   const bad=L.filter(s=>{const p=dobParts(s.dob);return p&&p.iso>=o.cut}).length;
-  R('rgMsg').textContent=L.length+' form(s) generated'+(bad?' — '+bad+' student(s) with D.O.B. on/after the cut-off are marked NOT ELIGIBLE':'')+'.';R('rgMsg').style.color=bad?'#b00020':'#0b5a2b';
+  R('rgMsg').textContent=L.length+' form(s) generated'+(bad?' — '+bad+' student(s) with D.O.B. on/after the cut-off are marked NOT ELIGIBLE':'')+(noAd?' — '+noAd+' without a saved address (left blank)':'')+(AB.failed?' — saved online records could not all be read; sign in and try again':'')+'.';R('rgMsg').style.color=bad?'#b00020':'#0b5a2b';
   let pages='';for(let i=0;i<L.length;i+=2)pages+='<div class="pg">'+form(L[i],o)+'<div class="cut"></div>'+(L[i+1]?form(L[i+1],o):'')+'</div>';
   const css='@page{size:A4 portrait;margin:6mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg{page-break-after:always;height:285mm}.pg:last-child{page-break-after:auto}'+
    '.rf{position:relative;height:139mm;border:.3mm solid #000;padding:3mm 5mm;overflow:hidden;font-size:8pt}.cut{border-top:.3mm dashed #000;margin:3mm 0}'+
@@ -201,7 +227,7 @@ const REGF=(function(){
    '.rf>*:not(.wm){position:relative;z-index:1}.h1{text-align:center;font-weight:700;font-size:10pt;margin-top:1mm}.bsp{position:absolute!important;left:5mm;top:9mm;font-size:7.5pt}.yr{position:absolute!important;right:5mm;top:9mm;font-size:7.5pt}'+
    '.el{text-align:center;font-style:italic;font-size:7pt;margin-top:3mm}.sch{text-align:center;font-weight:700;font-size:9.5pt;margin-top:1mm}hr{border:0;border-top:.3mm solid #000;margin:2mm 0}'+
    '.doc{font-style:italic;font-size:6.2pt;line-height:1.5}.ln{margin-top:1.7mm;font-size:7.5pt}.nm{margin-top:1.7mm;font-size:10pt}.db{font-size:10pt}.dw{margin:1.2mm 0 0 17mm;font-style:italic;font-size:7pt}'+
-   '.bx{display:inline-block;width:3mm;height:3mm;border:.3mm solid #000;vertical-align:middle;margin-left:1mm}.fb{display:inline-block;height:5mm;border:.3mm solid #000;vertical-align:middle}small{font-size:6pt}'+
+   '.bx{display:inline-block;width:3mm;height:3mm;border:.3mm solid #000;vertical-align:middle;margin-left:1mm}.fb{display:inline-block;height:5mm;line-height:4.4mm;padding:0 1mm;white-space:nowrap;overflow:hidden;border:.3mm solid #000;vertical-align:middle}small{font-size:6pt}'+
    '.ph{position:absolute!important;right:5mm;top:34mm;width:44mm;height:54mm;border:.3mm dotted #000;color:#cfcfcf;font-weight:700;font-size:8pt;text-align:center;display:flex;align-items:center;justify-content:center}.ph span{transform:rotate(-28deg);display:block;line-height:1.3}'+
    '.sg{position:absolute!important;right:5mm;top:93mm;width:56mm;height:19mm;border:.4mm solid #000}.sgc{position:absolute!important;right:5mm;top:114mm;width:56mm;font-size:6pt;line-height:1.4}.nt{position:absolute!important;left:5mm;bottom:3mm;font-size:6pt;font-style:italic}';
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>IX Registration Forms '+esc(o.year)+'</title><style>'+css+'</style></head><body>'+pages+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500)}
