@@ -231,7 +231,7 @@ const REGF=(function(){
    '.ph{position:absolute!important;right:5mm;top:34mm;width:44mm;height:54mm;border:.3mm dotted #000;color:#cfcfcf;font-weight:700;font-size:8pt;text-align:center;display:flex;align-items:center;justify-content:center}.ph span{transform:rotate(-28deg);display:block;line-height:1.3}'+
    '.sg{position:absolute!important;right:5mm;top:93mm;width:56mm;height:19mm;border:.4mm solid #000}.sgc{position:absolute!important;right:5mm;top:114mm;width:56mm;font-size:6pt;line-height:1.4}.nt{position:absolute!important;left:5mm;bottom:3mm;font-size:6pt;font-style:italic}';
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>IX Registration Forms '+esc(o.year)+'</title><style>'+css+'</style></head><body>'+pages+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500)}
- return{print,zip}
+ return{print,zip,addressBook,addressOf}
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -6369,7 +6369,7 @@ const CSS=`.pg{width:${PAGE_W}mm;height:${PAGE_H}mm;position:relative;background
 .sg em{font-style:normal;font-size:1.6mm;font-weight:700;letter-spacing:.2mm;border-top:.15mm solid #5b6b61;padding-top:.2mm;margin-top:.2mm}
 .ibar{height:1.2mm;flex:none}
 .sg{position:relative}.sg img.sl{position:absolute;right:7mm;bottom:-.4mm;height:8.5mm;width:8.5mm;max-width:none;object-fit:contain;mix-blend-mode:multiply;opacity:.92}
-.dn .r{font-size:2.35mm;margin-top:.3mm;line-height:1.3}.dn .r .l{font-size:2mm;width:11.5mm}
+.dn .r{font-size:2.35mm;margin-top:.3mm;line-height:1.3}.dn .r .l{font-size:2mm;width:11.5mm}.dn .r .l2{width:auto}.dn.xx .r{font-size:2.15mm;margin-top:0;line-height:1.3}
 .bb{flex:1;display:flex;gap:2mm;padding:2mm 2.4mm 0;min-height:0}
 .bl{flex:1;min-width:0}.bl h4{margin:0 0 .8mm;font-size:2.2mm;letter-spacing:.35mm;color:#0d4a22;border-bottom:.2mm solid #cfe0d3;padding-bottom:.4mm}
 .bl ol{margin:0;padding-left:3.2mm;font-size:2.05mm;line-height:1.45;color:#33463a}
@@ -6403,15 +6403,23 @@ const UI_CSS=`.idc-box{border:1px solid #d6e2d9;border-radius:12px;padding:12px 
 
 function photoBox(x){const p=photoOf(x);return p?'<div class="ph"><img src="'+e(p)+'"></div>':'<div class="ph no"><span>PASTE<br>PHOTO<br><small>'+PW+' × '+PHH+' mm</small></span></div>'}
 const row=(l,v)=>v?'<div class="r"><span class="l">'+l+'</span><b>'+e(v)+'</b></div>':'';
+/* short address: Village, P.O. - PIN (own record -> saved database -> village list) */
+let ABK={},ABY='';
+async function loadAddr(){const y=String(S.ses);if(ABY===y)return;try{const r=await REGF.addressBook(y);ABK=r.book;if(!r.failed)ABY=y}catch(x){}}
+function shortAddr(st){let a;try{a=REGF.addressOf(st,ABK)}catch(x){a=st}
+ const v=String(a.village||'').trim(),po=String(a.po||'').trim(),pin=String(a.pin||'').trim();
+ const parts=[v,po&&po.toUpperCase()!==v.toUpperCase()?po:''].filter(Boolean).join(', ');
+ return (parts+(parts&&pin?' - '+pin:'')).toUpperCase()}
+function addrRow(st){const t=shortAddr(st);return t?'<div class="r ad"><span class="l">Address</span><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0'+(t.length>28?';font-size:.84em':'')+'">'+e(t)+'</b></div>':''}
 function front(x,D){
  const s=x.s,col=S.stripe?STR(x.c):'#1c7a3c',nm=String(s.name||'').toUpperCase(),fa=String(s.father||'').toUpperCase(),mo=String(s.mother||'').toUpperCase();
- const nf=D.land?(nm.length>30?2.7:nm.length>24?3.1:3.7):(nm.length>22?2.6:nm.length>18?3.0:3.5);
+ const ad=addrRow(s),nf=D.land?(nm.length>30?2.6:nm.length>(ad?21:24)?3.0:ad?3.4:3.7):(nm.length>22?2.6:nm.length>18?3.0:3.5);
  return '<div class="ik'+(D.land?'':' p')+'" style="width:'+D.iw+'mm;height:'+D.ih+'mm;transform:scale('+D.k+')">'+
  '<div class="ih"><img src="'+e(logo())+'"><div><b>'+e(SCH.name)+' <small>(PM SHRI)</small></b><i>'+e(SCH.sub)+' · UDISE '+SCH.udise+'</i></div></div>'+
  '<div class="it" style="background:'+col+'"><span>STUDENT IDENTITY CARD</span><span>SESSION '+e(S.ses)+'</span></div>'+
- '<div class="ib">'+photoBox(x)+'<div class="id'+((S.mother&&S.mobF)?' dn':'')+'"><div class="nm" style="font-size:'+nf+'mm">'+e(nm)+'</div>'+
+ '<div class="ib">'+photoBox(x)+'<div class="id'+((ad||(S.mother&&S.mobF))?' dn':'')+((ad&&S.mother&&S.mobF)?' xx':'')+'"><div class="nm" style="font-size:'+nf+'mm">'+e(nm)+'</div>'+
  '<div class="r c"><span class="l">Class</span><span class="pl">'+e(x.c)+(x.sc?' – '+e(x.sc):'')+'</span><span class="l l2">Roll</span><span class="pl">'+e(rollOf(x))+'</span></div>'+
- row('D.O.B.',dob(s))+row('Father',fa)+(S.mother?row('Mother',mo):'')+row('Siksha ID',s.sikshaId)+(S.mobF?row('Mobile',mobOf(x)):'')+'</div></div>'+
+ row('D.O.B.',dob(s))+row('Father',fa)+(S.mother?row('Mother',mo):'')+row('Siksha ID',s.sikshaId)+(S.mobF?row('Mobile',mobOf(x)):'')+ad+'</div></div>'+
  '<div class="if"><span>ID No. <b>'+e(idno(x))+'</b></span><span class="sg">'+((S.ss&&CFG.seal)?'<img class="sl" src="'+e(CFG.seal)+'">':'')+((S.ss&&CFG.sign)?'<img src="'+e(CFG.sign)+'">':'<span style="height:3.6mm"></span>')+'<em>HEADMASTER</em></span></div>'+
  '<div class="ibar" style="background:'+col+'"></div></div>'}
 function back(x,D){
@@ -6471,7 +6479,7 @@ function build(){
  '<div class="idc-note">Double-sided: print <b>Front + Back</b> with “flip on long edge”. The back sheet is mirrored so every back sits exactly behind its front. Print at <b>100% / Actual size</b>, colour, A4.</div></div>'+
  '<div class="idc-box"><div class="idc-h">4 · Students &amp; photo status</div><div class="idc-stat" id="idc_stat"></div><div id="idc_ros"></div></div>'+
  '<div class="idc-box"><div class="idc-h">5 · Preview &amp; print</div><div class="idc-row"><button class="dv-b" type="button" onclick="IDC.print()">🖨 Print / Save PDF (A4, colour)</button><button class="dv-b g" type="button" onclick="IDC.pg(-1)">◀</button><span id="idc_pgn" style="font-weight:700;font-size:13px"></span><button class="dv-b g" type="button" onclick="IDC.pg(1)">▶</button></div><div class="idc-pv" id="idc_prev"></div></div>';
- built=true;init();fillAll()}
+ built=true;init();fillAll();loadAddr().then(()=>fillPrev())}
 
 function fillSel(){
  g('idc_t1').className=S.mode==='class'?'on':'';g('idc_t2').className=S.mode==='ind'?'on':'';
@@ -6512,10 +6520,11 @@ function fillAll(){if(!built)return;g('idc_o1').checked=!!S.stripe;g('idc_o2').c
  g('idc_w').disabled=g('idc_h').disabled=S.preset!=='cust';fillSel();fillRos();fillStat();fillFit();fillPrev()}
 
 /* ---------- print ---------- */
-function print(){
+async function print(){
  const L=printable(),G=grid(),D=dims();if(!L.length){alert('No student to print — select students first.');return}if(!G.n){alert('Card size does not fit on A4.');return}
  const n=nPages(L,G);if(n>60&&!confirm(n+' A4 pages will be generated. Continue?'))return;
  const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print.');return}
+ await loadAddr();
  let h='';for(let i=0;i<n;i++)h+=pageN(L,i,G,D);
  w.document.write('<html><head><meta charset="UTF-8"><title>Student ID cards — '+e(S.ses)+'</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}'+CSS+'.pg{page-break-after:always}.pg:last-child{page-break-after:auto}</style></head><body>'+h+'</body></html>');
  w.document.close();w.focus();
